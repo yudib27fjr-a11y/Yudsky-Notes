@@ -546,7 +546,7 @@ svg{display:block}
   <div id="notes"></div>
  </div>
  <footer class="tb"><div class="tbrow">
-  <div class="tbrow normbar" style="width:100%"><span style="width:44px"></span><div class="tbmid" id="lCount"></div>
+  <div class="tbrow normbar" style="width:100%"><button class="nb" id="bListNewF" aria-label="Folder baru di sini"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><div class="tbmid" id="lCount"></div>
   <button class="nb compose" aria-label="Catatan baru"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.7.9.9-3.7z"/></svg></button></div>
   <div class="tbrow selbar" style="width:100%"><button class="nb" id="bSelMove">Pindahkan</button><div class="tbmid" id="selCount"></div><button class="nb" id="bSelDel" style="color:var(--red)">Hapus</button></div>
  </div></footer>
@@ -604,7 +604,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v94';
+const APP_VERSION = 'v95';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1038,12 +1038,14 @@ async function deleteFolder(f) {
   renderAll();
 }
 $('#bEdit').onclick = () => { S.editFolders = !S.editFolders; renderFolders(); };
-$('#bNewFolder').onclick = async () => {
-  const { btn, value } = await alertBox({ title: 'Folder Baru', msg: 'Masukkan nama untuk folder ini.', input: '', placeholder: 'Nama', buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] });
+async function newFolder(parent) {
+  const { btn, value } = await alertBox({ title: parent ? 'Folder Baru di “' + folderName(parent) + '”' : 'Folder Baru', msg: 'Masukkan nama untuk folder ini.', input: '', placeholder: 'Nama', buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] });
   if (btn !== 1 || !value.trim()) return;
-  const f = { id: 'f' + uid(), name: value.trim() };
-  S.folders.push(f); await saveMeta(); renderFolders();
-};
+  const f = { id: 'f' + uid(), name: value.trim() }; if (parent) f.parent = parent;
+  S.folders.push(f); await saveMeta(); renderFolders(); renderList(); if (parent) toast('Folder “' + f.name + '” dibuat di ' + folderName(parent));
+}
+$('#bNewFolder').onclick = () => newFolder(null);
+$('#bListNewF').onclick = () => { const p = S.folder; newFolder(p === 'all' || p === 'trash' ? null : p); };
 
 // seret folder untuk mengatur urutan: tekan lama lalu geser (atau tarik ≡ di mode Edit)
 const fdrag = { row: null, grab: 0, timer: null, y0: 0, just: false };
@@ -2378,9 +2380,13 @@ $('#bListMore').onclick = async () => {
   const keys = Object.keys(labels);
   const items = keys.map((k) => ({ t: (S.sort === k ? '✓ ' : '') + 'Urutkan: ' + labels[k], chk: S.sort === k }));
   const extra = S.folder === 'trash' && trashed().length ? [{ t: 'Hapus Semua', des: 1 }] : [];
-  const i = await sheet({ title: 'Tampilan', items: [{ t: 'Pilih Catatan' }, ...items, ...extra] });
+  const cf = S.folders.find((x) => x.id === S.folder), fx = S.folder !== 'all' && S.folder !== 'trash' ? [{ t: '📁 Folder Baru di Sini' }, ...(cf ? [{ t: '📁 Pindahkan Folder Ini…' }] : [])] : [];
+  const i = await sheet({ title: 'Tampilan', items: [{ t: 'Pilih Catatan' }, ...items, ...extra, ...fx] });
   if (i < 0) return;
   if (i === 0) return startSelect();
+  const fi = i - 1 - items.length - extra.length;
+  if (fi === 0 && fx.length) return newFolder(S.folder);
+  if (fi === 1 && cf) return moveFolder(cf);
   return listMenuAct(i - 1, keys);
 };
 async function listMenuAct(i, keys) {
