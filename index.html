@@ -535,9 +535,9 @@ svg{display:block}
  <header class="nav"><div class="navrow">
   <button class="nb back" data-back><svg class="ic" viewBox="0 0 13 22"><path d="M11 2L2 11l9 9"/></svg><span id="lBackT">Folder</span></button>
   <div class="navtitle" id="lTitleS">Catatan</div>
-  <button class="nb bold" id="bSelDone" style="display:none">Selesai</button>
-  <button class="nb" id="bSelStart" style="font-size:16px;margin-right:4px">Pilih</button>
-  <button class="nb" id="bListMore" aria-label="Lainnya"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg></button>
+  <div class="navr" style="display:flex;align-items:center;gap:2px;justify-content:flex-end"><button class="nb bold" id="bSelDone" style="display:none">Selesai</button>
+  <button class="nb" id="bSelStart" style="font-size:16px;padding:0 6px">Pilih</button>
+  <button class="nb" id="bListMore" aria-label="Lainnya"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg></button></div>
  </div></header>
  <div class="ptr"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></svg></div>
  <div class="scroll" id="sList">
@@ -605,7 +605,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v96';
+const APP_VERSION = 'v97';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -868,6 +868,7 @@ function renderList() {
   $('#pList .compose').style.visibility = S.folder === 'trash' ? 'hidden' : '';
   $('#bSelStart').style.display = S.picked || S.folder === 'trash' ? 'none' : '';
 }
+$('#notes').addEventListener('contextmenu', (e) => { const b = e.target.closest('[data-subf]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const f = S.folders.find((x) => x.id === b.dataset.subf); if (f) subFolderMenu(f); }, true);
 $('#notes').addEventListener('click', (e) => { const b = e.target.closest('[data-subf]'); if (b) { e.stopPropagation(); if (S.picked) { const k = 'F:' + b.dataset.subf; S.picked.has(k) ? S.picked.delete(k) : S.picked.add(k); b.classList.toggle('picked'); return updSel(); } openSub(b.dataset.subf); } }, true);
 function renderSearchAll() {
   const q = S.qF.trim();
@@ -1020,6 +1021,14 @@ $('#fBox').addEventListener('click', async (e) => {
   }
   openFolder(id);
 });
+async function renameFolder(f) {
+  const { btn, value } = await alertBox({ title: 'Ganti Nama Folder', input: f.name, buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] });
+  if (btn === 1 && value.trim()) { f.name = value.trim(); await saveMeta(); renderAll(); toast('Nama folder diganti'); }
+}
+async function subFolderMenu(f) {
+  const i = await sheet({ title: f.name, items: [{ t: 'Ganti Nama' }, { t: 'Ganti Ikon' }, { t: '📁 Pindahkan ke Folder Lain…' }, { t: 'Hapus Folder', des: 1 }] });
+  if (i === 0) renameFolder(f); if (i === 1) iconPicker(f.id, f.name); if (i === 2) moveFolder(f); if (i === 3) deleteFolder(f);
+}
 function openSub(id) { S.fhist = S.fhist || []; S.fhist.push(S.folder); openFolder(id); try { history.pushState({ d: S.stack.length, sub: 1 }, ''); } catch {} }
 async function moveFolder(f) {
   const bad = new Set([f.id, ...descIds(f.id)]);
@@ -2383,13 +2392,14 @@ $('#bListMore').onclick = async () => {
   const keys = Object.keys(labels);
   const items = keys.map((k) => ({ t: (S.sort === k ? '✓ ' : '') + 'Urutkan: ' + labels[k], chk: S.sort === k }));
   const extra = S.folder === 'trash' && trashed().length ? [{ t: 'Hapus Semua', des: 1 }] : [];
-  const cf = S.folders.find((x) => x.id === S.folder), fx = S.folder !== 'all' && S.folder !== 'trash' ? [{ t: '📁 Folder Baru di Sini' }, ...(cf ? [{ t: '📁 Pindahkan Folder Ini…' }] : [])] : [];
+  const cf = S.folders.find((x) => x.id === S.folder), fx = S.folder !== 'all' && S.folder !== 'trash' ? [{ t: '📁 Folder Baru di Sini' }, ...(cf ? [{ t: '📁 Pindahkan Folder Ini…' }, { t: '✎ Ganti Nama Folder Ini' }] : [])] : [];
   const i = await sheet({ title: 'Tampilan', items: [{ t: 'Pilih Catatan' }, ...items, ...extra, ...fx] });
   if (i < 0) return;
   if (i === 0) return startSelect();
   const fi = i - 1 - items.length - extra.length;
   if (fi === 0 && fx.length) return newFolder(S.folder);
   if (fi === 1 && cf) return moveFolder(cf);
+  if (fi === 2 && cf) return renameFolder(cf);
   return listMenuAct(i - 1, keys);
 };
 async function listMenuAct(i, keys) {
