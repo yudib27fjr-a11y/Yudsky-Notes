@@ -166,6 +166,7 @@ svg{display:block}
 .jone .jmore{display:none}.jone.open .jmore{display:block}.jone .jmore .srow::before{content:"";position:absolute;top:0;right:0;left:58px;border-top:.5px solid var(--sep)}.jone .jtog{min-height:38px;padding:6px 16px;justify-content:center}.jone .jtog .lb{flex:none;font-weight:600;font-size:14px;color:var(--tint)}.jone .jtog .jchev{width:16px;height:16px;stroke:var(--tint);stroke-width:2.4;fill:none;transition:transform .2s}.jone.open .jtog .jchev{transform:rotate(180deg)}
 .jroll{position:relative;padding:0!important}.jrl{height:76px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:inherit}.jrl::-webkit-scrollbar{display:none}.jri2{height:76px;scroll-snap-align:start;scroll-snap-stop:always;display:flex}.jri2 .srow{height:100%;min-height:0;padding-right:30px}.jri2 .srow::before{display:none}.jroll small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.jdots{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:none}.jdots i{width:5px;height:5px;border-radius:3px;background:var(--ter);transition:height .2s}.jdots i.on{height:12px;background:var(--tint)}.jroll .chev{margin-right:6px}
 .subn{display:block;font-size:12px;color:var(--sec);font-weight:400;margin-top:1px}.fgrid .subn{font-size:11px}.subf .row{display:flex;align-items:center;gap:12px}
+.pk-im img{width:40px;height:40px;border-radius:10px;display:block}.pk-im button{padding:4px}.pk-im button.on{outline:2.5px solid var(--tint);outline-offset:1px;border-radius:12px}
 .skme{background:linear-gradient(135deg,#5856D6,#AF52DE)!important}.skg{padding:4px 0 6px}.skh{display:flex;flex-direction:column;padding:10px 16px 6px}.skh b{font-size:16px}.skh small{color:var(--sec);font-size:12.5px}.skp{display:flex;justify-content:space-between;gap:10px;padding:4px 16px 4px 28px;font-size:15px}.skp i{font-style:normal;color:var(--sec);font-size:12.5px;white-space:nowrap}.skp.me{color:var(--tint);font-weight:700}.sks{margin-top:4px}
 .tjg{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding-left:30px;font-size:15px;line-height:1.3}.tjg span{color:var(--sec)}.tjg b{font-weight:600}.tjg b.me{color:var(--tint)}
 .tseg{display:flex;gap:6px;margin:0 0 8px 30px}.tseg button{padding:4px 12px;border-radius:14px;border:1px solid var(--sep);font-size:13px;color:var(--ink)}.tseg button.on{background:color-mix(in srgb,var(--tint) 18%,transparent);border-color:var(--tint);color:var(--tint);font-weight:600}
@@ -605,7 +606,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v97';
+const APP_VERSION = 'v98';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1053,6 +1054,7 @@ async function newFolder(parent) {
   const { btn, value } = await alertBox({ title: parent ? 'Folder Baru di “' + folderName(parent) + '”' : 'Folder Baru', msg: 'Masukkan nama untuk folder ini.', input: '', placeholder: 'Nama', buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] });
   if (btn !== 1 || !value.trim()) return;
   const f = { id: 'f' + uid(), name: value.trim() }; if (parent) f.parent = parent;
+  { const k = iconKeyFor(f.name, f.id); if (k) f.icon = { img: iconImg(k), auto: k }; }
   S.folders.push(f); await saveMeta(); renderFolders(); renderList(); if (parent) toast('Folder “' + f.name + '” dibuat di ' + folderName(parent));
 }
 $('#bNewFolder').onclick = () => newFolder(null);
@@ -2461,6 +2463,7 @@ async function renderSettings() {
     ${row('folders', SIC('#FF9500', FICONS.folder), 'Ikon, Nama & Urutan Folder', chev)}
     ${row('edfs', SIC('#8E8E93', 'M4 18L9 6l5 12M5.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2'), 'Ukuran Teks Catatan', vl(EDFSN[FVIEW.edfs || 'iphone']) + chev)}
     ${row('fview', SIC('#5AC8FA', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), 'Tampilan Folder', vl(FVIEW.mode === 'grid' ? 'Kotak' : 'Daftar') + chev)}
+    ${row('aicons', '<img class="fimg" src="' + iconImg('cardio') + '" alt="" style="width:29px;height:29px;border-radius:7px">', 'Ikon Gambar Folder', chev)}
     ${row('froll', SIC('#34C759', 'M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5'), 'Menu Atas Berputar Otomatis', vl((FVIEW.roll === undefined ? 5 : +FVIEW.roll) ? 'Tiap ' + (FVIEW.roll === undefined ? 5 : +FVIEW.roll) + ' detik' : 'Mati') + chev)}
     ${row('ftop', SIC('#FF9500', 'M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z'), 'Tampilan Menu Atas', vl({ one: 'Satu Menu (Berputar)', scroll: 'Geser ke Samping', auto: 'Ikuti Folder', list: 'Daftar', grid: 'Kotak' }[FVIEW.top || 'one']) + chev)}
     ${row('fpin', SIC('#8E8E93', 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z'), 'Kunci Folder di Atas', vl(FVIEW.pin ? 'sampai ' + esc(folderName(FVIEW.pin)) : 'Mati') + chev)}
@@ -2500,6 +2503,7 @@ $('#setBody').addEventListener('click', async (e) => {
     case 'theme': themePicker(); break;
     case 'fview': { const i = await sheet({ title: 'Tampilan Folder', items: [{ t: (FVIEW.mode !== 'grid' ? '✓ ' : '') + 'Daftar' }, { t: (FVIEW.mode === 'grid' ? '✓ ' : '') + 'Kotak' }] }); if (i >= 0) { FVIEW.mode = i ? 'grid' : 'list'; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'edfs': { const ks = Object.keys(EDFS), cur = FVIEW.edfs || 'iphone'; const i = await sheet({ title: 'Ukuran teks di dalam catatan', items: ks.map((k) => ({ t: (k === cur ? '✓ ' : '') + EDFSN[k] + ' (' + EDFS[k] + ')' })) }); if (i >= 0) { FVIEW.edfs = ks[i]; await DB.setMeta('fview', FVIEW); applyEdfs(); renderSettings && renderSettings(); } break; }
+    case 'aicons': { const i = await sheet({ title: 'Ikon gambar sesuai nama folder (Semester, Kardio, Penyakit, Obat, Buku, Dokumen, Jurnal, EKG, Echo, Ujian…)', items: [{ t: 'Pasang ke folder yang belum bergambar' }, { t: 'Pasang ulang ke SEMUA folder' }, { t: 'Kembalikan ikon sebelumnya' }] }); if (i === 0 || i === 1) toast((await applyAutoIcons(i === 1)) + ' ikon dipasang'); if (i === 2) restoreIcons(); break; }
     case 'froll': { const o = [0, 3, 5, 10], cur = FVIEW.roll === undefined ? 5 : +FVIEW.roll; const i = await sheet({ title: 'Menu atas berputar otomatis? (geser manual tetap bisa)', items: o.map((x) => ({ t: (x === cur ? '✓ ' : '') + (x ? 'Ya, tiap ' + x + ' detik' : 'Mati — hanya geser manual') })) }); if (i >= 0) { FVIEW.roll = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); renderSettings(); } break; }
     case 'ftop': { const o = ['one', 'scroll', 'auto', 'list', 'grid'], cur = FVIEW.top || 'one'; const i = await sheet({ title: 'Tampilan Menu Atas (Jadwal Jaga, Tugas, Pembacaan, Link, Buku)', items: ['Satu menu, geser atas/bawah & berputar otomatis', 'Geser ke samping', 'Ikuti tombol Daftar/Kotak folder', 'Selalu Daftar', 'Selalu Kotak'].map((t, k) => ({ t: (o[k] === cur ? '✓ ' : '') + t })) }); if (i >= 0) { FVIEW.top = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'fpin': { const ids = ['all', ...orderedIds()]; const i = await sheet({ title: 'Folder sampai mana yang dikunci (tidak ikut tergulir)?', items: [{ t: (!FVIEW.pin ? '✓ ' : '') + 'Mati — semua ikut tergulir' }, ...ids.map((id) => ({ t: (FVIEW.pin === id ? '✓ ' : '') + 'Sampai ' + folderName(id) }))] }); if (i >= 0) { FVIEW.pin = i ? ids[i - 1] : null; FVIEW.pinSet = true; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
@@ -2818,10 +2822,60 @@ const squareImage = (file, size) => new Promise(async (res) => {
   try { const bm = await createImageBitmap(file, { imageOrientation: 'from-image' }); const s = Math.min(bm.width, bm.height); const c = document.createElement('canvas'); c.width = c.height = size;
     c.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, size, size); bm.close?.(); res(c.toDataURL('image/jpeg', .85)); } catch { res(null); }
 });
+/* ================= ikon gambar folder (otomatis sesuai nama) ================= */
+const ICONSET = {
+  semester: ['#5E5CE6', '#3634A3', 'M2 9.5l10-5 10 5-10 5z M6 11.5v4.5c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5 M22 9.5v5', 'Semester'],
+  cardio: ['#FF453A', '#B3141B', 'M12 20.5s-8-4.6-8-10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.6c0 5.7-8 10.3-8 10.3z M6 12.5h3l1.5-3 2 5.5 1.6-3H18', 'Kardio'],
+  disease: ['#30B0C7', '#0A6F84', 'M5 3.5v5a4 4 0 0 0 8 0v-5 M9 12.5v2.5a5 5 0 0 0 10 0v-1.5 M21 11.5a2 2 0 1 1-4 0 2 2 0 0 1 4 0z', 'Penyakit'],
+  drugs: ['#FF9F0A', '#D9580B', 'M4.6 19.4a4 4 0 0 1 0-5.7l8.5-8.5a4 4 0 0 1 5.7 5.7l-8.5 8.5a4 4 0 0 1-5.7 0z M8.9 8.9l6.2 6.2', 'Obat'],
+  book: ['#34C759', '#1A7F37', 'M4.5 19.5V5.5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13 M8.5 7.5h7 M8.5 10.5h5', 'Buku'],
+  doc: ['#B08A5B', '#6B5232', 'M3 8h18v11H3z M8.5 8V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2 M3 13h18', 'Dokumen'],
+  notes: ['#FFD60A', '#E6A100', 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4', 'Catatan'],
+  all: ['#64D2FF', '#0A6CD6', 'M8 3h12v14H8z M5 6v15h12', 'Semua'],
+  trash: ['#8E8E93', '#545458', 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3', 'Sampah'],
+  jurnal: ['#BF5AF2', '#7B2FA8', 'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 15h7 M9 18h4', 'Jurnal'],
+  ekg: ['#FF375F', '#B0103A', 'M2 12.5h4l2-5 3 11 3-8.5 1.8 2.5H22', 'EKG'],
+  echo: ['#5AC8FA', '#1F6FC4', 'M9 3h6v5l3.5 4.5v2h-13v-2L9 8z M7.5 18.5c1.6 1.6 7.4 1.6 9 0 M5.5 21.5c2.6 2 10.4 2 13 0', 'Ekokardiografi'],
+  ujian: ['#FF6B3D', '#D92D20', 'M9 3.5h6v3H9z M7 5H5v15.5h14V5h-2 M8.5 12l2 2 4-4 M8.5 17h7', 'Ujian'],
+  kamus: ['#2F6FEB', '#1B3E9E', 'M5 4.5h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z M8.5 14.5l2.5-7 2.5 7 M9.3 12.3h3.4', 'Kamus'],
+  jaga: ['#FF3B30', '#A3150D', 'M4 6h16v14H4z M4 10h16 M8 3.5v4 M16 3.5v4 M12 13v4 M10 15h4', 'Jaga'],
+  link: ['#0A84FF', '#0A4FB3', 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2 M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2', 'Link'],
+  pasien: ['#34C759', '#0F7A3A', 'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M5 20.5a7 7 0 0 1 14 0 M18 4v4 M16 6h4', 'Pasien'],
+  intervensi: ['#AF52DE', '#6A1FA0', 'M3 21l7-7 M8.5 15.5l6-6 M13 4l7 7-2.5 2.5-7-7z M5.5 18.5l-2-2', 'Intervensi'],
+};
+const ICONKEYS = [
+  [/kamus|dictionar/i, 'kamus'], [/semester|\bsem\s*\d|\bs\d\b/i, 'semester'], [/drug|obat|farmak|medik(a|asi)/i, 'drugs'],
+  [/disease|penyakit|kasus|case|diagnos/i, 'disease'], [/jurnal|journal|\bjr\b|referat/i, 'jurnal'], [/ekg|ecg|elektro/i, 'ekg'],
+  [/echo|eko/i, 'echo'], [/ujian|exam|osce|test/i, 'ujian'], [/buku|book|pdf|guideline|pedoman/i, 'book'], [/dokumen|document|berkas|penting|surat|form/i, 'doc'],
+  [/jaga|shift|jadwal/i, 'jaga'], [/link|tautan/i, 'link'], [/pasien|patient|bangsal|ward|operan/i, 'pasien'], [/pci|interven|cath|kateter/i, 'intervensi'],
+  [/ppds|cardio|kardio|jantung|heart|cardiac/i, 'cardio'], [/catatan|notes?$/i, 'notes'],
+];
+function iconImg(key) {
+  const [a, b, d] = ICONSET[key];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#g)"/><path d="M0 0h120v60H0z" fill="#fff" opacity=".07"/><g transform="translate(22 22) scale(3.17)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const iconKeyFor = (name, id) => id === 'all' ? 'all' : id === 'trash' ? 'trash' : (ICONKEYS.find(([re]) => re.test(name || '')) || [])[1] || '';
+async function applyAutoIcons(force) {
+  const bak = (await DB.getMeta('iconBackup')) || null;
+  if (!bak) await DB.setMeta('iconBackup', { folders: S.folders.map((f) => [f.id, f.icon || null]), notes: notesIcon, fix: { ...fixIcons } });
+  let n = 0;
+  const want = (ic) => force || !(ic && ic.img && !ic.auto);   // jangan timpa gambar unggahan sendiri
+  for (const f of S.folders) { const k = iconKeyFor(f.name, f.id); if (k && want(f.icon)) { f.icon = { img: iconImg(k), auto: k }; n++; } }
+  { const k = iconKeyFor(FIXED.notes, 'notes') || 'notes'; if (want(notesIcon)) { notesIcon = { img: iconImg(k), auto: k }; n++; } }
+  for (const id of ['all', 'trash']) if (want(fixIcons[id])) { fixIcons[id] = { img: iconImg(id), auto: id }; n++; }
+  await saveMeta(); renderAll(); return n;
+}
+async function restoreIcons() {
+  const bak = await DB.getMeta('iconBackup'); if (!bak) return toast('Tidak ada ikon lama tersimpan');
+  for (const [id, ic] of bak.folders || []) { const f = S.folders.find((x) => x.id === id); if (f) { if (ic) f.icon = ic; else delete f.icon; } }
+  notesIcon = bak.notes || null; fixIcons = bak.fix || {}; await saveMeta(); renderAll(); toast('Ikon lama dikembalikan');
+}
 function iconPicker(id, name) {
   const cur = { ...(iconOf(id) || {}) };
   const { pk, close } = openPicker(`<div class="pk-h"><b>Ikon Folder</b><button class="pk-ok">Selesai</button></div>
     <div class="pk-prev"><span class="pv"></span><span class="nm">${esc(name)}</span></div>
+    <div class="pk-t">Gambar Medis</div><div class="pk-g pk-im">${Object.keys(ICONSET).map((k) => `<button data-im="${k}" aria-label="${esc(ICONSET[k][3])}"><img src="${iconImg(k)}" alt=""></button>`).join('')}</div>
     <div class="pk-t">Warna</div><div class="pk-c">${FCOLORS.map((c) => `<button data-c="${c}" style="background:${c || 'var(--tint)'}" aria-label="warna"></button>`).join('')}</div>
     <div class="pk-t">Ikon</div><div class="pk-g">${Object.keys(FICONS).map((k) => `<button data-s="${k}"><svg class="ic" viewBox="0 0 24 24"><path d="${FICONS[k]}"/></svg></button>`).join('')}</div>
     <div class="pk-t">Nomor</div><div class="pk-g">${FNUM.map((t) => `<button data-x="${t}">${txtBadge(t)}</button>`).join('')}</div>
@@ -2830,6 +2884,7 @@ function iconPicker(id, name) {
   const sync = () => {
     $('.pv', pk).innerHTML = folderIconHTML(cur);
     $$('[data-c]', pk).forEach((b) => b.classList.toggle('on', (cur.color || '') === b.dataset.c && !cur.img && !cur.emo));
+    $$('[data-im]', pk).forEach((b) => b.classList.toggle('on', cur.auto === b.dataset.im));
     $$('[data-s]', pk).forEach((b) => { b.classList.toggle('on', (cur.sym || 'folder') === b.dataset.s && !cur.img && !cur.emo && !cur.txt); b.style.color = cur.color || 'var(--tint)'; });
     $$('[data-x]', pk).forEach((b) => { b.classList.toggle('on', cur.txt === b.dataset.x); const sp = $('.ftxt', b); if (sp) sp.style.background = cur.color || ''; });
     $$('[data-c]', pk).forEach((b) => b.classList.toggle('on', (cur.color || '') === b.dataset.c && !cur.img && !cur.emo));
@@ -2837,7 +2892,8 @@ function iconPicker(id, name) {
   const save = async () => { const v = Object.keys(cur).length ? cur : null; if (id === 'all' || id === 'trash') fixIcons[id] = v; else if (id === 'notes') notesIcon = v; else { const f = S.folders.find((x) => x.id === id); if (f) f.icon = v; } await saveMeta(); renderFolders(); };
   pk.onclick = async (e) => {
     const c = e.target.closest('[data-c]'), sy = e.target.closest('[data-s]');
-    const tx = e.target.closest('[data-x]');
+    const tx = e.target.closest('[data-x]'), im = e.target.closest('[data-im]');
+    if (im) { for (const k of Object.keys(cur)) delete cur[k]; cur.img = iconImg(im.dataset.im); cur.auto = im.dataset.im; }
     if (c) { delete cur.img; delete cur.emo; cur.color = c.dataset.c || undefined; if (!cur.color) delete cur.color; }
     if (sy) { delete cur.img; delete cur.emo; delete cur.txt; cur.sym = sy.dataset.s; }
     if (tx) { delete cur.img; delete cur.emo; cur.txt = tx.dataset.x; }
@@ -5068,6 +5124,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
     { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; else { const kf = S.folders.find((f) => /kamus/i.test(f.name)); if (kf) FVIEW.pin = kf.id; } applyEdfs(); }
     BOOT = 'membaca catatan';
     for (const n of (await DB.allNotes()) || []) if (n && n.id) S.notes[n.id] = n;
+    try { if (!(await DB.getMeta('autoIcons1'))) { await DB.setMeta('autoIcons1', 1); const n = await applyAutoIcons(false); if (n) setTimeout(() => toast('Ikon gambar folder dipasang · ubah di Pengaturan › Ikon Gambar Folder'), 1500); } } catch (e) { ERRLOG.push('ikon: ' + e.message); }
     BOOT = 'jadwal'; try { await loadJaga(); } catch (e) { ERRLOG.push('jaga: ' + e.message); }
     try { await loadLinks(); } catch (e) { ERRLOG.push('link: ' + e.message); }
     setTimeout(() => { try { booksAutoIndex(); } catch {} }, 6000);
