@@ -324,7 +324,7 @@ svg{display:block}
 .selm .rw .row{padding-left:52px}
 .selm .rw .row::after{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:1.5px solid var(--ter);box-sizing:border-box}
 .selm .rw.picked .row::after{background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--tint)}
-.selbar{display:none}.selm .selbar{display:flex}.selm .normbar{display:none}
+.selbar{display:none}.selm .selbar{display:flex}.selm .subf .row{padding-left:52px;position:relative}.selm .subf .row::after{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:1.5px solid var(--ter);box-sizing:border-box}.selm .subf .row.picked::after{background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--tint)}.selm .subf .row .fslot{display:none}#selCount{cursor:pointer}.selm .normbar{display:none}
 .nt .lk{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-1px;color:var(--sec)}
 /* layar kunci */
 .lockscr{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center}
@@ -536,6 +536,7 @@ svg{display:block}
   <button class="nb back" data-back><svg class="ic" viewBox="0 0 13 22"><path d="M11 2L2 11l9 9"/></svg><span id="lBackT">Folder</span></button>
   <div class="navtitle" id="lTitleS">Catatan</div>
   <button class="nb bold" id="bSelDone" style="display:none">Selesai</button>
+  <button class="nb" id="bSelStart" style="font-size:16px;margin-right:4px">Pilih</button>
   <button class="nb" id="bListMore" aria-label="Lainnya"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></svg></button>
  </div></header>
  <div class="ptr"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5"/></svg></div>
@@ -604,7 +605,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v95';
+const APP_VERSION = 'v96';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -856,7 +857,7 @@ function renderList() {
   const list = all.filter((n) => matches(n, S.qL));
   let html = renderNoteGroups(list, S.folder === 'all');
   const subs = S.folder !== 'all' && S.folder !== 'trash' ? subFolders(S.folder) : [];
-  const subHTML = subs.length && !S.qL ? `<div class="sh">Folder</div><div class="group subf">${subs.map((f) => `<button class="row" data-subf="${esc(f.id)}"><span class="fslot">${folderIconHTML(f.icon)}</span><span class="nm">${esc(f.name)}${subFolders(f.id).length ? `<small class="subn">${subFolders(f.id).length} folder di dalam</small>` : ''}</span><span class="ct">${treeCount(f.id)}</span>${I.chev}</button>`).join('')}</div>` : '';
+  const subHTML = subs.length && !S.qL ? `<div class="sh">Folder</div><div class="group subf">${subs.map((f) => `<button class="row ${S.picked && S.picked.has('F:' + f.id) ? 'picked' : ''}" data-subf="${esc(f.id)}"><span class="fslot">${folderIconHTML(f.icon)}</span><span class="nm">${esc(f.name)}${subFolders(f.id).length ? `<small class="subn">${subFolders(f.id).length} folder di dalam</small>` : ''}</span><span class="ct">${treeCount(f.id)}</span>${I.chev}</button>`).join('')}</div>` : '';
   try { $('#lBackT').textContent = (S.fhist || []).length ? folderName(S.fhist[S.fhist.length - 1]) : 'Folder'; } catch {}
   if (!html) html = `<div class="empty">${S.qL ? 'Tidak Ada Hasil' : S.folder === 'trash' ? 'Tidak ada catatan yang baru dihapus.' : 'Tidak Ada Catatan'}</div>`;
   if (S.folder === 'trash' && all.length) html = `<p class="np" style="margin:0 20px;white-space:normal">Catatan dihapus permanen setelah 30 hari.</p>` + html;
@@ -865,8 +866,9 @@ function renderList() {
   const c = all.length;
   $('#lCount').textContent = c ? c + ' Catatan' : 'Tidak Ada Catatan';
   $('#pList .compose').style.visibility = S.folder === 'trash' ? 'hidden' : '';
+  $('#bSelStart').style.display = S.picked || S.folder === 'trash' ? 'none' : '';
 }
-$('#notes').addEventListener('click', (e) => { const b = e.target.closest('[data-subf]'); if (b) { e.stopPropagation(); openSub(b.dataset.subf); } }, true);
+$('#notes').addEventListener('click', (e) => { const b = e.target.closest('[data-subf]'); if (b) { e.stopPropagation(); if (S.picked) { const k = 'F:' + b.dataset.subf; S.picked.has(k) ? S.picked.delete(k) : S.picked.add(k); b.classList.toggle('picked'); return updSel(); } openSub(b.dataset.subf); } }, true);
 function renderSearchAll() {
   const q = S.qF.trim();
   $('#folders').style.display = q ? 'none' : ''; $('#foldersPin').style.display = q ? 'none' : '';
@@ -2318,8 +2320,9 @@ async function noteMenu(id) {
     const i = await sheet({ title: n.title || 'Catatan', items: [{ t: 'Pulihkan' }, { t: 'Hapus Permanen', des: 1 }] });
     if (i === 0) act(id, 'restore'); if (i === 1) act(id, 'purge'); return;
   }
-  const i = await sheet({ title: n.title || 'Catatan Baru', items: [{ t: n.pinned ? 'Lepas Sematan' : 'Sematkan Catatan' }, { t: 'Pindahkan Catatan' }, { t: 'Salin Teks' }, { t: 'Hapus', des: 1 }] });
-  if (i === 0) act(id, 'pin'); if (i === 1) act(id, 'move'); if (i === 2) copyText(id); if (i === 3) act(id, 'del');
+  const onList = S.stack[S.stack.length - 1] === 'list';
+  const i = await sheet({ title: n.title || 'Catatan Baru', items: [{ t: n.pinned ? 'Lepas Sematan' : 'Sematkan Catatan' }, { t: 'Pindahkan Catatan' }, { t: 'Salin Teks' }, { t: 'Hapus', des: 1 }, ...(onList ? [{ t: '☑︎ Pilih Beberapa…' }] : [])] });
+  if (i === 0) act(id, 'pin'); if (i === 1) act(id, 'move'); if (i === 2) copyText(id); if (i === 3) act(id, 'del'); if (i === 4) { startSelect(); S.picked.add(id); renderList(); updSel(); }
 }
 $('#bNoteMore').addEventListener('pointerdown', (e) => e.preventDefault());
 $('#bNoteMore').onclick = () => S.note && noteMoreMenu(S.note);
@@ -2394,18 +2397,26 @@ async function listMenuAct(i, keys) {
   const { btn } = await alertBox({ title: 'Hapus Semua?', msg: 'Semua catatan di Baru Dihapus akan dihapus permanen.', buttons: [{ t: 'Batal' }, { t: 'Hapus Semua', des: 1 }] });
   if (btn === 1) { for (const n of trashed()) { for (const f of n.files || []) await DB.delFile(f); await dropNote(n.id); } renderAll(); }
 }
-function startSelect() { S.picked = new Set(); $('#pList').classList.add('selm'); $('#bListMore').style.display = 'none'; $('#bSelDone').style.display = ''; renderList(); updSel(); }
-function endSelect() { S.picked = null; $('#pList').classList.remove('selm'); $('#bListMore').style.display = ''; $('#bSelDone').style.display = 'none'; renderList(); }
-function updSel() { const c = S.picked ? S.picked.size : 0; $('#selCount').textContent = c ? c + ' dipilih' : 'Pilih catatan'; $('#bSelMove').disabled = $('#bSelDel').disabled = !c; $('#bSelMove').style.opacity = $('#bSelDel').style.opacity = c ? 1 : .4; }
+function startSelect() { S.picked = new Set(); $('#pList').classList.add('selm'); $('#bListMore').style.display = 'none'; $('#bSelStart').style.display = 'none'; $('#bSelDone').style.display = ''; renderList(); updSel(); }
+function endSelect() { S.picked = null; $('#pList').classList.remove('selm'); $('#bListMore').style.display = ''; $('#bSelStart').style.display = S.folder === 'trash' ? 'none' : ''; $('#bSelDone').style.display = 'none'; renderList(); }
+function updSel() { const c = S.picked ? S.picked.size : 0; const nf = S.picked ? [...S.picked].filter((x) => x.startsWith('F:')).length : 0; $('#selCount').textContent = c ? (c - nf ? (c - nf) + ' catatan' : '') + (nf ? (c - nf ? ' + ' : '') + nf + ' folder' : '') + ' dipilih' : 'Ketuk untuk pilih · Pilih Semua'; $('#bSelMove').disabled = $('#bSelDel').disabled = !c; $('#bSelMove').style.opacity = $('#bSelDel').style.opacity = c ? 1 : .4; }
 $('#bSelMove').onclick = async () => {
-  const ids = [...(S.picked || [])]; if (!ids.length) return;
-  const opts = [{ id: 'notes', name: FIXED.notes }, ...S.folders];
-  const i = await sheet({ title: 'Pindahkan ' + ids.length + ' catatan ke', items: opts.map((f) => ({ t: f.name })) }); if (i < 0) return;
-  for (const id of ids) { const n = S.notes[id]; if (!n) continue; n.folderId = opts[i].id; delete n.deletedAt; await saveNote(n); }
-  toast(ids.length + ' catatan dipindah ke “' + opts[i].name + '”'); endSelect(); renderAll();
+  const all = [...(S.picked || [])]; if (!all.length) return;
+  const nids = all.filter((x) => !x.startsWith('F:')), fids = all.filter((x) => x.startsWith('F:')).map((x) => x.slice(2));
+  const bad = new Set(fids.flatMap((id) => [id, ...descIds(id)]));
+  const depth = (f) => { let d = 0, p = f.parent; while (p && d < 8) { d++; p = (S.folders.find((x) => x.id === p) || {}).parent; } return d; };
+  const tree = []; const walk = (pid) => S.folders.filter((f) => (f.parent || null) === pid || (pid === null && f.parent && !S.folders.some((x) => x.id === f.parent))).forEach((f) => { if (!tree.includes(f)) { tree.push(f); walk(f.id); } }); walk(null);
+  const opts = [{ id: 'notes', name: FIXED.notes, top: true }, ...tree.filter((f) => !bad.has(f.id))];
+  const label = (nids.length ? nids.length + ' catatan' : '') + (fids.length ? (nids.length ? ' + ' : '') + fids.length + ' folder' : '');
+  const i = await sheet({ title: 'Pindahkan ' + label + ' ke', items: opts.map((f) => ({ t: (f.top ? '' : '\u00a0\u00a0\u00a0'.repeat(depth(f))) + (f.top && fids.length ? FIXED.notes + ' (folder: ke paling atas)' : f.name) })) }); if (i < 0) return;
+  const tgt = opts[i];
+  for (const id of nids) { const n = S.notes[id]; if (!n) continue; n.folderId = tgt.id; delete n.deletedAt; await saveNote(n); }
+  for (const id of fids) { const f = S.folders.find((x) => x.id === id); if (!f) continue; if (tgt.top) delete f.parent; else f.parent = tgt.id; }
+  if (fids.length) await saveMeta();
+  toast(label + ' dipindah ke “' + (tgt.top && fids.length && !nids.length ? 'paling atas' : tgt.name) + '”'); endSelect(); renderAll();
 };
 $('#bSelDel').onclick = async () => {
-  const ids = [...(S.picked || [])]; if (!ids.length) return;
+  const ids = [...(S.picked || [])].filter((x) => !x.startsWith('F:')); if (!ids.length) return toast('Folder dihapus lewat Edit di halaman Folder');
   const perm = S.folder === 'trash';
   const { btn } = await alertBox({ title: 'Hapus ' + ids.length + ' catatan?', msg: perm ? 'Dihapus permanen.' : 'Dipindah ke Baru Dihapus (bisa dipulihkan 30 hari).', buttons: [{ t: 'Batal' }, { t: 'Hapus', des: 1 }] });
   if (btn !== 1) return;
@@ -2414,6 +2425,9 @@ $('#bSelDel').onclick = async () => {
 };
 
 $('#bSelDone').onclick = endSelect;
+$('#bSelStart').onclick = startSelect;
+// ketuk "n dipilih" = pilih semua / batal semua
+$('#selCount').onclick = () => { if (!S.picked) return; const all = [...notesIn(S.folder).filter((n) => matches(n, S.qL)).map((n) => n.id), ...(S.folder !== 'all' && S.folder !== 'trash' && !S.qL ? subFolders(S.folder).map((f) => 'F:' + f.id) : [])]; const full = all.every((x) => S.picked.has(x)); S.picked = new Set(full ? [] : all); renderList(); updSel(); };
 
 /* ================= pencarian ================= */
 for (const [lab, key, fn] of [['#qF', 'qF', renderSearchAll], ['#qL', 'qL', renderList]]) {
