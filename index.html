@@ -167,6 +167,7 @@ svg{display:block}
 .jroll{position:relative;padding:0!important}.jrl{height:76px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:inherit}.jrl::-webkit-scrollbar{display:none}.jri2{height:76px;scroll-snap-align:start;scroll-snap-stop:always;display:flex}.jri2 .srow{height:100%;min-height:0;padding-right:30px}.jri2 .srow::before{display:none}.jroll small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.jdots{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;pointer-events:none}.jdots i{width:5px;height:5px;border-radius:3px;background:var(--ter);transition:height .2s}.jdots i.on{height:12px;background:var(--tint)}.jroll .chev{margin-right:6px}
 .subn{display:block;font-size:12px;color:var(--sec);font-weight:400;margin-top:1px}.fgrid .subn{font-size:11px}.subf .row{display:flex;align-items:center;gap:12px}
 .pk-im img{width:40px;height:40px;border-radius:10px;display:block}.pk-im button{padding:4px}.pk-im button.on{outline:2.5px solid var(--tint);outline-offset:1px;border-radius:12px}
+.emb{display:flex;flex-direction:column;gap:8px;margin:18px auto 0;max-width:300px}.emb button{background:var(--cell);border-radius:12px;padding:12px;font-size:15px;color:var(--tint);font-weight:600}.aer{display:flex;align-items:center;gap:12px}.aeck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ter);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}.aer.on .aeck{background:var(--tint);border-color:var(--tint)}.aeq{margin-top:8px}
 .skme{background:linear-gradient(135deg,#5856D6,#AF52DE)!important}.skg{padding:4px 0 6px}.skh{display:flex;flex-direction:column;padding:10px 16px 6px}.skh b{font-size:16px}.skh small{color:var(--sec);font-size:12.5px}.skp{display:flex;justify-content:space-between;gap:10px;padding:4px 16px 4px 28px;font-size:15px}.skp i{font-style:normal;color:var(--sec);font-size:12.5px;white-space:nowrap}.skp.me{color:var(--tint);font-weight:700}.sks{margin-top:4px}
 .tjg{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding-left:30px;font-size:15px;line-height:1.3}.tjg span{color:var(--sec)}.tjg b{font-weight:600}.tjg b.me{color:var(--tint)}
 .tseg{display:flex;gap:6px;margin:0 0 8px 30px}.tseg button{padding:4px 12px;border-radius:14px;border:1px solid var(--sep);font-size:13px;color:var(--ink)}.tseg button.on{background:color-mix(in srgb,var(--tint) 18%,transparent);border-color:var(--tint);color:var(--tint);font-weight:600}
@@ -497,6 +498,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .row{padding-right:66px}
 .fsi{width:58px;height:56px;gap:3px}.fsic{width:26px;height:26px}.fsic img,.fsic .fimg{width:26px!important;height:26px!important}.fsn{font-size:10.5px;max-width:58px}
 .fsr{padding:6px 10px 0}
+.toast{white-space:normal!important;max-width:calc(100vw - 40px);text-align:center;line-height:1.3}
 </style>
 </head>
 <body>
@@ -620,7 +622,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v101';
+const APP_VERSION = 'v102';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -874,7 +876,7 @@ function renderList() {
   const subs = S.folder !== 'all' && S.folder !== 'trash' ? subFolders(S.folder) : [];
   const subHTML = subs.length && !S.qL ? `<div class="sh">Folder</div><div class="group subf">${subs.map((f) => `<button class="row ${S.picked && S.picked.has('F:' + f.id) ? 'picked' : ''}" data-subf="${esc(f.id)}"><span class="fslot">${folderIconHTML(f.icon)}</span><span class="nm">${esc(f.name)}${subFolders(f.id).length ? `<small class="subn">${subFolders(f.id).length} folder di dalam</small>` : ''}</span><span class="ct">${treeCount(f.id)}</span>${I.chev}</button>`).join('')}</div>` : '';
   try { $('#lBackT').textContent = (S.fhist || []).length ? folderName(S.fhist[S.fhist.length - 1]) : 'Folder'; } catch {}
-  if (!html) html = `<div class="empty">${S.qL ? 'Tidak Ada Hasil' : S.folder === 'trash' ? 'Tidak ada catatan yang baru dihapus.' : 'Tidak Ada Catatan'}</div>`;
+  if (!html) html = `<div class="empty">${S.qL ? 'Tidak Ada Hasil' : S.folder === 'trash' ? 'Tidak ada catatan yang baru dihapus.' : 'Tidak Ada Catatan'}${!S.qL && S.folder !== 'trash' && S.folder !== 'all' ? `<div class="emb">${S.picked && S.picked.size ? `<button data-here="1">📥 Pindahkan ${S.picked.size} yang dipilih ke sini</button>` : ''}<button data-newhere="1">✏️ Catatan Baru</button><button data-addex="1">📥 Tambah Catatan yang Sudah Ada</button></div>` : ''}</div>`;
   if (S.folder === 'trash' && all.length) html = `<p class="np" style="margin:0 20px;white-space:normal">Catatan dihapus permanen setelah 30 hari.</p>` + html;
   if (subHTML && !list.length && !S.qL) html = '';
   $('#notes').innerHTML = subHTML + (subHTML && html ? '<div class="sh">Catatan</div>' : '') + html;
@@ -2499,7 +2501,7 @@ $('#bListMore').onclick = async () => {
   const keys = Object.keys(labels);
   const items = keys.map((k) => ({ t: (S.sort === k ? '✓ ' : '') + 'Urutkan: ' + labels[k], chk: S.sort === k }));
   const extra = S.folder === 'trash' && trashed().length ? [{ t: 'Hapus Semua', des: 1 }] : [];
-  const cf = S.folders.find((x) => x.id === S.folder), fx = S.folder !== 'all' && S.folder !== 'trash' ? [{ t: '📁 Folder Baru di Sini' }, ...(cf ? [{ t: '📁 Pindahkan Folder Ini…' }, { t: '✎ Ganti Nama Folder Ini' }] : [])] : [];
+  const cf = S.folders.find((x) => x.id === S.folder), fx = S.folder !== 'all' && S.folder !== 'trash' ? [{ t: '📁 Folder Baru di Sini' }, ...(cf ? [{ t: '📁 Pindahkan Folder Ini…' }, { t: '✎ Ganti Nama Folder Ini' }] : []), { t: '📥 Tambah Catatan yang Sudah Ada…' }] : [];
   const i = await sheet({ title: 'Tampilan', items: [{ t: 'Pilih Catatan' }, ...items, ...extra, ...fx] });
   if (i < 0) return;
   if (i === 0) return startSelect();
@@ -2507,6 +2509,7 @@ $('#bListMore').onclick = async () => {
   if (fi === 0 && fx.length) return newFolder(S.folder);
   if (fi === 1 && cf) return moveFolder(cf);
   if (fi === 2 && cf) return renameFolder(cf);
+  if (fx.length && fi === fx.length - 1) return addExisting();
   return listMenuAct(i - 1, keys);
 };
 async function listMenuAct(i, keys) {
@@ -2517,15 +2520,37 @@ async function listMenuAct(i, keys) {
 function startSelect() { S.picked = new Set(); $('#pList').classList.add('selm'); $('#bListMore').style.display = 'none'; $('#bSelStart').style.display = 'none'; $('#bSelDone').style.display = ''; renderList(); updSel(); }
 function endSelect() { S.picked = null; $('#pList').classList.remove('selm'); $('#bListMore').style.display = ''; $('#bSelStart').style.display = S.folder === 'trash' ? 'none' : ''; $('#bSelDone').style.display = 'none'; renderList(); }
 function updSel() { const c = S.picked ? S.picked.size : 0; const nf = S.picked ? [...S.picked].filter((x) => x.startsWith('F:')).length : 0; $('#selCount').textContent = c ? (c - nf ? (c - nf) + ' catatan' : '') + (nf ? (c - nf ? ' + ' : '') + nf + ' folder' : '') + ' dipilih' : 'Ketuk untuk pilih · Pilih Semua'; $('#bSelMove').disabled = $('#bSelDel').disabled = !c; $('#bSelMove').style.opacity = $('#bSelDel').style.opacity = c ? 1 : .4; }
+async function moveIdsHere(ids, fid) { let k = 0; for (const id of ids) { const n = S.notes[id]; if (!n || n.folderId === fid) continue; n.folderId = fid; delete n.deletedAt; await saveNote(n); k++; } return k; }
+function addExisting() {
+  const fid = S.folder; let q = '', pick = new Set();
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Batal</button><b>Tambah ke “${esc(folderName(fid))}”</b><button data-ok class="b">Tambah</button></div><input class="lks aeq" type="search" placeholder="Cari catatan di folder lain…"><div class="jrs"></div></div>`);
+  const draw = () => { const ql = q.toLowerCase(); const L = live().filter((n) => n.folderId !== fid && (!ql || ((n.title || '') + ' ' + (n.text || '')).toLowerCase().includes(ql))).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 300);
+    $('.jrs', ov).innerHTML = L.length ? `<div class="group">${L.map((n) => `<button class="jrow aer ${pick.has(n.id) ? 'on' : ''}" data-ae="${esc(n.id)}"><span class="aeck">${pick.has(n.id) ? '✓' : ''}</span><span class="jt"><b>${esc(n.title || 'Catatan Baru')}</b><small>📁 ${esc(folderName(n.folderId))} · ${esc(rowDate(n.updatedAt))}</small></span></button>`).join('')}</div>` : '<p class="jri">Tidak ada catatan lain.</p>';
+    $('[data-ok]', ov).textContent = pick.size ? 'Tambah (' + pick.size + ')' : 'Tambah'; };
+  $('.aeq', ov).addEventListener('input', (e) => { q = e.target.value; draw(); });
+  ov.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-x]')) return ov.close();
+    const r = e.target.closest('[data-ae]'); if (r) { const id = r.dataset.ae; pick.has(id) ? pick.delete(id) : pick.add(id); return draw(); }
+    if (e.target.closest('[data-ok]')) { if (!pick.size) return toast('Pilih catatan dulu'); const k = await moveIdsHere([...pick], fid); ov.close(); renderAll(); toast(k + ' catatan dipindah ke ' + folderName(fid)); }
+  });
+  draw();
+}
+$('#notes').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-newhere]')) { if (S.picked) endSelect(); return newNote(); }
+  if (e.target.closest('[data-addex]')) return addExisting();
+  if (e.target.closest('[data-here]') && S.picked) { const k = await moveIdsHere([...S.picked].filter((x) => !x.startsWith('F:')), S.folder); endSelect(); renderAll(); toast(k + ' catatan dipindah ke sini'); }
+});
 $('#bSelMove').onclick = async () => {
   const all = [...(S.picked || [])]; if (!all.length) return;
   const nids = all.filter((x) => !x.startsWith('F:')), fids = all.filter((x) => x.startsWith('F:')).map((x) => x.slice(2));
   const bad = new Set(fids.flatMap((id) => [id, ...descIds(id)]));
   const depth = (f) => { let d = 0, p = f.parent; while (p && d < 8) { d++; p = (S.folders.find((x) => x.id === p) || {}).parent; } return d; };
   const tree = []; const walk = (pid) => S.folders.filter((f) => (f.parent || null) === pid || (pid === null && f.parent && !S.folders.some((x) => x.id === f.parent))).forEach((f) => { if (!tree.includes(f)) { tree.push(f); walk(f.id); } }); walk(null);
-  const opts = [{ id: 'notes', name: FIXED.notes, top: true }, ...tree.filter((f) => !bad.has(f.id))];
+  let opts = [{ id: 'notes', name: FIXED.notes, top: true }, ...tree.filter((f) => !bad.has(f.id))];
+  const cur = S.folders.find((x) => x.id === S.folder) || (S.folder === 'notes' ? opts[0] : null);
+  if (cur && nids.some((id) => S.notes[id] && S.notes[id].folderId !== S.folder) && !bad.has(cur.id)) opts = [{ ...cur, here: true }, ...opts];
   const label = (nids.length ? nids.length + ' catatan' : '') + (fids.length ? (nids.length ? ' + ' : '') + fids.length + ' folder' : '');
-  const i = await sheet({ title: 'Pindahkan ' + label + ' ke', items: opts.map((f) => ({ t: (f.top ? '' : '\u00a0\u00a0\u00a0'.repeat(depth(f))) + (f.top && fids.length ? FIXED.notes + ' (folder: ke paling atas)' : f.name) })) }); if (i < 0) return;
+  const i = await sheet({ title: 'Pindahkan ' + label + ' ke', items: opts.map((f) => ({ t: f.here ? '📥 Ke folder ini (' + f.name + ')' : (f.top ? '' : '\u00a0\u00a0\u00a0'.repeat(depth(f))) + (f.top && fids.length ? FIXED.notes + ' (folder: ke paling atas)' : f.name) })) }); if (i < 0) return;
   const tgt = opts[i];
   for (const id of nids) { const n = S.notes[id]; if (!n) continue; n.folderId = tgt.id; delete n.deletedAt; await saveNote(n); }
   for (const id of fids) { const f = S.folders.find((x) => x.id === id); if (!f) continue; if (tgt.top) delete f.parent; else f.parent = tgt.id; }
