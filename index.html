@@ -606,7 +606,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v98';
+const APP_VERSION = 'v99';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1604,9 +1604,16 @@ async function hydrate() {
   }
 }
 let nextSize = '';
+// ukuran lampiran catatan ini: pilihan tersimpan, atau ikut ukuran foto/video yang sudah ada
+function noteAttSize() {
+  const n = S.notes[S.note]; if (n && typeof n.attSize === 'string') return n.attSize;
+  const els = $$('figure.att.pic, figure.att.vid', ed); if (!els.length) return null;
+  const c = { 'sz-s': 0, 'sz-m': 0, '': 0 }; for (const el of els) c[el.classList.contains('sz-s') ? 'sz-s' : el.classList.contains('sz-m') ? 'sz-m' : '']++;
+  const best = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; return best === '' ? null : best;
+}
 function figureHTML(rec) {
   const a = `contenteditable="false" data-fid="${esc(rec.id)}" data-name="${esc(rec.name)}" data-size="${rec.size}" data-type="${esc(rec.type)}"`;
-  const sz = nextSize ? ' ' + nextSize : '';
+  const ns = noteAttSize(), use = ns !== null ? ns : nextSize, sz = use ? ' ' + use : '';
   if (rec.pic) return `<figure class="att pic${sz}" ${a}><img alt=""></figure>`;
   if (rec.type.startsWith('video/')) return `<figure class="att vid${sz}" ${a}><video controls playsinline preload="metadata"></video></figure>`;
   return `<figure class="att file" ${a}><span class="fic">${esc(extOf(rec.name) || 'file')}</span><span class="fmeta"><span class="fn">${esc(rec.name)}</span><span class="fs">${esc(fmtSize(rec.size))}</span></span></figure>`;
@@ -2268,14 +2275,15 @@ function applyNoteLook(n) {
 async function setNoteProp(n, k, v) { n[k] = v; applyNoteLook(n); await saveNote(n); }
 function setAllAttachments(size) {
   const els = $$('figure.att.pic, figure.att.vid, #ed > img', ed);
-  if (!els.length) return toast('Tidak ada foto atau video di catatan ini');
+  { const n = S.notes[S.note]; if (n) { n.attSize = size || ''; saveNote(n); } }
+  if (!els.length) return toast('Ukuran ' + (size === 'sz-s' ? 'kecil' : size === 'sz-m' ? 'sedang' : 'besar') + ' dipakai untuk foto/video berikutnya');
   for (const el of els) { el.classList.remove('sz-s', 'sz-m'); if (size) el.classList.add(size); if (el.classList.contains('vid')) syncVideo(el); }
   // supaya berjajar: hapus baris kosong yang memisahkan foto/video
   if (size) for (const d of $$('#ed > div', ed)) {
     const a = d.previousElementSibling, b = d.nextElementSibling;
     if (!d.textContent.trim() && !d.querySelector('img,figure,table') && a && b && a.matches('figure.att.pic,figure.att.vid,img') && b.matches('figure.att.pic,figure.att.vid,img')) d.remove();
   }
-  onEdit(); toast(size === 'sz-s' ? 'Semua lampiran: kecil' : size === 'sz-m' ? 'Semua lampiran: sedang' : 'Semua lampiran: besar');
+  onEdit(); toast((size === 'sz-s' ? 'Semua lampiran: kecil' : size === 'sz-m' ? 'Semua lampiran: sedang' : 'Semua lampiran: besar') + ' · gambar baru ikut');
 }
 function noteMoreMenu(id) {
   const n = S.notes[id]; if (!n) return;
