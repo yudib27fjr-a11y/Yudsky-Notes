@@ -606,7 +606,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v99';
+const APP_VERSION = 'v100';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -2347,25 +2347,108 @@ $('#bNoteMore').addEventListener('pointerdown', (e) => e.preventDefault());
 $('#bNoteMore').onclick = () => S.note && noteMoreMenu(S.note);
 $('#bCopy').onclick = () => S.note && shareNote(S.note);
 // bagikan catatan ke aplikasi lain (WhatsApp, Gmail, Drive, …) lewat menu Bagikan Android
+/* ================= berbagi catatan: PDF rapi / teks WhatsApp ================= */
+function noteDoc(id) { const n = S.notes[id]; const d = document.createElement('div'); d.innerHTML = S.note === id && ed ? ed.innerHTML : (n.html || ''); return d; }
+// HTML catatan -> teks berformat WhatsApp (*tebal*, _miring_, ~coret~, daftar)
+function waText(id) {
+  const root = noteDoc(id), out = [];
+  const inl = (el) => { let s = ''; for (const c of el.childNodes) {
+    if (c.nodeType === 3) { s += c.nodeValue; continue; } if (c.nodeType !== 1) continue;
+    const t = c.tagName, x = inl(c), w = (m) => x.trim() ? x.replace(/^(\s*)(.*?)(\s*)$/s, `$1${m}$2${m}$3`) : x;
+    if (t === 'BR') s += '\n'; else if (t === 'B' || t === 'STRONG') s += w('*'); else if (t === 'I' || t === 'EM') s += w('_'); else if (t === 'S' || t === 'STRIKE' || t === 'DEL') s += w('~');
+    else if (t === 'A') { const h = c.getAttribute('href') || ''; s += x + (h && !x.includes(h) && /^https?:/.test(h) ? ' (' + h + ')' : ''); }
+    else if (t === 'FIGURE' || t === 'IMG' || t === 'VIDEO') {} else s += x; } return s; };
+  const list = (el, depth) => { let k = 0; for (const li of el.children) { if (li.tagName !== 'LI') continue; k++;
+    const sub = [...li.children].filter((c) => /^(UL|OL)$/.test(c.tagName)); const clone = li.cloneNode(true); clone.querySelectorAll('ul,ol').forEach((x) => x.remove());
+    const pre = el.classList.contains('checklist') ? (li.classList.contains('done') ? '☑ ' : '☐ ') : el.tagName === 'OL' ? k + '. ' : '• ';
+    out.push('   '.repeat(depth) + pre + inl(clone).trim()); sub.forEach((s2) => list(s2, depth + 1)); } };
+  for (const el of root.children) {
+    const t = el.tagName;
+    if (/^H[1-3]$/.test(t)) { const x = el.innerText !== undefined ? inl(el).trim() : ''; if (x) out.push((out.length ? '\n' : '') + '*' + x.replace(/\*/g, '') + '*'); }
+    else if (t === 'UL' || t === 'OL') list(el, 0);
+    else if (t === 'TABLE') { for (const tr of el.querySelectorAll('tr')) out.push([...tr.children].map((c) => inl(c).trim()).join(' | ')); }
+    else if (t === 'FIGURE') { if (el.classList.contains('file')) out.push('📎 ' + (el.dataset.name || 'lampiran')); }
+    else if (t === 'IMG') {}
+    else if (t === 'HR') out.push('──────────');
+    else { const x = inl(el); out.push(x.replace(/\s+$/, '')); }
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function shareFiles(id) {
+  const n = S.notes[id], files = []; let total = 0;
+  for (const fid of n.files || []) { const f = await DB.getFile(fid); if (!f || !f.blob) continue; if (total + f.size > 60 * 1048576) break; files.push(new File([f.blob], f.name || 'lampiran', { type: f.type || f.blob.type })); total += f.size; }
+  if (S.note === id) for (const im of $$('#ed > img', ed)) { try { const b = await (await fetch(im.src)).blob(); files.push(new File([b], 'foto.jpg', { type: b.type })); } catch {} }
+  return files;
+}
+// ---- PDF (pdf-lib, dimuat saat dibutuhkan) ----
+function loadPdfLib() { if (window.PDFLib) return Promise.resolve(window.PDFLib); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/pdf-lib.min.js'; s.onload = () => ok(window.PDFLib); s.onerror = () => no(new Error('Modul PDF gagal dimuat')); document.head.appendChild(s); }); }
+const pdfSafe = (s) => String(s || '').replace(/[☐□]/g, '[ ]').replace(/[☑☒✓✔]/g, '[x]').replace(/[→⇒➔]/g, '->').replace(/[←⇐]/g, '<-').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/≈/g, '~').replace(/[↑]/g, '^').replace(/[↓]/g, 'v').replace(/ /g, ' ').replace(/[^\x09\x0A\x20-\x7E\xA0-\xFF€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, '');
+async function imgForPdf(blob) {
+  try { const bm = await createImageBitmap(blob, { imageOrientation: 'from-image' }); const sc = Math.min(1, 1400 / bm.width); const c = document.createElement('canvas'); c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', .82)); return { bytes: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height }; } catch { return null; }
+}
+async function notePdf(id, bz) {
+  const n = S.notes[id], P = await loadPdfLib(), doc = await P.PDFDocument.create();
+  const F = await doc.embedFont(P.StandardFonts.Helvetica), FB = await doc.embedFont(P.StandardFonts.HelveticaBold), FI = await doc.embedFont(P.StandardFonts.HelveticaOblique);
+  const W = 595.28, H = 841.89, M = 50, CW = W - 2 * M; let pg, y;
+  const newPage = () => { pg = doc.addPage([W, H]); y = H - M; };
+  const foot = () => doc.getPages().forEach((p, i, a) => p.drawText(pdfSafe((n.title || 'Catatan').slice(0, 60) + '   ·   Yudsky Notes   ·   ' + (i + 1) + '/' + a.length), { x: M, y: 26, size: 8, font: F, color: P.rgb(.55, .55, .55) }));
+  const wrap = (text, font, size, width) => { const lines = []; for (const para of pdfSafe(text).split('\n')) { let cur = ''; for (const word of para.split(/(\s+)/)) { const t = cur + word; if (font.widthOfTextAtSize(t, size) <= width || !cur) { cur = t; } else { lines.push(cur.trimEnd()); cur = word.trimStart(); } while (font.widthOfTextAtSize(cur, size) > width && cur.length > 1) { let k = cur.length; while (k > 1 && font.widthOfTextAtSize(cur.slice(0, k), size) > width) k--; lines.push(cur.slice(0, k)); cur = cur.slice(k); } } lines.push(cur.trimEnd()); } return lines; };
+  const text = (t, o = {}) => { const font = o.font || F, size = o.size || 11, lh = size * 1.38, x = M + (o.indent || 0), lines = wrap(t, font, size, CW - (o.indent || 0) - (o.hang || 0)); lines.forEach((ln, i) => { if (y - lh < M) newPage(); y -= lh; pg.drawText(ln, { x: x + (i ? (o.hang || 0) : 0), y, size, font, color: o.color || P.rgb(.1, .1, .1) }); }); y -= o.after || 0; };
+  newPage();
+  text(n.title || 'Catatan', { font: FB, size: 20, after: 4 });
+  text(new Date(n.updatedAt || Date.now()).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }), { size: 9, color: P.rgb(.5, .5, .5), after: 10 });
+  const root = noteDoc(id); let first = true, imgs = 0;
+  const kids = [...root.children];
+  for (const el of kids) {
+    const t = el.tagName;
+    if (first && t === 'H1') { first = false; continue; } first = false;
+    if (/^H[1-3]$/.test(t)) { y -= 6; text(el.textContent.trim(), { font: FB, size: t === 'H1' ? 17 : t === 'H2' ? 14.5 : 12.5, after: 3 }); continue; }
+    if (t === 'UL' || t === 'OL') { const rec = (L, d) => { let k = 0; for (const li of L.children) { if (li.tagName !== 'LI') continue; k++; const c = li.cloneNode(true); c.querySelectorAll('ul,ol').forEach((x) => x.remove()); const pre = L.classList.contains('checklist') ? (li.classList.contains('done') ? '[x] ' : '[ ] ') : L.tagName === 'OL' ? k + '. ' : '•  '; text(pre + c.textContent.trim(), { indent: 10 + d * 16, hang: 12, after: 1 }); [...li.children].filter((x) => /^(UL|OL)$/.test(x.tagName)).forEach((s2) => rec(s2, d + 1)); } }; rec(el, 0); y -= 4; continue; }
+    if (t === 'TABLE') { for (const tr of el.querySelectorAll('tr')) text([...tr.children].map((c) => c.textContent.trim()).join('  |  '), { size: 10, after: 1 }); y -= 4; continue; }
+    if (t === 'FIGURE' && el.classList.contains('file')) { text('Lampiran: ' + (el.dataset.name || 'file'), { font: FI, size: 10, color: P.rgb(.35, .35, .35), after: 3 }); continue; }
+    if ((t === 'FIGURE' && el.classList.contains('pic')) || t === 'IMG') {
+      bz && bz.set && bz.set('Menyusun PDF… foto ' + (++imgs));
+      let blob = null; if (t === 'FIGURE') { const f = await DB.getFile(el.dataset.fid); blob = f && f.blob; } else { try { blob = await (await fetch(el.getAttribute('src'))).blob(); } catch {} }
+      const im = blob && await imgForPdf(blob); if (!im) { text('[foto]', { font: FI, size: 10 }); continue; }
+      const jp = await doc.embedJpg(im.bytes); const small = el.classList.contains('sz-s'), maxW = small ? CW * .48 : CW;
+      let w = Math.min(maxW, im.w), h = w * im.h / im.w; if (h > H - 2 * M - 20) { h = H - 2 * M - 20; w = h * im.w / im.h; }
+      if (y - h - 6 < M) newPage(); y -= h + 6; pg.drawImage(jp, { x: M, y, width: w, height: h }); y -= 6; continue;
+    }
+    if (t === 'FIGURE' && el.classList.contains('vid')) { text('[video: ' + (el.dataset.name || 'video') + ']', { font: FI, size: 10 }); continue; }
+    if (t === 'HR') { if (y - 12 < M) newPage(); y -= 8; pg.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: .6, color: P.rgb(.75, .75, .75) }); y -= 6; continue; }
+    const tx = el.innerText !== undefined && el.isConnected ? el.innerText : el.textContent; const s2 = (el.textContent || '').replace(/​/g, '');
+    if (!s2.trim()) { y -= 7; continue; }
+    const bold = el.querySelector('b,strong') && el.querySelector('b,strong').textContent.trim() === s2.trim();
+    text([...el.childNodes].map((c) => c.nodeName === 'BR' ? '\n' : c.textContent).join(''), { font: bold ? FB : F, after: 2 });
+  }
+  foot();
+  const bytes = await doc.save();
+  return new File([bytes], pdfSafe(n.title || 'Catatan').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) + '.pdf', { type: 'application/pdf' });
+}
+async function shareOut(data, fallbackText) {
+  if (navigator.share) { try { await navigator.share(data); return true; } catch (e) { if (e.name === 'AbortError') return true; } }
+  if (data.files && data.files[0]) { const a = document.createElement('a'); a.href = URL.createObjectURL(data.files[0]); a.download = data.files[0].name; document.body.appendChild(a); a.click(); a.remove(); toast('File disimpan — kirim lewat WhatsApp'); return true; }
+  try { await navigator.clipboard.writeText(fallbackText || data.text || ''); toast('Teks disalin — tempel di WhatsApp'); } catch { toast('Tidak bisa membagikan di sini'); }
+}
 async function shareNote(id) {
   const n = S.notes[id]; if (!n) return;
   if (n.locked && !unlocked && !(await unlock('Bagikan catatan terkunci'))) return;
-  const text = (S.note === id ? [...ed.children].filter((el) => !el.matches('figure.att, img')).map((el) => el.innerText).join('\n') : n.text).trim();
-  const files = [];
-  let total = 0;
-  for (const fid of n.files || []) {
-    const f = await DB.getFile(fid); if (!f || !f.blob) continue;
-    if (total + f.size > 60 * 1048576) break;   // batas wajar ukuran berbagi
-    files.push(new File([f.blob], f.name || 'lampiran', { type: f.type || f.blob.type })); total += f.size;
+  if (S.note === id) flushSave();
+  const nPic = (n.files || []).length + (S.note === id ? $$('#ed > img', ed).length : 0);
+  const i = await sheet({ title: 'Bagikan “' + (n.title || 'Catatan') + '”', items: [{ t: '📄 PDF — rapi, langsung dibaca di WhatsApp' }, { t: '💬 Teks WhatsApp' + (nPic ? ' + ' + nPic + ' lampiran' : '') }, { t: '💬 Teks saja (rapi untuk chat)' }, { t: '📋 Salin teks' }] });
+  if (i < 0) return;
+  const wt = waText(id);
+  if (i === 0) {
+    const bz = busy('Menyusun PDF…'); let f;
+    try { f = await notePdf(id, bz); } catch (e) { bz.close(); return alertBox({ title: 'PDF gagal dibuat', msg: e.message, buttons: [{ t: 'OK', b: 1 }] }); }
+    bz.close();
+    const data = { files: [f], title: n.title || 'Catatan' };
+    if (!(navigator.canShare && navigator.canShare({ files: [f] }))) delete data.files;
+    return shareOut(data.files ? data : { title: data.title, text: wt }, wt);
   }
-  // foto lama yang tersimpan di dalam teks catatan
-  if (S.note === id) for (const im of $$('#ed > img', ed)) { try { const b = await (await fetch(im.src)).blob(); files.push(new File([b], 'foto.jpg', { type: b.type })); } catch {} }
-  const data = { title: n.title || 'Catatan', text };
-  if (files.length && navigator.canShare && navigator.canShare({ files })) data.files = files;
-  if (navigator.share) {
-    try { await navigator.share(data); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  try { await navigator.clipboard.writeText(text); toast('Menu berbagi tidak tersedia — teks disalin'); } catch { toast('Tidak bisa membagikan di sini'); }
+  if (i === 1) { const files = await shareFiles(id); const data = { title: n.title || 'Catatan', text: wt }; if (files.length && navigator.canShare && navigator.canShare({ files })) data.files = files; return shareOut(data, wt); }
+  if (i === 2) return shareOut({ text: wt }, wt);
+  if (i === 3) { try { await navigator.clipboard.writeText(wt); toast('Teks disalin (format WhatsApp)'); } catch { toast('Gagal menyalin'); } }
 }
 // terima isi yang dibagikan dari aplikasi lain -> catatan baru
 async function receiveShared() {
