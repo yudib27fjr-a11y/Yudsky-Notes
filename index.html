@@ -483,6 +483,20 @@ svg{display:block}
  .row.sel,.rw.sel .row{background:var(--tint);color:#fff}.rw.sel .np,.rw.sel .nf,.rw.sel .np b,.row.sel .ct,.row.sel .fi{color:#fff}
 }
 @media (prefers-reduced-motion:reduce){.page,.as,.al,#fmt{transition:none}}
+
+/* ---- tampilan ringkas (mirip iPhone, tidak diperbesar Android) ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.ltitle{font-size:30px}
+.sh{font-size:19px;margin:14px 20px 6px}
+.rw .row{padding:9px 16px 9px 20px;gap:1px}
+.nt{font-size:15.5px}
+.np{font-size:13.5px}
+.np b{font-weight:500;color:var(--ink);opacity:.85;margin-right:6px}
+.nf{font-size:12px;margin-top:2px}.nf .ic{width:13px;height:13px}
+.thumb{width:40px;height:40px;border-radius:6px}
+.row{padding-right:66px}
+.fsi{width:58px;height:56px;gap:3px}.fsic{width:26px;height:26px}.fsic img,.fsic .fimg{width:26px!important;height:26px!important}.fsn{font-size:10.5px;max-width:58px}
+.fsr{padding:6px 10px 0}
 </style>
 </head>
 <body>
@@ -606,7 +620,7 @@ svg{display:block}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v100';
+const APP_VERSION = 'v101';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
