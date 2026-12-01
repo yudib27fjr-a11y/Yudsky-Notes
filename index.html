@@ -622,7 +622,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v102';
+const APP_VERSION = 'v103';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5251,7 +5251,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
     BOOT = 'membaca folder';
     S.folders = Array.isArray(await DB.getMeta('folders')) ? await DB.getMeta('folders') : [];
     S.sort = (await DB.getMeta('sort')) || 'updated';
-    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; else { const kf = S.folders.find((f) => /kamus/i.test(f.name)); if (kf) FVIEW.pin = kf.id; } applyEdfs(); }
+    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; if (!FVIEW.noPin1) { FVIEW.pin = null; FVIEW.noPin1 = 1; DB.setMeta('fview', FVIEW); } applyEdfs(); }
     BOOT = 'membaca catatan';
     for (const n of (await DB.allNotes()) || []) if (n && n.id) S.notes[n.id] = n;
     try { if (!(await DB.getMeta('autoIcons1'))) { await DB.setMeta('autoIcons1', 1); const n = await applyAutoIcons(false); if (n) setTimeout(() => toast('Ikon gambar folder dipasang · ubah di Pengaturan › Ikon Gambar Folder'), 1500); } } catch (e) { ERRLOG.push('ikon: ' + e.message); }
