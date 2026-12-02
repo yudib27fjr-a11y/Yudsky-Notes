@@ -500,6 +500,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fsi{width:58px;height:56px;gap:3px}.fsic{width:26px;height:26px}.fsic img,.fsic .fimg{width:26px!important;height:26px!important}.fsn{font-size:10.5px;max-width:58px}
 .fsr{padding:6px 10px 0}
 .toast{white-space:normal!important;max-width:calc(100vw - 40px);text-align:center;line-height:1.3}
+body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 </style>
 </head>
 <body>
@@ -623,7 +624,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v104';
+const APP_VERSION = 'v105';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1498,8 +1499,30 @@ if (window.visualViewport) {
     document.documentElement.style.setProperty('--kb', kb + 'px');
     document.body.classList.toggle('kbopen', kb > 60);
   };
-  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  vv.addEventListener('resize', () => { fit(); keepCaret(); }); vv.addEventListener('scroll', fit);
 }
+// kursor selalu terlihat di atas keyboard + toolbar (gulir otomatis)
+function caretRect() {
+  const sel = getSelection(); if (!sel.rangeCount || !ed.contains(sel.anchorNode)) return null;
+  const r = sel.getRangeAt(0).cloneRange(); r.collapse(false);
+  let rc = r.getClientRects()[0];
+  if (!rc || (!rc.height && !rc.top)) { const n = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement; const b = n && n.getBoundingClientRect(); rc = b ? { top: b.top, bottom: Math.min(b.bottom, b.top + 28) } : null; }
+  return rc;
+}
+let kcT = 0;
+function keepCaret() {
+  clearTimeout(kcT); kcT = setTimeout(() => {
+    if (document.activeElement !== ed) return; const rc = caretRect(); if (!rc) return;
+    const sc = $('#sNote'), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
+    const tb = [...document.querySelectorAll('#pNote .tb, #fmt')].filter((x) => x.offsetParent).reduce((m, x) => Math.max(m, x.getBoundingClientRect().height), 0);
+    const bottomLimit = vh - tb - 24, topLimit = (sc.getBoundingClientRect().top || 0) + 70;
+    if (rc.bottom > bottomLimit) sc.scrollBy({ top: rc.bottom - bottomLimit + 12, behavior: 'smooth' });
+    else if (rc.top < topLimit) sc.scrollBy({ top: rc.top - topLimit - 8, behavior: 'smooth' });
+  }, 60);
+}
+ed.addEventListener('input', keepCaret); ed.addEventListener('focus', () => setTimeout(keepCaret, 350));
+ed.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key.startsWith('Arrow')) keepCaret(); });
+document.addEventListener('selectionchange', () => { if (document.activeElement === ed) keepCaret(); });
 
 /* ================= seleksi & format ================= */
 let savedRange = null;
