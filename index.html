@@ -168,6 +168,7 @@ svg{display:block}
 .subn{display:block;font-size:12px;color:var(--sec);font-weight:400;margin-top:1px}.fgrid .subn{font-size:11px}.subf .row{display:flex;align-items:center;gap:12px}
 .pk-im img{width:40px;height:40px;border-radius:10px;display:block}.pk-im button{padding:4px}.pk-im button.on{outline:2.5px solid var(--tint);outline-offset:1px;border-radius:12px}
 .emb{display:flex;flex-direction:column;gap:8px;margin:18px auto 0;max-width:300px}.emb button{background:var(--cell);border-radius:12px;padding:12px;font-size:15px;color:var(--tint);font-weight:600}.aer{display:flex;align-items:center;gap:12px}.aeck{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ter);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}.aer.on .aeck{background:var(--tint);border-color:var(--tint)}.aeq{margin-top:8px}
+.ofv{position:fixed;inset:0;background:#1c1c1e;display:flex;flex-direction:column;z-index:70}.ofvt{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;color:#fff}.ofvt button{color:#FFD60A;font-size:15px;padding:6px 8px;flex:none}.ofvn{flex:1;font-size:13px;color:#ccc;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ofvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 10px calc(env(safe-area-inset-bottom) + 20px)}.ofbox{max-width:1000px;margin:0 auto}.ofbox.zoom{zoom:1.9;max-width:none}.osl{position:relative;width:100%;background:#fff;margin:0 0 12px;overflow:hidden;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.4);color:#000;font-family:Calibri,Arial,Helvetica,sans-serif}.oslnum{position:absolute;right:6px;bottom:4px;font-size:10px;color:rgba(0,0,0,.45);background:rgba(255,255,255,.6);border-radius:4px;padding:0 4px}.ox{position:absolute;box-sizing:border-box;overflow:hidden}.otxs{overflow:visible}.otx{display:flex;flex-direction:column;height:100%;box-sizing:border-box;word-wrap:break-word}.otb table{border-collapse:collapse;width:100%;height:100%}.otb td{border:1px solid #999;padding:2px 3px;vertical-align:top}.oload,.oerr{color:#ccc;text-align:center;padding:40px 10px;font-size:15px}.odoc{background:#fff;color:#111;padding:28px 22px;border-radius:4px;font-family:Calibri,Arial,Helvetica,sans-serif;font-size:14.5px;line-height:1.45;word-wrap:break-word}.odoc p{margin:0 0 6px}.odoc h2,.odoc h3,.odoc h4{margin:12px 0 6px}.otbl{border-collapse:collapse;width:100%;margin:6px 0;font-size:13px}.otbl td{border:1px solid #aaa;padding:4px;vertical-align:top}.otbl td p{margin:0}
 .skme{background:linear-gradient(135deg,#5856D6,#AF52DE)!important}.skg{padding:4px 0 6px}.skh{display:flex;flex-direction:column;padding:10px 16px 6px}.skh b{font-size:16px}.skh small{color:var(--sec);font-size:12.5px}.skp{display:flex;justify-content:space-between;gap:10px;padding:4px 16px 4px 28px;font-size:15px}.skp i{font-style:normal;color:var(--sec);font-size:12.5px;white-space:nowrap}.skp.me{color:var(--tint);font-weight:700}.sks{margin-top:4px}
 .tjg{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding-left:30px;font-size:15px;line-height:1.3}.tjg span{color:var(--sec)}.tjg b{font-weight:600}.tjg b.me{color:var(--tint)}
 .tseg{display:flex;gap:6px;margin:0 0 8px 30px}.tseg button{padding:4px 12px;border-radius:14px;border:1px solid var(--sep);font-size:13px;color:var(--ink)}.tseg button.on{background:color-mix(in srgb,var(--tint) 18%,transparent);border-color:var(--tint);color:var(--tint);font-weight:600}
@@ -622,7 +623,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v103';
+const APP_VERSION = 'v104';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1883,11 +1884,160 @@ ed.addEventListener('touchcancel', () => endDrag(true));
 ed.addEventListener('click', (e) => { if (drag.just && dragItem(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { try { sessionStorage.removeItem('yn-open'); } catch {} }, 3000); });
+/* ================= penampil PPTX / DOCX di dalam aplikasi (tanpa unduh) ================= */
+async function zipOpen(blob) {
+  const buf = new Uint8Array(await blob.arrayBuffer()), dv = new DataView(buf.buffer);
+  let eocd = -1; for (let i = buf.length - 22; i >= 0 && i > buf.length - 66000; i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('Format file tidak dikenali (pakai .pptx / .docx)');
+  let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true), ent = {};
+  for (let k = 0; k < n; k++) {
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl)); p += 46 + nl + el + cl; ent[name] = { meth, csz, lo };
+  }
+  const raw = async (name) => { const e = ent[name]; if (!e) return null; const ls = e.lo + 30 + dv.getUint16(e.lo + 26, true) + dv.getUint16(e.lo + 28, true), r = buf.subarray(ls, ls + e.csz); return e.meth === 0 ? r : new Uint8Array(await new Response(new Blob([r]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); };
+  const cache = {};
+  return {
+    names: Object.keys(ent),
+    text: async (name) => { const r = await raw(name); return r ? new TextDecoder().decode(r) : null; },
+    xml: async (name) => { const r = await raw(name); return r ? new DOMParser().parseFromString(new TextDecoder().decode(r), 'application/xml') : null; },
+    url: async (name) => { if (cache[name]) return cache[name]; const r = await raw(name); if (!r) return null; const ext = name.split('.').pop().toLowerCase(); const ty = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', bmp: 'image/bmp', webp: 'image/webp' }[ext]; if (!ty) return null; return (cache[name] = URL.createObjectURL(new Blob([r], { type: ty }))); },
+    free: () => Object.values(cache).forEach((u) => URL.revokeObjectURL(u)),
+  };
+}
+const xq = (el, ln) => el ? [...el.getElementsByTagName('*')].filter((x) => x.localName === ln) : [];
+const xc = (el, ln) => el ? [...el.children].filter((x) => x.localName === ln) : [];
+const x1 = (el, ln) => xq(el, ln)[0] || null;
+const xc1 = (el, ln) => xc(el, ln)[0] || null;
+const relPath = (base, t) => { if (t.startsWith('/')) return t.slice(1); const parts = base.split('/'); parts.pop(); for (const s of t.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); } return parts.join('/'); };
+async function relsOf(z, part) { const i = part.lastIndexOf('/'), rp = part.slice(0, i) + '/_rels/' + part.slice(i + 1) + '.rels'; const d = await z.xml(rp), m = {}; for (const r of xq(d, 'Relationship')) m[r.getAttribute('Id')] = { t: relPath(part, r.getAttribute('Target') || ''), type: r.getAttribute('Type') || '', ext: r.getAttribute('TargetMode') === 'External' }; return m; }
+// ---------- PPTX ----------
+async function pptxRender(z, box, onProgress) {
+  const pres = await z.xml('ppt/presentation.xml'), sz = x1(pres, 'sldSz'), CX = +(sz && sz.getAttribute('cx')) || 12192000, CY = +(sz && sz.getAttribute('cy')) || 6858000;
+  const prel = await relsOf(z, 'ppt/presentation.xml');
+  const order = xq(pres, 'sldId').map((s) => prel[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttribute('r:id')]).filter(Boolean).map((r) => r.t);
+  const slides = order.length ? order : z.names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => +a.match(/\d+/)[0] - +b.match(/\d+/)[0]);
+  // tema warna
+  const theme = {}; { const tn = z.names.find((n) => /^ppt\/theme\/theme\d+\.xml$/.test(n)); const td = tn && await z.xml(tn); const cs = x1(td, 'clrScheme'); if (cs) for (const c of cs.children) { const v = x1(c, 'srgbClr') || x1(c, 'sysClr'); if (v) theme[c.localName] = '#' + (v.getAttribute('val') === 'windowText' ? '000000' : v.getAttribute('val') === 'window' ? 'FFFFFF' : (v.getAttribute('lastClr') || v.getAttribute('val'))); } }
+  const MAP = { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2' };
+  const color = (el) => { if (!el) return null; const s = xc1(el, 'srgbClr'), k = xc1(el, 'schemeClr'), sy = xc1(el, 'sysClr'); let c = s ? '#' + s.getAttribute('val') : k ? theme[MAP[k.getAttribute('val')] || k.getAttribute('val')] : sy ? '#' + (sy.getAttribute('lastClr') || '000000') : null; const node = s || k || sy; if (c && node) { const lm = xc1(node, 'lumMod'), lo = xc1(node, 'lumOff'), al = xc1(node, 'alpha'); if (lm || lo) { const h = c.replace('#', ''), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), m = lm ? +lm.getAttribute('val') / 1e5 : 1, o = lo ? +lo.getAttribute('val') / 1e5 * 255 : 0, f = (v) => Math.max(0, Math.min(255, Math.round(v * m + o))); c = `rgb(${f(r)},${f(g)},${f(b)})`; } if (al) c = `color-mix(in srgb, ${c} ${+al.getAttribute('val') / 1000}%, transparent)`; } return c; };
+  const partCache = {};
+  const loadPart = async (path) => { if (partCache[path]) return partCache[path]; const d = await z.xml(path), rels = await relsOf(z, path); const P = { d, rels, path }; const lay = Object.values(rels).find((r) => /slideLayout|slideMaster/.test(r.type)); P.parent = lay ? lay.t : null; return (partCache[path] = P); };
+  const phOf = (sp) => { const ph = x1(xc1(sp, 'nvSpPr') || xc1(sp, 'nvPicPr') || sp, 'ph'); return ph ? { type: ph.getAttribute('type') || 'body', idx: ph.getAttribute('idx') || '' } : null; };
+  const findPh = (P, ph) => { if (!P || !ph) return null; const all = xq(x1(P.d, 'spTree'), 'sp'); return all.find((s) => { const q = phOf(s); return q && ph.idx && q.idx === ph.idx; }) || all.find((s) => { const q = phOf(s); return q && (q.type === ph.type || (ph.type === 'ctrTitle' && q.type === 'title') || (ph.type === 'subTitle' && q.type === 'body')); }); };
+  const W = () => box.clientWidth || 360;
+  const bgOf = async (P) => { for (let cur = P; cur; cur = cur.parent ? await loadPart(cur.parent) : null) { const bg = x1(cur.d, 'bg'); if (bg) { const bf = x1(bg, 'blip'); if (bf) { const r = cur.rels[bf.getAttribute('r:embed')]; const u = r && await z.url(r.t); if (u) return `center/cover no-repeat url(${u})`; } const sf = x1(bg, 'solidFill'); const c = color(sf); if (c) return c; const ref = x1(bg, 'bgRef'); if (ref) { const c2 = color(ref); if (c2) return c2; } } if (!cur.parent) break; } return '#fff'; };
+  const shapes = async (P, root, s, out, inherit, gx) => {
+    for (const el of root.children) {
+      const ln = el.localName;
+      if (ln === 'grpSp') { const xf = x1(xc1(el, 'grpSpPr'), 'xfrm'); let g2 = gx; if (xf) { const off = xc1(xf, 'off'), ext = xc1(xf, 'ext'), co = xc1(xf, 'chOff'), ce = xc1(xf, 'chExt'); if (off && ext && co && ce) { const sx = (+ext.getAttribute('cx') || 1) / (+ce.getAttribute('cx') || 1), sy = (+ext.getAttribute('cy') || 1) / (+ce.getAttribute('cy') || 1); g2 = (x, y, w, h) => gx(+off.getAttribute('x') + (x - +co.getAttribute('x')) * sx, +off.getAttribute('y') + (y - +co.getAttribute('y')) * sy, w * sx, h * sy); } } await shapes(P, el, s, out, inherit, g2); continue; }
+      if (!/^(sp|pic|graphicFrame|cxnSp)$/.test(ln)) continue;
+      const ph = phOf(el); if (inherit && ph) continue;               // placeholder layout/master tidak digambar
+      let xf = x1(xc1(el, 'spPr'), 'xfrm') || xc1(el, 'xfrm');
+      if (!xf && ph && !inherit) { for (let cur = P.parent ? await loadPart(P.parent) : null; cur && !xf; cur = cur.parent ? await loadPart(cur.parent) : null) { const q = findPh(cur, ph); if (q) xf = x1(xc1(q, 'spPr'), 'xfrm'); if (!cur.parent) break; } }
+      if (!xf) continue;
+      const off = xc1(xf, 'off'), ext = xc1(xf, 'ext'); if (!off || !ext) continue;
+      let [x, y, w, h] = gx(+off.getAttribute('x'), +off.getAttribute('y'), +ext.getAttribute('cx'), +ext.getAttribute('cy'));
+      const rot = +(xf.getAttribute('rot') || 0) / 60000;
+      const st = `left:${x * s}px;top:${y * s}px;width:${w * s}px;height:${h * s}px;${rot ? `transform:rotate(${rot}deg);` : ''}`;
+      if (ln === 'pic') { const bl = x1(el, 'blip'); const r = bl && P.rels[bl.getAttribute('r:embed')]; const u = r && await z.url(r.t); if (u) out.push(`<img class="ox" style="${st}object-fit:fill" src="${u}" alt="">`); continue; }
+      if (ln === 'cxnSp') { const lc = color(x1(xc1(el, 'spPr'), 'ln')) || '#888'; out.push(`<div class="ox" style="${st}border-top:${Math.max(1, s * 12700)}px solid ${lc};height:0"></div>`); continue; }
+      if (ln === 'graphicFrame') { const tb = x1(el, 'tbl'); if (tb) { const rows = xq(tb, 'tr').map((tr) => '<tr>' + xc(tr, 'tc').map((tc) => `<td>${xq(tc, 'p').map((p) => xq(p, 't').map((t) => esc(t.textContent)).join('')).join('<br>')}</td>`).join('') + '</tr>').join(''); out.push(`<div class="ox otb" style="${st}font-size:${Math.max(7, 1100 * 127 * s)}px"><table>${rows}</table></div>`); } continue; }
+      // sp
+      const spPr = xc1(el, 'spPr'), geo = x1(spPr, 'prstGeom'), gname = geo && geo.getAttribute('prst');
+      let fill = ''; const sf = spPr && xc1(spPr, 'solidFill'); if (sf) fill = color(sf) || ''; else if (!spPr || !xc1(spPr, 'noFill')) { const sr = x1(xc1(el, 'style'), 'fillRef'); if (sr && +sr.getAttribute('idx') > 0) fill = color(sr) || ''; }
+      const ln2 = spPr && xc1(spPr, 'ln'); const bc = ln2 && !xc1(ln2, 'noFill') ? color(xc1(ln2, 'solidFill')) : null;
+      const shape = `${fill ? `background:${fill};` : ''}${bc ? `border:${Math.max(1, (+ln2.getAttribute('w') || 12700) * s)}px solid ${bc};` : ''}${gname === 'ellipse' ? 'border-radius:50%;' : /roundRect/.test(gname || '') ? 'border-radius:' + Math.min(w, h) * s * .15 + 'px;' : ''}`;
+      const tx = xc1(el, 'txBody'); let html = '';
+      if (tx) {
+        const bp = xc1(tx, 'bodyPr'), anchor = bp && bp.getAttribute('anchor'), isTitle = ph && /title|ctrTitle/i.test(ph.type);
+        const ins = (k, d) => (bp && bp.getAttribute(k) ? +bp.getAttribute(k) : d) * s;
+        for (const p of xc(tx, 'p')) {
+          const pPr = xc1(p, 'pPr'), algn = pPr && pPr.getAttribute('algn'), lvl = +(pPr && pPr.getAttribute('lvl') || 0);
+          let runs = '', maxSz = 0, any = false;
+          for (const r of p.children) {
+            if (r.localName === 'br') { runs += '<br>'; continue; }
+            if (r.localName !== 'r' && r.localName !== 'fld') continue;
+            const rp = xc1(r, 'rPr'), t = xc1(r, 't'); if (!t) continue; any = true;
+            const szv = rp && rp.getAttribute('sz') ? +rp.getAttribute('sz') / 100 : (isTitle ? 32 : 18); maxSz = Math.max(maxSz, szv);
+            const c = rp && color(xc1(rp, 'solidFill'));
+            runs += `<span style="font-size:${szv * 12700 * s}px;${rp && rp.getAttribute('b') === '1' ? 'font-weight:700;' : ''}${rp && rp.getAttribute('i') === '1' ? 'font-style:italic;' : ''}${rp && rp.getAttribute('u') && rp.getAttribute('u') !== 'none' ? 'text-decoration:underline;' : ''}${c ? 'color:' + c + ';' : ''}">${esc(t.textContent)}</span>`;
+          }
+          const bu = pPr && xc1(pPr, 'buChar'), bun = pPr && xc1(pPr, 'buNone'), auto = pPr && xc1(pPr, 'buAutoNum');
+          const bullet = any && !isTitle && !bun && (bu || (ph && ph.type === 'body' && !auto)) ? (bu ? esc(bu.getAttribute('char') || '•') : '•') + ' ' : '';
+          html += `<p style="font-size:${(maxSz || 18) * 12700 * s}px;margin:0;padding-left:${lvl * 24 * s * 12700 / 9525}px;text-align:${algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : algn === 'just' ? 'justify' : 'left'};line-height:1.15;${any ? '' : 'min-height:' + 18 * 12700 * s * .8 + 'px;'}">${bullet ? `<span style="font-size:${(maxSz || 18) * 12700 * s}px">${bullet}</span>` : ''}${runs || ''}</p>`;
+        }
+        html = `<div class="otx" style="padding:${ins('tIns', 45720)}px ${ins('rIns', 91440)}px ${ins('bIns', 45720)}px ${ins('lIns', 91440)}px;justify-content:${anchor === 'ctr' ? 'center' : anchor === 'b' ? 'flex-end' : 'flex-start'}">${html}</div>`;
+      }
+      if (shape || html) out.push(`<div class="ox${html ? ' otxs' : ''}" style="${st}${shape}">${html}</div>`);
+    }
+  };
+  const id = (x, y, w, h) => [x, y, w, h];
+  box.innerHTML = slides.map((_, i) => `<div class="osl" data-i="${i}" style="aspect-ratio:${CX}/${CY}"><span class="oslnum">${i + 1}</span></div>`).join('');
+  const drawn = new Set();
+  const draw = async (i) => {
+    if (drawn.has(i)) return; drawn.add(i);
+    const el = box.querySelector(`.osl[data-i="${i}"]`); const s = el.clientWidth / CX;
+    try {
+      const P = await loadPart(slides[i]); const out = [];
+      const chain = []; for (let cur = P.parent ? await loadPart(P.parent) : null; cur; cur = cur.parent ? await loadPart(cur.parent) : null) { chain.unshift(cur); if (!cur.parent || chain.length > 3) break; }
+      const hide = x1(P.d, 'sld') && P.d.documentElement.getAttribute('showMasterSp') === '0';
+      if (!hide) for (const L of chain) { const t = x1(L.d, 'spTree'); if (t) await shapes(L, t, s, out, true, id); }
+      await shapes(P, x1(P.d, 'spTree'), s, out, false, id);
+      el.style.background = await bgOf(P);
+      el.innerHTML = out.join('') + `<span class="oslnum">${i + 1}</span>`;
+    } catch (e) { el.innerHTML = `<div class="oerr">Slide ${i + 1} tidak bisa ditampilkan</div>`; }
+    onProgress && onProgress(drawn.size, slides.length);
+  };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) draw(+e.target.dataset.i); }), { root: box.parentElement, rootMargin: '600px 0px' });
+  box.querySelectorAll('.osl').forEach((s) => io.observe(s));
+  return { n: slides.length, stop: () => io.disconnect() };
+}
+// ---------- DOCX ----------
+async function docxRender(z, box) {
+  const d = await z.xml('word/document.xml'); if (!d) throw new Error('Isi dokumen tidak ditemukan');
+  const rels = await relsOf(z, 'word/document.xml');
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', wa = (el, k) => el && (el.getAttributeNS(W, k) || el.getAttribute('w:' + k));
+  const run = async (r) => {
+    let h = ''; const rp = xc1(r, 'rPr');
+    for (const c of r.children) {
+      if (c.localName === 't') h += esc(c.textContent); else if (c.localName === 'tab') h += '&emsp;'; else if (c.localName === 'br') h += '<br>';
+      else if (c.localName === 'drawing' || c.localName === 'pict') { const bl = x1(c, 'blip') || x1(c, 'imagedata'); const id = bl && (bl.getAttribute('r:embed') || bl.getAttribute('r:id')); const u = id && rels[id] && await z.url(rels[id].t); const ex = x1(c, 'extent'); if (u) h += `<img src="${u}" alt="" style="max-width:100%;${ex ? 'width:' + Math.round(+ex.getAttribute('cx') / 9525) + 'px' : ''}">`; }
+    }
+    if (!h) return '';
+    const st = []; if (rp) { if (xc1(rp, 'b') && wa(xc1(rp, 'b'), 'val') !== '0') st.push('font-weight:700'); if (xc1(rp, 'i')) st.push('font-style:italic'); if (xc1(rp, 'u') && wa(xc1(rp, 'u'), 'val') !== 'none') st.push('text-decoration:underline'); const sz = xc1(rp, 'sz'); if (sz) st.push('font-size:' + (+wa(sz, 'val') / 2) * 1.33 + 'px'); const col = xc1(rp, 'color'); if (col && /^[0-9A-F]{6}$/i.test(wa(col, 'val'))) st.push('color:#' + wa(col, 'val')); }
+    return st.length ? `<span style="${st.join(';')}">${h}</span>` : h;
+  };
+  const para = async (p) => {
+    const pPr = xc1(p, 'pPr'), sty = (wa(xc1(pPr, 'pStyle'), 'val') || '').toLowerCase(), jc = wa(xc1(pPr, 'jc'), 'val'), num = xc1(pPr, 'numPr');
+    let h = ''; for (const c of p.children) { if (c.localName === 'r') h += await run(c); else if (c.localName === 'hyperlink') for (const r of xc(c, 'r')) h += await run(r); }
+    const tag = /heading1|^title/.test(sty) ? 'h2' : /heading2/.test(sty) ? 'h3' : /heading[3-9]/.test(sty) ? 'h4' : 'p';
+    const isList = !!num || /list|bullet|daftar/.test(sty); const lvl = num ? +(wa(xc1(num, 'ilvl'), 'val') || 0) : 0;
+    return `<${tag} style="${jc === 'center' ? 'text-align:center;' : jc === 'right' ? 'text-align:right;' : jc === 'both' ? 'text-align:justify;' : ''}${isList ? 'padding-left:' + (18 + lvl * 18) + 'px;text-indent:-14px;' : ''}">${isList ? '• ' : ''}${h || '&nbsp;'}</${tag}>`;
+  };
+  const block = async (el) => { let out = ''; for (const c of el.children) { if (c.localName === 'p') out += await para(c); else if (c.localName === 'tbl') { out += '<table class="otbl">'; for (const tr of xc(c, 'tr')) { out += '<tr>'; for (const tc of xc(tr, 'tc')) { const span = wa(x1(tc, 'gridSpan'), 'val'); out += `<td${span ? ' colspan="' + span + '"' : ''}>${await block(tc)}</td>`; } out += '</tr>'; } out += '</table>'; } else if (c.localName === 'sdt') out += await block(x1(c, 'sdtContent') || c); } return out; };
+  box.innerHTML = `<div class="odoc">${await block(x1(d, 'body'))}</div>`;
+}
+const officeKind = (f) => /\.pptx$/i.test(f.name || '') || /presentationml/.test(f.type || '') ? 'pptx' : /\.docx$/i.test(f.name || '') || /wordprocessingml/.test(f.type || '') ? 'docx' : '';
+async function openWith(f) { try { const file = new File([f.blob], f.name, { type: f.type || 'application/octet-stream' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: f.name }); return; } } catch (e) { if (e.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(f.blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
+async function officeView(fid) {
+  const f = await DB.getFile(fid); if (!f) return toast('File tidak ditemukan di HP ini');
+  const kind = officeKind(f);
+  const ov = overlay(`<div class="ofv"><div class="ofvt"><button data-x>✕</button><span class="ofvn">${esc(f.name)}</span><button data-zm>🔍</button><button data-w>Buka di…</button></div><div class="ofvb"><div class="ofbox"><div class="oload">Membuka…</div></div></div></div>`);
+  let z = null, ctl = null;
+  ov.addEventListener('click', (e) => { if (e.target.closest('[data-zm]')) { $('.ofbox', ov).classList.toggle('zoom'); return; } if (e.target.closest('[data-x]')) { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} } if (e.target.closest('[data-w]')) openWith(f); });
+  try {
+    z = await zipOpen(f.blob); const box = $('.ofbox', ov);
+    if (kind === 'pptx') { ctl = await pptxRender(z, box); $('.ofvn', ov).textContent = f.name + ' · ' + ctl.n + ' slide'; }
+    else await docxRender(z, box);
+  } catch (e) { $('.ofbox', ov).innerHTML = `<div class="oerr">${esc(e.message)}<br><br><button class="tlk" data-w>Buka dengan aplikasi lain</button></div>`; }
+}
+
 // ketuk kartu file untuk membuka
 ed.addEventListener('click', async (e) => {
   const fig = e.target.closest('figure.file'); if (!fig) return;
   e.preventDefault();
   const f = await DB.getFile(fig.dataset.fid); if (!f) return toast('File tidak ditemukan di HP ini');
+  if (officeKind(f) && !(e.target.closest('.fmore'))) return officeView(f.id);
   if (isPdfRec(f)) {
     await booksLoad(); const b = BOOKS[f.id], ce = ed.contentEditable === 'true';
     const j = await sheet({ title: f.name + ' · ' + fmtSize(f.size) + (b ? ' · ' + b.n + ' hlm' : ''), items: [{ t: 'Baca di Aplikasi' }, { t: '🔎 Cari di Buku Ini' }, { t: '✨ Tanya Buku Ini (AI)' }, { t: b && b.sum ? 'Tampilkan Penjelasan Isi' : '✨ Jelaskan Isi Buku (AI)' }, { t: 'Buka dengan Aplikasi Lain' }, { t: 'Simpan ke HP' }, ...(ce ? [{ t: 'Hapus Lampiran', des: 1 }] : [])] });
@@ -1900,6 +2050,7 @@ ed.addEventListener('click', async (e) => {
     return;
   }
   const i = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: 'Buka' }, { t: 'Simpan ke HP' }, ...(ed.contentEditable === 'true' ? [{ t: 'Hapus Lampiran', des: 1 }] : [])] });
+  if (i === 0 && !/^(image|video|audio|text)\//.test(f.type || '') ) return openWith(f);
   if (i === 0 || i === 1) {
     const a = document.createElement('a'); a.href = await fileURL(f.id);
     if (i === 0) a.target = '_blank'; else a.download = f.name;
@@ -4802,7 +4953,7 @@ function openTugas(focusId) {
       const [id, fid] = tf.dataset.tf.split('|'); const t = find(id), fm = (t.files || []).find((x) => x.fid === fid); const f = await DB.getFile(fid); if (!f) return toast('File tidak ditemukan di HP ini');
       const pdf = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
       const i = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: pdf ? 'Baca di Aplikasi' : 'Buka' }, { t: 'Bagikan (WA, Drive, dll)' }, { t: 'Simpan ke HP' }, { t: 'Ganti Nama' }, { t: 'Hapus File', des: 1 }] });
-      if (i === 0) { if (pdf) return bookView(fid, 1); const a2 = document.createElement('a'); a2.href = await fileURL(fid); a2.target = '_blank'; a2.rel = 'noopener'; document.body.appendChild(a2); a2.click(); a2.remove(); }
+      if (i === 0) { if (pdf) return bookView(fid, 1); if (officeKind(f)) return officeView(fid); const a2 = document.createElement('a'); a2.href = await fileURL(fid); a2.target = '_blank'; a2.rel = 'noopener'; document.body.appendChild(a2); a2.click(); a2.remove(); }
       if (i === 1) { try { const file = new File([f.blob], f.name, { type: f.type }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: f.name }); else toast('Bagikan tidak didukung — pakai Simpan ke HP'); } catch (err) { if (err.name !== 'AbortError') toast('Gagal membagikan'); } }
       if (i === 2) { const a2 = document.createElement('a'); a2.href = await fileURL(fid); a2.download = f.name; document.body.appendChild(a2); a2.click(); a2.remove(); }
       if (i === 3) { const r = await alertBox({ title: 'Nama file', input: f.name, buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] }); if (r.btn === 1 && r.value.trim()) { f.name = r.value.trim(); await DB.putFile(f); fm.name = f.name; await tSave(); draw(); } }
