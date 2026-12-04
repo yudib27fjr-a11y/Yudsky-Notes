@@ -624,7 +624,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v105';
+const APP_VERSION = 'v106';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -3769,10 +3769,24 @@ async function oQuick(e, c, date) {
 function openOCat(k, date0) {
   const c = OCATS.find((x) => x.k === k);
   let sel = date0 || ymd(new Date());
-  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>${esc(c.n)}</b><button data-add class="b">Tambah</button></div><div class="jrs"></div></div>`);
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>${esc(c.n)}</b><button data-add class="b">Tambah</button></div><input class="lks oq" type="search" placeholder="Cari nama, hari, tanggal, poli…"><div class="jrs"></div></div>`);
+  let q = '';
+  const oHay = (e) => { const st = typeof staffOf === 'function' ? staffOf(e.name || '') : null; return (e.name + ' ' + (e.note || '') + ' ' + oLabel(e) + ' ' + (e.dow != null ? HARI[e.dow] : '') + ' ' + (e.date ? oD(e.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + e.date : '') + (st ? ' ' + st.n + ' ' + st.ini.join(' ') : '')).toLowerCase(); };
+  const oMatch = (e) => q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => oHay(e).includes(w));
+  const qDate = () => { const m = q.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/); if (!m) return ''; const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : new Date().getFullYear(); const d = y + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0'); return isNaN(new Date(d + 'T12:00')) ? '' : d; };
+  const searchHTML = (today) => {
+    const qd = qDate();
+    if (qd) { const eff = oFor(k, qd); return `<div class="sh" style="margin-top:12px">Jadwal ${esc(oD(qd, { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="group">${eff.length ? eff.map((e) => rowE(e, today)).join('') : `<p class="jri" style="margin:10px 16px">Tidak ada ${esc(c.n)} pada tanggal ini.</p>`}</div>`; }
+    const hits = oSorted(k).filter(oMatch), up = [];
+    for (let i = 0; i < 60 && up.length < 40; i++) { const d = new Date(); d.setDate(d.getDate() + i); const ds = ymd(d); oFor(k, ds).filter(oMatch).forEach((e) => up.push([ds, e])); }
+    return `<div class="sh" style="margin-top:12px">Hasil “${esc(q)}” · ${hits.length} jadwal</div>
+      ${hits.length ? `<div class="group">${hits.map((e) => rowE(e, today)).join('')}</div>` : `<p class="jri">Tidak ditemukan. Coba nama/inisial (mis. AHA), hari (Selasa), poli, atau tanggal (12/12).</p>`}
+      ${up.length ? `<div class="sh">Jadwal terdekat (60 hari)</div><div class="group">${up.map(([ds, e]) => `<button class="jrow ${ds === today ? 'now' : ''}" data-gd="${ds}"><span class="jd"><b>${+ds.slice(8)}</b><i>${oD(ds, { weekday: 'short' })}</i></span><span class="jt"><b>${esc(e.name)}</b><small>${esc(oD(ds, { weekday: 'long', day: 'numeric', month: 'short' }))}${e.note ? ' · ' + esc(e.note) : ''}</small></span></button>`).join('')}</div>` : ''}`;
+  };
   const rowE = (e, today, attr) => { const cur = e.date && (e.end ? today >= e.date && today <= e.end : e.date === today); return `<button class="jrow ${!attr && e.date && (e.end || e.date) < today ? 'old' : ''} ${!attr && cur ? 'now' : ''}" ${attr || 'data-oe'}="${esc(e.id)}"><span class="jd"><b>${e.date ? +e.date.slice(8) : '↻'}</b><i>${e.date ? oD(e.date, { weekday: 'short' }) : HARI[e.dow].slice(0, 3)}</i></span><span class="jt"><b>${esc(e.name)}</b><small>${esc(oLabel(e))}${e.note ? ' · ' + esc(e.note) : ''}${(e.skip || []).length ? ' · ' + e.skip.length + ' tgl diubah' : ''}</small></span>${!attr && cur ? '<span class="jw">Sekarang</span>' : ''}</button>`; };
   const draw = () => {
     const l = oSorted(k), today = ymd(new Date()), eff = oFor(k, sel);
+    if (q.trim()) { $('.jrs', ov).innerHTML = searchHTML(today); return; }
     $('.jrs', ov).innerHTML = `<div class="sh" style="margin-top:12px">Jadwal per Tanggal</div>
       <div class="group"><label class="srow dsel">${SIC('#FF9500', FICONS.calendar)}<span class="lb">Tanggal</span><input type="date" class="dsin" value="${esc(sel)}"></label>
       ${eff.length ? eff.map((e) => rowE(e, today, 'data-de')).join('') : `<p class="jri" style="margin:10px 16px">Tidak ada ${esc(c.n)} pada tanggal ini.</p>`}
@@ -3786,8 +3800,10 @@ function openOCat(k, date0) {
     $('.dsin', ov).addEventListener('change', (ev) => { if (/^\d{4}-\d{2}-\d{2}$/.test(ev.target.value)) { sel = ev.target.value; draw(); } });
   };
   draw();
+  $('.oq', ov).addEventListener('input', (ev) => { q = ev.target.value; draw(); });
   ov.addEventListener('click', async (e) => {
     if (e.target.closest('[data-x]')) { ov.close(); renderJaga(); renderFolders(); return; }
+    const gd = e.target.closest('[data-gd]'); if (gd) { sel = gd.dataset.gd; q = ''; $('.oq', ov).value = ''; draw(); $('.jrs', ov).scrollTop = 0; return; }
     if (e.target.closest('[data-add]')) { const x = await oEdit({ id: 'o' + uid(), date: sel, dow: null, name: '', note: '' }, c, true); if (x) { JAGA.other[k] = [...oList(k), x]; await oSave(); draw(); } return; }
     if (e.target.closest('[data-addd]')) { const x = await oQuick({ id: 'o' + uid(), date: sel, end: '', dow: null, name: '', note: '' }, c, sel); if (x) { JAGA.other[k] = [...oList(k), x]; await oSave(); draw(); toast('Ditambahkan untuk tanggal ini'); } return; }
     if (e.target.closest('[data-up]')) { const f = await pickFiles('application/pdf,image/*'); if (f.length && await oUpload(k, f)) draw(); return; }
