@@ -501,6 +501,27 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fsr{padding:6px 10px 0}
 .toast{white-space:normal!important;max-width:calc(100vw - 40px);text-align:center;line-height:1.3}
 body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
+#ed figure.file[data-type^="audio"] .fic{font-size:0;background:linear-gradient(160deg,#ff5e7e,#ff2d55);border:0;align-items:center;padding:0}
+#ed figure.file[data-type^="audio"] .fic::before{display:none}
+#ed figure.file[data-type^="audio"] .fic::after{content:"";width:22px;height:22px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3.5a2.8 2.8 0 0 0-2.8 2.8v5.4a2.8 2.8 0 0 0 5.6 0V6.3A2.8 2.8 0 0 0 12 3.5zM6.5 11.2a5.5 5.5 0 0 0 11 0M12 16.8v3.7M9 20.5h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 3.5a2.8 2.8 0 0 0-2.8 2.8v5.4a2.8 2.8 0 0 0 5.6 0V6.3A2.8 2.8 0 0 0 12 3.5zM6.5 11.2a5.5 5.5 0 0 0 11 0M12 16.8v3.7M9 20.5h6'/%3E%3C/svg%3E") center/contain no-repeat}
+#ed figure.file[data-type^="audio"]{max-width:none}
+#ed figure.file[data-type^="audio"] .fmeta{flex:1;min-width:0}
+#ed .aplay{display:flex;align-items:center;gap:10px;margin-top:6px}
+#ed .apb{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--tint);position:relative;padding:0}
+#ed .apb::after{content:"";position:absolute;left:11px;top:8px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #000}
+#ed .apb.on::after{left:9px;top:9px;width:4px;height:12px;border:0;border-left:4px solid #000;border-right:4px solid #000;box-sizing:content-box;width:4px}
+#ed .apbar{flex:1;height:4px;border-radius:2px;background:var(--sep);position:relative;overflow:hidden}
+#ed .apbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--tint)}
+#ed .apt{font-size:12px;color:var(--ink2,#8e8e93);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.recov .recbox{position:absolute;left:0;right:0;bottom:0;background:#1c1c1e;color:#fff;border-radius:18px 18px 0 0;padding:22px 20px calc(26px + env(safe-area-inset-bottom));text-align:center}
+.recov .rect{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.recov .recs{font-size:13px;opacity:.6;min-height:18px}
+.recov canvas{width:100%;height:70px;display:block;margin:12px 0 18px}
+.recov .recrow{display:flex;align-items:center;justify-content:space-around}
+.recov .recrow button{background:none;border:0;color:var(--tint);font-size:16px;min-width:80px;padding:10px}
+.recov .recbig{width:72px;height:72px;border-radius:50%;border:4px solid #fff!important;display:flex;align-items:center;justify-content:center;padding:0!important;min-width:0!important}
+.recov .recbig i{width:56px;height:56px;border-radius:50%;background:#ff3b30;transition:all .2s}
+.recov .recbig.on i{width:28px;height:28px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -624,7 +645,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v106';
+const APP_VERSION = 'v107';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1622,7 +1643,7 @@ const extOf = (name) => ((name || '').split('.').pop() || '').slice(0, 4);
 function serialize() {
   const c = ed.cloneNode(true);
   for (const v of c.querySelectorAll('figure.vid video, figure.pic img')) { v.removeAttribute('src'); v.removeAttribute('poster'); }
-  c.querySelectorAll('.msz').forEach((x) => x.remove()); c.querySelectorAll('td.cur').forEach((x) => x.classList.remove('cur')); c.querySelectorAll('.tblw.act').forEach((x) => x.classList.remove('act'));
+  c.querySelectorAll('.msz,.aplay').forEach((x) => x.remove()); c.querySelectorAll('td.cur').forEach((x) => x.classList.remove('cur')); c.querySelectorAll('.tblw.act').forEach((x) => x.classList.remove('act'));
   return c.innerHTML;
 }
 async function fileURL(fid) {
@@ -1640,6 +1661,7 @@ async function hydrate() {
     const pi = fig.classList.contains('pic') ? $('img', fig) : null;
     if (pi && u) { pi.addEventListener('load', () => { const n = S.notes[S.note]; if (n && !n.deletedAt && (!n.img || ed.querySelector('img') === pi)) { const t = thumbOf(pi); if (t && t !== n.img) { n.img = t; saveNote(n); } } }, { once: true }); pi.src = u; }
     if (v) syncVideo(fig);
+    if (/^audio\//.test(fig.dataset.type || '') && !$('.aplay', fig)) { const ap = document.createElement('span'); ap.className = 'aplay'; ap.innerHTML = '<button class="apb" aria-label="Putar"></button><span class="apbar"><i></i></span><span class="apt">' + fmtDur(+fig.dataset.dur || 0) + '</span>'; ($('.fmeta', fig) || fig).appendChild(ap); }
     if (v && u) { v.src = u + '#t=0.1'; v.addEventListener('loadeddata', () => { const n = S.notes[S.note]; if (n && !n.img && !n.deletedAt) { n.img = thumbOf(v); saveNote(n); } }, { once: true }); }
   }
 }
@@ -1656,11 +1678,12 @@ function figureHTML(rec) {
   const ns = noteAttSize(), use = ns !== null ? ns : nextSize, sz = use ? ' ' + use : '';
   if (rec.pic) return `<figure class="att pic${sz}" ${a}><img alt=""></figure>`;
   if (rec.type.startsWith('video/')) return `<figure class="att vid${sz}" ${a}><video controls playsinline preload="metadata"></video></figure>`;
-  return `<figure class="att file" ${a}><span class="fic">${esc(extOf(rec.name) || 'file')}</span><span class="fmeta"><span class="fn">${esc(rec.name)}</span><span class="fs">${esc(fmtSize(rec.size))}</span></span></figure>`;
+  const dur = rec.dur ? ` data-dur="${Math.round(rec.dur)}"` : '';
+  return `<figure class="att file" ${a}${dur}><span class="fic">${esc(extOf(rec.name) || 'file')}</span><span class="fmeta"><span class="fn">${esc(rec.name)}</span><span class="fs">${esc(fmtSize(rec.size))}</span></span></figure>`;
 }
-async function addFileRecord(file, pic) {
+async function addFileRecord(file, pic, dur) {
   if (!pic) toast('Menyimpan ' + (file.name || 'lampiran') + '…');
-  const rec = { pic: !!pic, id: 'a' + uid(), name: file.name || (file.type.startsWith('video/') ? 'Video.mp4' : 'File'), type: file.type || 'application/octet-stream', size: file.size, blob: file, at: Date.now() };
+  const rec = { dur, pic: !!pic, id: 'a' + uid(), name: file.name || (file.type.startsWith('video/') ? 'Video.mp4' : 'File'), type: file.type || 'application/octet-stream', size: file.size, blob: file, at: Date.now() };
   const ok = await DB.putFile(rec);
   if (!ok) { if (DB_LASTERR === 'QuotaExceededError') storageFullWarn(); else alertBox({ title: 'Gagal menyimpan lampiran', msg: (file.name || 'File') + ' (' + fmtSize(file.size) + ') belum bisa disimpan (' + DB_LASTERR + '). Coba lagi sebentar.', buttons: [{ t: 'OK', b: 1 }] }); return; }
   insertBlocks(figureHTML(rec));
@@ -1695,12 +1718,14 @@ $('#bAttach').onclick = async () => {
     cam: 'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.2h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5zM12 16.1a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z',
     rec: 'M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3M9.5 14.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z',
     file: 'M6 3h8l4.5 4.5V21H6zM14 3v4.5h4.5M9 13h6M9 16.5h6',
+    mic: 'M12 3.5a2.8 2.8 0 0 0-2.8 2.8v5.4a2.8 2.8 0 0 0 5.6 0V6.3A2.8 2.8 0 0 0 12 3.5zM6.5 11.2a5.5 5.5 0 0 0 11 0M12 16.8v3.7M9 20.5h6',
   };
   popMenu(() => ({ items: [
     { icon: SIC('#34C759', P.foto), label: 'Galeri Foto', fn: () => go('#fFoto') },
     { icon: SIC('#AF52DE', P.video), label: 'Galeri Video', fn: () => go('#fVideo') },
     { icon: SIC('#007AFF', P.cam), label: 'Ambil Foto', fn: () => go('#fCam') },
     { icon: SIC('#FF3B30', P.rec), label: 'Rekam Video', fn: () => go('#fVidCam') },
+    { icon: SIC('#FF2D55', P.mic), label: 'Rekam Suara', sub: 'Kuliah, tutorial, catatan suara', fn: () => recAudio() },
     { icon: SIC('#FF9500', P.file), label: 'Pilih File', sub: 'PDF, Word, Excel, dll', fn: () => go('#fAny') },
   ] }), $('#bAttach'));
 };
@@ -1713,6 +1738,74 @@ for (const id of ['#fFoto', '#fVideo', '#fCam', '#fVidCam', '#fAny']) $(id).addE
   try { await addFiles(fs); }
   catch (err) { alertBox({ title: 'Lampiran gagal masuk', msg: (err && (err.name + ': ' + err.message)) + ' — ' + fs.map((f) => (f.name || '?') + ' (' + (f.type || 'tanpa jenis') + ', ' + fmtSize(f.size) + ')').join(', '), buttons: [{ t: 'OK', b: 1 }] }); }
 });
+/* ---- rekam suara ---- */
+const fmtDur = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const AUD = { el: null, fig: null };
+async function audTap(fig, e) {
+  const bar = e.target.closest('.apbar');
+  if (AUD.fig !== fig) {
+    if (AUD.el) { AUD.el.pause(); AUD.fig && $('.apb', AUD.fig)?.classList.remove('on'); }
+    const u = await fileURL(fig.dataset.fid); if (!u) return toast('Rekaman tidak ditemukan di HP ini');
+    const a = new Audio(u); AUD.el = a; AUD.fig = fig;
+    const dur = () => (isFinite(a.duration) && a.duration > 0 ? a.duration : +fig.dataset.dur || 0);
+    a.ontimeupdate = () => { const d = dur(); const i = $('.apbar i', fig); if (i) i.style.width = (d ? Math.min(100, a.currentTime / d * 100) : 0) + '%'; const t = $('.apt', fig); if (t) t.textContent = fmtDur(a.currentTime) + (d ? ' / ' + fmtDur(d) : ''); };
+    a.onended = () => { $('.apb', fig)?.classList.remove('on'); };
+    a.onpause = () => $('.apb', fig)?.classList.remove('on');
+    a.onplay = () => $('.apb', fig)?.classList.add('on');
+  }
+  const a = AUD.el;
+  if (bar) { const r = bar.getBoundingClientRect(), d = isFinite(a.duration) && a.duration > 0 ? a.duration : +fig.dataset.dur || 0; if (d) { a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d; if (a.paused) a.play().catch(() => {}); } return; }
+  if (a.paused) a.play().catch((err) => toast('Tidak bisa diputar: ' + err.message)); else a.pause();
+}
+async function recAudio() {
+  if (!S.note) return;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return alertBox({ title: 'Rekam suara tidak didukung', msg: 'Browser ini belum mendukung rekam suara. Pakai Chrome terbaru.', buttons: [{ t: 'OK', b: 1 }] });
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
+  catch (err) { return alertBox({ title: 'Mikrofon tidak diizinkan', msg: 'Izinkan akses mikrofon untuk Yudsky Notes (ketuk ikon gembok/ⓘ di atas, atau Setelan HP › Aplikasi › Chrome › Izin › Mikrofon), lalu coba lagi.\n(' + (err.name || err) + ')', buttons: [{ t: 'OK', b: 1 }] }); }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+  const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : {});
+  const chunks = []; mr.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+  let wl = null; const lock = async () => { try { wl = await navigator.wakeLock?.request('screen'); } catch {} };
+  const ov = overlay(`<div class="recov" style="position:absolute;inset:0;background:rgba(0,0,0,.35)"><div class="recbox"><b>Rekam Suara</b><div class="rect">0:00</div><div class="recs">Merekam…</div><canvas></canvas><div class="recrow"><button data-cancel>Batal</button><button class="recbig on" data-pause aria-label="Jeda"><i></i></button><button data-done style="font-weight:600">Selesai</button></div></div></div>`);
+  ov.classList.add('recov');
+  let el = 0, t0 = Date.now(), raf, ac, an, done = false;
+  const tick = () => { const s = (el + (mr.state === 'recording' ? Date.now() - t0 : 0)) / 1000; $('.rect', ov).textContent = fmtDur(s); return s; };
+  const iv = setInterval(tick, 250);
+  try { ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); } catch {}
+  const cv = $('canvas', ov), cx = cv.getContext('2d'), lv = [];
+  const draw = () => { raf = requestAnimationFrame(draw); if (!an) return; const w = cv.width = cv.clientWidth * 2, h = cv.height = 140, d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); lv.push(mr.state === 'recording' ? m / 128 : 0); while (lv.length > w / 8) lv.shift(); cx.clearRect(0, 0, w, h); cx.fillStyle = '#ff3b30'; lv.forEach((v, i) => { const bh = Math.max(4, v * h * 1.6); cx.fillRect(w - (lv.length - i) * 8, (h - bh) / 2, 5, Math.min(h, bh)); }); };
+  draw();
+  const stopAll = () => { done = true; clearInterval(iv); cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); try { ac && ac.close(); } catch {} try { wl && wl.release(); } catch {} document.removeEventListener('visibilitychange', vis); };
+  const vis = () => { if (document.visibilityState === 'visible' && !done) lock(); };
+  document.addEventListener('visibilitychange', vis);
+  const finish = () => new Promise((res) => { mr.onstop = res; if (mr.state !== 'inactive') mr.stop(); else res(); });
+  mr.start(1000); lock();
+  ov.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-pause]')) {
+      const b = e.target.closest('[data-pause]');
+      if (mr.state === 'recording') { mr.pause(); el += Date.now() - t0; b.classList.remove('on'); $('.recs', ov).textContent = 'Dijeda — ketuk untuk lanjut'; }
+      else if (mr.state === 'paused') { mr.resume(); t0 = Date.now(); b.classList.add('on'); $('.recs', ov).textContent = 'Merekam…'; }
+      return;
+    }
+    if (e.target.closest('[data-cancel]')) {
+      if (tick() > 5 && await sheet({ title: 'Buang rekaman ini?', items: [{ t: 'Buang Rekaman', des: 1 }] }) !== 0) return;
+      await finish(); stopAll(); ov.close(); return;
+    }
+    if (e.target.closest('[data-done]')) {
+      const secs = tick(); if (mr.state === 'recording') el += Date.now() - t0;
+      $('.recs', ov).textContent = 'Menyimpan…';
+      await finish(); stopAll();
+      const type = (mr.mimeType || mime || 'audio/webm').split(';')[0], ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+      const d = new Date(), nm = 'Rekaman ' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0') + '.' + ext;
+      const file = new File(chunks, nm, { type });
+      ov.close();
+      if (!file.size) return toast('Rekaman kosong');
+      restoreSel(); await addFileRecord(file, false, secs); flushSave();
+      toast('Rekaman ' + fmtDur(secs) + ' tersimpan');
+    }
+  });
+}
 /* ---- tabel ---- */
 function curCell() { const n = selNode(); const c = n && n.closest && n.closest('td,th'); return c && ed.contains(c) ? c : null; }
 function cellCaret(td) { caretTo(td, false); }
@@ -1825,7 +1918,7 @@ ed.addEventListener('contextmenu', (e) => {
 const drag = { touch: false, el: null, timer: null, x0: 0, y0: 0, ghost: null, line: null, target: null, moved: false, scrollT: null };
 const dragItem = (t) => { const el = t.closest && (t.closest('figure.att') || (t.tagName === 'IMG' && t.parentElement === ed ? t : null)); return el && ed.contains(el) ? el : null; };
 ed.addEventListener('touchstart', (e) => {
-  if (e.touches.length !== 1 || ed.contentEditable !== 'true' || e.target.closest('.msz')) return;
+  if (e.touches.length !== 1 || ed.contentEditable !== 'true' || e.target.closest('.msz,.aplay')) return;
   const el = dragItem(e.target); if (!el) return;
   drag.touch = true; drag.el = el; drag.moved = false; drag.x0 = e.touches[0].clientX; drag.y0 = e.touches[0].clientY;
   clearTimeout(drag.timer);
@@ -2059,6 +2152,7 @@ async function officeView(fid) {
 ed.addEventListener('click', async (e) => {
   const fig = e.target.closest('figure.file'); if (!fig) return;
   e.preventDefault();
+  if (e.target.closest('.aplay')) return audTap(fig, e);
   const f = await DB.getFile(fig.dataset.fid); if (!f) return toast('File tidak ditemukan di HP ini');
   if (officeKind(f) && !(e.target.closest('.fmore'))) return officeView(f.id);
   if (isPdfRec(f)) {
