@@ -645,7 +645,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v107';
+const APP_VERSION = 'v108';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -3541,13 +3541,15 @@ async function gemPart(blob, name, mime) {
   if (blob.size > 14e6) return gemUpload(blob, name, mime);
   return { inlineData: { mimeType: mime, data: await blobB64(blob) } };
 }
+const GEMQUOTA = 'Kuota gratis Gemini untuk kunci API ini sedang habis (batas per menit/per hari dari Google).\n\nCoba lagi beberapa menit lagi atau besok. Bila sering terjadi: buat kunci API baru di aistudio.google.com/apikey (pakai akun Google lain), lalu ganti di Pengaturan › Kunci API Gemini.';
 async function gemJSON(parts, schema, bz) {
   if (!navigator.onLine) throw new Error('Tidak ada internet. Sambungkan dulu lalu coba lagi.');
   const models = await gemModels();
   const body = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema } });
-  let lastMsg = '', busyCount = 0, netFail = 0; const mb = (body.length / 1048576).toFixed(1);
+  let lastMsg = '', busyCount = 0, netFail = 0; const mb = (body.length / 1048576).toFixed(1); const quota = new Set();
   for (let round = 0; round < 3; round++) {
     for (const model of models) {
+      if (quota.has(model)) continue;
       let netErr = '';
       const ac = new AbortController(), outer = BUSY_AC; if (outer) { if (outer.signal.aborted) throw new Error('Dibatalkan'); outer.signal.addEventListener('abort', () => ac.abort(), { once: true }); }
       const to = setTimeout(() => ac.abort(), 120000);
@@ -3571,6 +3573,7 @@ async function gemJSON(parts, schema, bz) {
       }
       if (r.status === 401 || r.status === 403 || (r.status === 400 && /API key/i.test(m))) throw new Error('Kunci API Gemini ditolak. Periksa lagi di Pengaturan → Kunci API Gemini.');
       if (r.status === 404) { lastMsg = m; continue; }
+      if (r.status === 429 && /quota/i.test(m)) { quota.add(model); lastMsg = m; if (quota.size >= models.length) throw new Error(GEMQUOTA); continue; }
       if (r.status === 429 || r.status === 503 || r.status === 500 || r.status === 504) { busyCount++; lastMsg = m; bz && bz.set('Server Google sibuk, mencoba lagi… (' + busyCount + ')'); await new Promise((s) => setTimeout(s, 1500)); continue; }
       throw new Error('Gemini error ' + r.status + (m ? ': ' + m.slice(0, 160) : ''));
     }
@@ -4987,7 +4990,7 @@ async function tSuggest(t, bz) {
 ${t.jenis === 'jurnal' ? 'Cari dengan Google 5 artikel jurnal NYATA (RCT besar / meta-analisis, terbit 2025–2026, NEJM/Lancet/JACC/EHJ/Circulation/JAMA) yang cocok untuk journal reading dan sesuai bidang pembimbing. Sertakan link DOI atau PubMed yang benar.' : t.jenis === 'ujian' ? 'Berikan 5 topik yang paling mungkin ditanyakan penguji ini untuk stase tersebut, lengkap dengan poin yang harus dikuasai dan link guideline/sumber nyata.' : 'Berikan 5 saran judul/fokus dan poin isi utama beserta sumber nyata.'}
 Balas HANYA JSON: {"saran":[{"judul":"","sumber":"jurnal, tahun","link":"https://...","alasan":"kenapa cocok untuk pembimbing/penguji ini","isi":["poin isi/telaah yang perlu dibahas"]}],"tips":["cara mengerjakan sesuai karakter pembimbing/penguji (jika tidak tahu, katakan umum)"]}. Bahasa Indonesia.`;
   const models = await gemModels(); let last = '';
-  for (const m of models.slice(0, 3)) {
+  for (const m of models) {
     bz && bz.set('Gemini mencari referensi (' + m + ')…');
     const r = await fetch(`${GEMBASE}/v1beta/models/${m}:generateContent?key=${encodeURIComponent(GEMKEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3 } }) }).catch(() => null);
     if (!r) { last = 'Sambungan putus'; continue; }
@@ -4998,7 +5001,14 @@ Balas HANYA JSON: {"saran":[{"judul":"","sumber":"jurnal, tahun","link":"https:/
     const web = (((c.groundingMetadata || {}).groundingChunks) || []).map((g) => g.web).filter(Boolean).map((w) => ({ t: w.title || 'Sumber', u: w.uri }));
     return { saran: d.saran, tips: d.tips || [], web, at: Date.now() };
   }
-  throw new Error('Gemini belum bisa memberi saran. ' + last.slice(0, 120));
+  // pencarian Google (grounding) kena kuota/gagal: buat saran tanpa pencarian
+  bz && bz.set('Pencarian Google penuh, membuat saran tanpa pencarian…');
+  try {
+    const SG = { type: 'object', properties: { saran: { type: 'array', items: { type: 'object', properties: { judul: { type: 'string' }, sumber: { type: 'string' }, link: { type: 'string' }, alasan: { type: 'string' }, isi: { type: 'array', items: { type: 'string' } } }, required: ['judul'] } }, tips: { type: 'array', items: { type: 'string' } } }, required: ['saran'] };
+    const d = await gemJSON([{ text: prompt + '\nCatatan: kamu TIDAK bisa browsing sekarang. Hanya sebut artikel/sumber yang kamu yakin benar-benar ada; bila ragu link-nya, isi link dengan URL pencarian PubMed: https://pubmed.ncbi.nlm.nih.gov/?term=<judul>.' }], SG, bz);
+    if (d && (d.saran || []).length) return { saran: d.saran, tips: ['⚠️ Saran ini dibuat tanpa pencarian Google (kuota pencarian sedang habis). Cek ulang judul & link sebelum dipakai; ketuk "Saran AI" lagi nanti untuk versi dengan pencarian.', ...(d.tips || [])], web: [], at: Date.now(), offline: 1 };
+  } catch (e) { if (e.message === GEMQUOTA || e.message === 'Dibatalkan') throw e; last = e.message; }
+  throw new Error(/quota/i.test(last) ? GEMQUOTA : 'Gemini belum bisa memberi saran. ' + last.slice(0, 160));
 }
 // "Minggu III November" -> Senin minggu tersebut
 function weekToDate(t) {
