@@ -662,7 +662,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v116';
+const APP_VERSION = 'v117';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -2966,7 +2966,8 @@ async function diagnose() {
   if (ERRLOG.length) out.push('Error: ' + ERRLOG.slice(-4).join(' | '));
   alertBox({ title: 'Cek Penyimpanan', msg: out.join('\n'), buttons: [{ t: 'Salin' }, { t: 'OK', b: 1 }] }).then(({ btn }) => { if (btn === 0) navigator.clipboard?.writeText(out.join('\n')).then(() => toast('Disalin'), () => {}); });
 }
-const backup = (files) => JSON.stringify({ app: 'catatan-ios', v: 2, at: Date.now(), folders: S.folders, notes: Object.values(S.notes), links: LINKS, files: files || [] });
+const ICBK = {}; DB.getMeta('icParaf').then((v) => { if (v) ICBK.paraf = v; }).catch(() => {}); DB.getMeta('icTpl').then((v) => { if (v) ICBK.tpl = v; }).catch(() => {});
+const backup = (files) => JSON.stringify({ app: 'catatan-ios', v: 2, at: Date.now(), folders: S.folders, notes: Object.values(S.notes), links: LINKS, ic: ICBK, files: files || [] });
 const toDataURL = (blob) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(blob); });
 async function exportFile() {
   try {
@@ -3003,6 +3004,12 @@ async function importData(txt) {
   let d; try { d = JSON.parse(txt); } catch { return toast('File cadangan tidak valid'); }
   if (d && d.app === 'icloud-export') return importICloud(d);
   if (!d || !Array.isArray(d.notes)) return toast('File cadangan tidak valid');
+  if (d.ic && typeof d.ic === 'object') {
+    try {
+      const pf = (await DB.getMeta('icParaf')) || {}; for (const k in d.ic.paraf || {}) if (!pf[k] && /^data:image\/png;base64,/.test(d.ic.paraf[k])) pf[k] = d.ic.paraf[k]; await DB.setMeta('icParaf', pf); ICBK.paraf = pf;
+      const tp = (await DB.getMeta('icTpl')) || []; for (const t of d.ic.tpl || []) if (t && t.id && !tp.some((x) => x.id === t.id)) tp.push(t); await DB.setMeta('icTpl', tp); ICBK.tpl = tp;
+    } catch {}
+  }
   let added = 0;
   for (const f of d.files || []) {
     if (!f || !f.id || !f.data) continue;
@@ -5126,7 +5133,7 @@ async function openIC() {
     </div>
     <div class="sh">Residen (paraf hitam + cap merah)</div><div class="group">
       <label class="srow"><span class="lb">Residen</span><select data-k="res">${CAPS.filter((c) => c.ppds).map((c) => opt(c.l1, c.l1, st.res)).join('')}</select></label>
-      <button class="srow" data-paraf><span class="lb">Paraf ${esc(st.res.replace(/^dr\.\s*/, ''))}</span><span class="vl">${parafs[st.res] ? '✓ tersimpan · ganti' : 'Unggah foto paraf'}</span></button>
+      <button class="srow" data-paraf><span class="lb">Paraf ${esc(st.res.replace(/^dr\.\s*/, ''))}</span><span class="vl">${parafs[st.res] ? '✓ Tersimpan (ketuk untuk ganti)' : 'Unggah sekali saja'}</span></button>
       ${parafs[st.res] ? `<div class="icprev"><img src="${parafs[st.res]}" style="max-height:46px;max-width:60%;background:#fff;border-radius:6px;padding:4px"></div>` : ''}
     </div>
     <div class="sh">Marking site</div><div class="group">
@@ -5171,7 +5178,7 @@ async function openIC() {
     }
     if (b('[data-paraf]')) {
       const f = (await pickFiles('image/*'))[0]; if (!f) return;
-      try { parafs[st.res] = await icParafFromFile(f); await DB.setMeta('icParaf', parafs); draw(); toast('Paraf disimpan di HP ini'); } catch (err) { alertBox({ title: 'Gagal', msg: err.message, buttons: [{ t: 'OK', b: 1 }] }); }
+      try { parafs[st.res] = await icParafFromFile(f); await DB.setMeta('icParaf', parafs); ICBK.paraf = parafs; try { await navigator.storage?.persist?.(); } catch {} draw(); toast('Paraf tersimpan — tidak perlu unggah lagi'); } catch (err) { alertBox({ title: 'Gagal', msg: err.message, buttons: [{ t: 'OK', b: 1 }] }); }
       return;
     }
     if (b('[data-savetpl]')) {
@@ -5179,14 +5186,17 @@ async function openIC() {
       if (r.btn !== 1 || !r.value.trim()) return;
       const nt = { ...F, id: custom.some((c) => c.id === T.id) ? T.id : 'u' + uid(), n: r.value.trim(), mk: mk ? 1 : 0 };
       const i = custom.findIndex((c) => c.id === nt.id); if (i >= 0) custom[i] = nt; else custom.unshift(nt);
-      await DB.setMeta('icTpl', custom); T = nt; st.tpl = nt.id; draw(); toast('Format disimpan'); return;
+      await DB.setMeta('icTpl', custom); ICBK.tpl = custom; T = nt; st.tpl = nt.id; draw(); toast('Format disimpan'); return;
     }
     if (b('[data-deltpl]')) { const i = custom.findIndex((c) => c.id === T.id); if (i >= 0) custom.splice(i, 1); await DB.setMeta('icTpl', custom); T = tpls()[0]; F = { ...T, dx: '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; draw(); return; }
     if (b('[data-go]')) {
       keep(); const cap = capFor(st.dpjp);
       if (!cap && !(await alertBox({ title: 'Cap DPJP belum dikenali', msg: 'Lanjut tanpa cap DPJP?', buttons: [{ t: 'Batal' }, { t: 'Lanjut', b: 1 }] })).btn) return;
       const res = CAPS.find((c) => c.l1 === st.res);
-      if (!parafs[st.res]) toast('Paraf belum diunggah — lembar dibuat tanpa paraf');
+      if (!parafs[st.res]) {
+        const q = await alertBox({ title: 'Paraf belum ada', msg: 'Unggah foto paraf ' + st.res + ' sekali saja — setelah itu tersimpan di aplikasi dan dipakai otomatis.', buttons: [{ t: 'Tanpa paraf' }, { t: 'Unggah', b: 1 }] });
+        if (q.btn === 1) { const f = (await pickFiles('image/*'))[0]; if (f) { try { parafs[st.res] = await icParafFromFile(f); await DB.setMeta('icParaf', parafs); ICBK.paraf = parafs; try { await navigator.storage?.persist?.(); } catch {} } catch (err) { toast(err.message); } } }
+      }
       await DB.setMeta('icLast', { tpl: st.tpl, tolak: st.tolak, dpjp: st.dpjp, res: st.res, cetakDx: st.cetakDx, capPpds: st.capPpds, duplex: st.duplex });
       const bz = busy('Menulis lembar…');
       try {
