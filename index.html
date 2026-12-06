@@ -545,6 +545,30 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .hmini.odd>:last-child{grid-column:1/-1}
 .hmini .srow::after,.hmini .srow .vl{display:none}
 .hsh2{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.05em;margin:14px 22px 6px}
+.gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 16px 0}
+.gt,.gc,.gm{position:relative;border:0;font:inherit;text-align:left;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.gt:active,.gc:active,.gm:active{transform:scale(.97)}
+.gt{display:flex;align-items:center;gap:8px;border-radius:18px;padding:11px 10px;min-width:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.gt::before,.gc::before{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0));border-radius:inherit;pointer-events:none}
+.gi{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+.gi .ic,.gci .ic{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
+.gtx{display:flex;flex-direction:column;min-width:0}.gtx b{font-size:15px;letter-spacing:-.01em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gtx small{font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-red{background:linear-gradient(140deg,#ff6b6b,#e0263a 55%,#b3132b)}.g-blue{background:linear-gradient(140deg,#5aa9ff,#1f6fe5 55%,#1446b0)}
+.g-org{background:linear-gradient(140deg,#ffb547,#f08a12 55%,#c46400)}.g-teal{background:linear-gradient(140deg,#4fd6c0,#14a88f 55%,#0b7a68)}
+.grem{margin:10px 16px 0;border-radius:18px;padding:11px 14px 10px;color:#fff;background:linear-gradient(140deg,#c0307a,#8e2bd1 60%,#6a3be0);box-shadow:0 8px 18px -10px rgba(110,40,200,.8)}
+.grt{font-size:11.5px;font-weight:700;letter-spacing:.07em;opacity:.85;margin-bottom:4px}
+.grl{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.35;padding:3px 0;min-width:0}.grl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grl .ic{flex:none;width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;opacity:.9}.grl.hot span{font-weight:700}
+.gak{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px}.gak.one{grid-template-columns:1fr}
+.gc{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:12px;min-height:104px;min-width:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+.gci{margin-bottom:auto}.gci .ic{width:28px;height:28px}
+.gc b{font-size:16px;font-weight:700;margin-top:8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc small{font-size:12px;opacity:.92;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.26);border-radius:10px;padding:2px 8px;font-size:11.5px;font-weight:700}.gb.hot{background:#fff;color:#d0263a}
+.gmini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 16px}
+.gm{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--cell);color:var(--ink);border-radius:14px;padding:9px 4px 8px;text-align:center;min-width:0}
+:root[data-bgt] .gm{background:color-mix(in srgb,var(--cell) 82%,transparent)}
+.gmi{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.gmi .ic{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9}
+.gm b{font-size:12.5px;font-weight:600}.gm small{font-size:11px;color:var(--sec)}
 </style>
 </head>
 <body>
@@ -668,7 +692,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v120';
+const APP_VERSION = 'v121';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -4541,10 +4565,24 @@ function jagaCardHTML() {
   const hot = nx && /Sedang|Hari ini|Besok/.test(jWhen(nx));
   const tm = FVIEW.top || 'group', tg = tm === 'auto' ? FVIEW.mode === 'grid' : tm === 'grid';
   if (tm === 'group') {
-    const mini = (a) => { a = a.filter(Boolean).map((h) => h.replace('Cari & Tanya Buku PDF', 'Buku PDF').replace(' · cari kata atau tanya AI', '').replace(I.chev, '')); return a.length ? `<div class="htiles hmini${a.length % 2 ? ' odd' : ''}">${a.join('')}</div>` : ''; };
-    const ak = mini([tRowHTML(), piRowHTML()]), lk = mini([linkRowHTML(), bookRowHTML()]);
-    return `<div class="htiles"><button class="htile" id="openJaga">${SIC('#FF3B30', FICONS.calendar)}<b>Jadwal Jaga</b><small class="${hot ? 'hot' : ''}">${sub}</small></button><button class="htile" data-icopen>${SIC('#0A84FF', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5')}<b>IC & Marking</b><small>Buat lembar</small></button></div>`
-      + (ak ? `<div class="hsh2">Akademik</div>${ak}` : '') + (lk ? `<div class="hsh2">Akses Cepat</div>${lk}` : '');
+    const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    const part = (h) => { const m = String(h || '').match(/<button class="srow"([^>]*)>[\s\S]*?<span class="lb">([^<]*)<small class="?([^">]*)"?>([\s\S]*?)<\/small>/); return m ? { attr: m[1], title: m[2], hot: /hot/.test(m[3]), sub: strip(m[4]) } : null; };
+    const when = (t) => (String(t).match(/\b(Sedang\s+\w+|Hari ini|Besok|Lusa|\d+\s*hari lagi|lewat\s*\d+\s*hari|\d+\s*minggu lagi)/i) || [])[1] || '';
+    const tg = part(tRowHTML()), pi = part(piRowHTML()), lk = linkRowHTML() ? linkCount() : 0, bk = pdfAtts().length;
+    const rem = [];
+    if (nx) rem.push(['M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4', 'Jaga: ' + strip(sub), hot]);
+    if (tg && !/^(Tidak ada|\d+ tugas belum)/.test(tg.sub)) rem.push(['M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4', tg.sub, tg.hot]);
+    if (pi && pi.sub) rem.push(['M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', 'Pembacaan: ' + pi.sub, pi.hot]);
+    const ico = (d) => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+    const big = (cls, attr, d, t, sb) => `<button class="gt ${cls}" ${attr}><span class="gi">${ico(d)}</span><span class="gtx"><b>${t}</b><small>${sb}</small></span></button>`;
+    const card = (cls, p, d, t) => { const w = when(p.sub), sb = p.sub.replace(w, '').replace(/^\s*·\s*|\s*·\s*$/g, '').replace(/\s*·\s*·\s*/g, ' · '); return `<button class="gc ${cls}" ${p.attr}>${w ? `<span class="gb${p.hot ? ' hot' : ''}">${esc(w)}</span>` : ''}<span class="gci">${ico(d)}</span><b>${t}</b><small>${esc(sb || p.sub)}</small></button>`; };
+    const ak = [tg && card('g-org', tg, 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7', 'Tugas Saya'), pi && card('g-teal', pi, 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', 'Pembacaan Ilmiah')].filter(Boolean);
+    const qn = Object.keys(S.notes).filter((k) => S.notes[k] && S.notes[k].folderId !== 'trash').length;
+    const mini = (attr, col, d, t, n) => `<button class="gm" ${attr}><span class="gmi" style="background:${col}">${ico(d)}</span><b>${t}</b>${n !== '' ? `<small>${n}</small>` : ''}</button>`;
+    return `<div class="gtop">${big('g-red', 'id="openJaga"', FICONS.calendar, 'Jadwal Jaga', esc(nx ? strip(sub) : 'Unggah jadwal'))}${big('g-blue', 'data-icopen', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5', 'IC & Marking', 'Buat lembar')}</div>`
+      + (rem.length ? `<div class="grem"><div class="grt">PENGINGAT</div>${rem.map(([d, t, h]) => `<div class="grl${h ? ' hot' : ''}">${ico(d)}<span>${esc(t)}</span></div>`).join('')}</div>` : '')
+      + (ak.length ? `<div class="hsh2">Akademik</div><div class="gak${ak.length === 1 ? ' one' : ''}">${ak.join('')}</div>` : '')
+      + `<div class="hsh2">Akses Cepat</div><div class="gmini">${mini('data-f="all"', '#FF9F0A', 'M7 3h10v18H7zM10 7h4M10 11h4M10 15h3', 'Catatan', qn)}${mini('id="openLinks"', '#0A84FF', 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2', 'Link', lk || '')}${mini('id="openBooks"', '#BF5AF2', 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM11 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 12.5l2.5 2.5', 'Buku PDF', bk || '')}</div>`;
   }
   let items = [`<button class="srow" id="openJaga">${SIC('#FF3B30', FICONS.calendar)}<span class="lb">Jadwal Jaga<small class="${hot ? 'hot' : ''}">${sub}</small></span>${I.chev}</button>`, tRowHTML(), piRowHTML(), linkRowHTML(), bookRowHTML()].filter(Boolean);
   if (tm === 'one') {
