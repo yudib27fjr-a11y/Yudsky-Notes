@@ -668,7 +668,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v119';
+const APP_VERSION = 'v120';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1178,6 +1178,9 @@ const ed = $('#ed');
 try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch {}
 
 function newNote() {
+  // dari halaman utama (bukan dari dalam folder) -> masuk "Semua Catatan" dulu
+  const fromHome = S.stack[S.stack.length - 1] === 'folders' && !wide();
+  if (fromHome) S.folder = 'all';
   const fid = ['all', 'trash'].includes(S.folder) ? 'notes' : S.folder;
   const now = Date.now();
   const n = { id: uid(), folderId: fid, html: '', title: '', preview: '', text: '', img: '', pinned: false, createdAt: now, updatedAt: now };
