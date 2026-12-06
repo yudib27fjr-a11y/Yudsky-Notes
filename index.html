@@ -531,6 +531,14 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .icf .icseg button.on{background:var(--tint);color:#000;font-weight:600}
 .icf .icd summary{padding:12px 16px;color:var(--tint);font-size:15px}
 .icf .icprev{padding:8px 16px 10px}.icf .icst{display:inline-block;color:#2648af;font:13px/1.3 YNarrow,'Roboto Condensed',sans-serif;text-align:center}.icf .icst b{border-bottom:1.5px solid #2648af}
+.htiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 16px 0}
+.htile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--cell);border:0;border-radius:14px;padding:12px 12px 13px;color:var(--ink);font:inherit;min-width:0}
+:root[data-bgt] .htile{background:color-mix(in srgb,var(--cell) 82%,transparent)}
+.htile .sic{margin-bottom:6px}
+.htile b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.htile small{font-size:12.5px;color:var(--sec);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.htile small.hot{color:var(--red);font-weight:600}
+.sh.hsh{margin:18px 20px 6px}
 </style>
 </head>
 <body>
@@ -654,7 +662,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v114';
+const APP_VERSION = 'v115';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -839,7 +847,7 @@ function renderFolders() {
   const tiles = (hs) => hs.map((h) => h.replace('class="row ', 'class="row tile ')).join('');
   const grp = (hs) => hs.length ? `<div class="group ${grid ? 'fgrid' : ''}">${grid ? tiles(hs) : hs.join('')}</div>` : '';
   const pinned = cut >= 0 ? rows.slice(0, cut + 1) : [], rest = cut >= 0 ? rows.slice(cut + 1) : rows;
-  const sh = `<div class="sh fsh">Di Ponsel Ini${S.editFolders ? '' : `<span class="fvt"><button data-fv="list" class="${grid ? '' : 'on'}" aria-label="Daftar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-fv="grid" class="${grid ? 'on' : ''}" aria-label="Kotak"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button></span>`}</div>`;
+  const sh = `<div class="sh fsh">${(FVIEW.top || 'group') === 'group' ? 'Folder' : 'Di Ponsel Ini'}${S.editFolders ? '' : `<span class="fvt"><button data-fv="list" class="${grid ? '' : 'on'}" aria-label="Daftar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-fv="grid" class="${grid ? 'on' : ''}" aria-label="Kotak"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button></span>`}</div>`;
   $('#foldersPin').innerHTML = (S.editFolders ? '' : jagaCardHTML()) + sh + grp(pinned) + (pinned.length && rest.length ? `<div class="fsep ${grid ? 'g' : ''}"></div>` : '');
   $('#folders').innerHTML = grp(rest);
   initRoll();
@@ -2872,7 +2880,7 @@ async function renderSettings() {
     ${row('fview', SIC('#5AC8FA', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), 'Tampilan Folder', vl(FVIEW.mode === 'grid' ? 'Kotak' : 'Daftar') + chev)}
     ${row('aicons', '<img class="fimg" src="' + iconImg('cardio') + '" alt="" style="width:29px;height:29px;border-radius:7px">', 'Ikon Gambar Folder', chev)}
     ${row('froll', SIC('#34C759', 'M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5'), 'Menu Atas Berputar Otomatis', vl((FVIEW.roll === undefined ? 5 : +FVIEW.roll) ? 'Tiap ' + (FVIEW.roll === undefined ? 5 : +FVIEW.roll) + ' detik' : 'Mati') + chev)}
-    ${row('ftop', SIC('#FF9500', 'M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z'), 'Tampilan Menu Atas', vl({ one: 'Satu Menu (Berputar)', scroll: 'Geser ke Samping', auto: 'Ikuti Folder', list: 'Daftar', grid: 'Kotak' }[FVIEW.top || 'one']) + chev)}
+    ${row('ftop', SIC('#FF9500', 'M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z'), 'Tampilan Menu Atas', vl({ group: 'Kelompok', one: 'Satu Menu (Berputar)', scroll: 'Geser ke Samping', auto: 'Ikuti Folder', list: 'Daftar', grid: 'Kotak' }[FVIEW.top || 'group']) + chev)}
     ${row('fpin', SIC('#8E8E93', 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z'), 'Kunci Folder di Atas', vl(FVIEW.pin ? 'sampai ' + esc(folderName(FVIEW.pin)) : 'Mati') + chev)}
     ${row('sort', SIC('#8E8E93', 'M4 6h16M7 12h10M10 18h4'), 'Urutkan Catatan', vl(sortL) + chev)}
   </div>
@@ -2912,7 +2920,7 @@ $('#setBody').addEventListener('click', async (e) => {
     case 'edfs': { const ks = Object.keys(EDFS), cur = FVIEW.edfs || 'iphone'; const i = await sheet({ title: 'Ukuran teks di dalam catatan', items: ks.map((k) => ({ t: (k === cur ? '✓ ' : '') + EDFSN[k] + ' (' + EDFS[k] + ')' })) }); if (i >= 0) { FVIEW.edfs = ks[i]; await DB.setMeta('fview', FVIEW); applyEdfs(); renderSettings && renderSettings(); } break; }
     case 'aicons': { const i = await sheet({ title: 'Ikon gambar sesuai nama folder (Semester, Kardio, Penyakit, Obat, Buku, Dokumen, Jurnal, EKG, Echo, Ujian…)', items: [{ t: 'Pasang ke folder yang belum bergambar' }, { t: 'Pasang ulang ke SEMUA folder' }, { t: 'Kembalikan ikon sebelumnya' }] }); if (i === 0 || i === 1) toast((await applyAutoIcons(i === 1)) + ' ikon dipasang'); if (i === 2) restoreIcons(); break; }
     case 'froll': { const o = [0, 3, 5, 10], cur = FVIEW.roll === undefined ? 5 : +FVIEW.roll; const i = await sheet({ title: 'Menu atas berputar otomatis? (geser manual tetap bisa)', items: o.map((x) => ({ t: (x === cur ? '✓ ' : '') + (x ? 'Ya, tiap ' + x + ' detik' : 'Mati — hanya geser manual') })) }); if (i >= 0) { FVIEW.roll = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); renderSettings(); } break; }
-    case 'ftop': { const o = ['one', 'scroll', 'auto', 'list', 'grid'], cur = FVIEW.top || 'one'; const i = await sheet({ title: 'Tampilan Menu Atas (Jadwal Jaga, Tugas, Pembacaan, Link, Buku)', items: ['Satu menu, geser atas/bawah & berputar otomatis', 'Geser ke samping', 'Ikuti tombol Daftar/Kotak folder', 'Selalu Daftar', 'Selalu Kotak'].map((t, k) => ({ t: (o[k] === cur ? '✓ ' : '') + t })) }); if (i >= 0) { FVIEW.top = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
+    case 'ftop': { const o = ['group', 'one', 'scroll', 'auto', 'list', 'grid'], cur = FVIEW.top || 'group'; const i = await sheet({ title: 'Tampilan Menu Atas (Jadwal Jaga, Tugas, Pembacaan, Link, Buku)', items: ['Kelompok: Jadwal & IC di atas, lalu Akademik & Akses Cepat', 'Satu menu, geser atas/bawah & berputar otomatis', 'Geser ke samping', 'Ikuti tombol Daftar/Kotak folder', 'Selalu Daftar', 'Selalu Kotak'].map((t, k) => ({ t: (o[k] === cur ? '✓ ' : '') + t })) }); if (i >= 0) { FVIEW.top = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'fpin': { const ids = ['all', ...orderedIds()]; const i = await sheet({ title: 'Folder sampai mana yang dikunci (tidak ikut tergulir)?', items: [{ t: (!FVIEW.pin ? '✓ ' : '') + 'Mati — semua ikut tergulir' }, ...ids.map((id) => ({ t: (FVIEW.pin === id ? '✓ ' : '') + 'Sampai ' + folderName(id) }))] }); if (i >= 0) { FVIEW.pin = i ? ids[i - 1] : null; FVIEW.pinSet = true; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'folders': back(); S.editFolders = true; renderFolders(); toast('Ketuk Ubah untuk nama/ikon, seret ≡ untuk urutan'); break;
     case 'sort': { const keys = ['updated', 'created', 'title']; const i = await sheet({ title: 'Urutkan Catatan', items: keys.map((x) => ({ t: (S.sort === x ? '✓ ' : '') + ({ updated: 'Tanggal Diedit', created: 'Tanggal Dibuat', title: 'Judul' })[x], chk: S.sort === x })) }); if (i >= 0) { S.sort = keys[i]; await saveMeta(); renderAll(); } break; }
@@ -4515,7 +4523,13 @@ function jagaCardHTML() {
   const nx = jUpcoming()[0];
   const sub = nx ? `${jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(nx.type)} ${jTime(nx)}` : (JAGA.shifts.length ? 'Tidak ada jaga mendatang' : 'Unggah foto / PDF jadwal');
   const hot = nx && /Sedang|Hari ini|Besok/.test(jWhen(nx));
-  const tm = FVIEW.top || 'one', tg = tm === 'auto' ? FVIEW.mode === 'grid' : tm === 'grid';
+  const tm = FVIEW.top || 'group', tg = tm === 'auto' ? FVIEW.mode === 'grid' : tm === 'grid';
+  if (tm === 'group') {
+    const ak = [tRowHTML(), piRowHTML(), bookRowHTML()].filter(Boolean), lk = linkRowHTML();
+    return `<div class="htiles"><button class="htile" id="openJaga">${SIC('#FF3B30', FICONS.calendar)}<b>Jadwal Jaga</b><small class="${hot ? 'hot' : ''}">${sub}</small></button><button class="htile" data-icopen>${SIC('#0A84FF', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5')}<b>IC & Marking</b><small>Buat lembar · cetak</small></button></div>`
+      + (ak.length ? `<div class="sh hsh">Akademik</div><div class="group jcard">${ak.join('')}</div>` : '')
+      + (lk ? `<div class="sh hsh">Akses Cepat</div><div class="group jcard">${lk}</div>` : '');
+  }
   let items = [`<button class="srow" id="openJaga">${SIC('#FF3B30', FICONS.calendar)}<span class="lb">Jadwal Jaga<small class="${hot ? 'hot' : ''}">${sub}</small></span>${I.chev}</button>`, tRowHTML(), piRowHTML(), linkRowHTML(), bookRowHTML()].filter(Boolean);
   if (tm === 'one') {
     // satu menu tampil; geser atas/bawah untuk ganti, berputar terus (yang mendesak duluan)
@@ -5795,7 +5809,7 @@ $('#jagaBody').addEventListener('click', async (e) => {
   if (k === 'clear') { const { btn } = await alertBox({ title: 'Hapus semua jadwal jaga?', buttons: [{ t: 'Batal' }, { t: 'Hapus', des: 1 }] }); if (btn === 1) { JAGA.shifts = []; await saveJaga(); renderJaga(); renderFolders(); } }
 });
 ['#fJagaImg', '#fJagaCam', '#fJagaPdf'].forEach((s) => $(s).addEventListener('change', (e) => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) jagaUpload(fs); }));
-$('#fBox').addEventListener('click', (e) => { if (e.target.closest('#topToggle')) { e.stopPropagation(); TOPOPEN = !TOPOPEN; renderFolders(); return; } if (e.target.closest('#openJaga')) { e.stopPropagation(); openJaga(); } if (e.target.closest('#openLinks')) { e.stopPropagation(); openLinks(); } if (e.target.closest('#openPI')) { e.stopPropagation(); openJarkom(true); } if (e.target.closest('#openBooks')) { e.stopPropagation(); openBooks(); } if (e.target.closest('#openTugas')) { e.stopPropagation(); openTugas(); } }, true);
+$('#fBox').addEventListener('click', (e) => { if (e.target.closest('#topToggle')) { e.stopPropagation(); TOPOPEN = !TOPOPEN; renderFolders(); return; } if (e.target.closest('#openJaga')) { e.stopPropagation(); openJaga(); } if (e.target.closest('[data-icopen]')) { e.stopPropagation(); openIC(); } if (e.target.closest('#openLinks')) { e.stopPropagation(); openLinks(); } if (e.target.closest('#openPI')) { e.stopPropagation(); openJarkom(true); } if (e.target.closest('#openBooks')) { e.stopPropagation(); openBooks(); } if (e.target.closest('#openTugas')) { e.stopPropagation(); openTugas(); } }, true);
 /* ================= Link Penting ================= */
 let LINKS = null;
 const LINK_SEED = () => ({ groups: [
@@ -5929,7 +5943,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
     BOOT = 'membaca folder';
     S.folders = Array.isArray(await DB.getMeta('folders')) ? await DB.getMeta('folders') : [];
     S.sort = (await DB.getMeta('sort')) || 'updated';
-    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; if (!FVIEW.noPin1) { FVIEW.pin = null; FVIEW.noPin1 = 1; DB.setMeta('fview', FVIEW); } applyEdfs(); }
+    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; if (!FVIEW.grp1) { FVIEW.grp1 = 1; FVIEW.top = 'group'; DB.setMeta('fview', FVIEW); } if (!FVIEW.noPin1) { FVIEW.pin = null; FVIEW.noPin1 = 1; DB.setMeta('fview', FVIEW); } applyEdfs(); }
     BOOT = 'membaca catatan';
     for (const n of (await DB.allNotes()) || []) if (n && n.id) S.notes[n.id] = n;
     try { if (!(await DB.getMeta('autoIcons1'))) { await DB.setMeta('autoIcons1', 1); const n = await applyAutoIcons(false); if (n) setTimeout(() => toast('Ikon gambar folder dipasang · ubah di Pengaturan › Ikon Gambar Folder'), 1500); } } catch (e) { ERRLOG.push('ikon: ' + e.message); }
