@@ -668,7 +668,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v118';
+const APP_VERSION = 'v119';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5036,7 +5036,7 @@ async function icPng(L, doc) { const b = await new Promise((ok) => L.c.toBlob(ok
 async function icBuild(o) {
   await icFonts(); const PL = await loadPdfLib(), { PDFDocument, StandardFonts, rgb } = PL;
   const out = await PDFDocument.create(), seed = Date.now() % 100000;
-  const t17 = await PDFDocument.load(await (await fetch('lib/ic/mr17.pdf')).arrayBuffer(), { ignoreEncryption: true });
+  const t17 = await PDFDocument.load(await icTplBuf('mr17'), { ignoreEncryption: true });
   const [p1, p2] = await out.copyPages(t17, [0, 1]); out.addPage(p1); out.addPage(p2);
   const [tg, jm] = icNow(), paraf = await icImg(o.paraf);
   const blue = '38,72,175', red = '214,38,48';
@@ -5068,7 +5068,7 @@ async function icBuild(o) {
   p2.drawImage(await icPng(L, out), { x: 0, y: 0, width: 595.2, height: 841.92 });
   // marking site (+ halaman kosong agar cetak bolak-balik tetap rapi)
   if (o.mk) {
-    const t3 = await PDFDocument.load(await (await fetch('lib/ic/mr3c.pdf')).arrayBuffer(), { ignoreEncryption: true });
+    const t3 = await PDFDocument.load(await icTplBuf('mr3c'), { ignoreEncryption: true });
     const [m1] = await out.copyPages(t3, [0]); out.addPage(m1);
     const pw = m1.getWidth(), ph = m1.getHeight(); L = icLayer(pw, ph);
     const P = o.pas || {};
@@ -5104,9 +5104,14 @@ async function icPreview(blob, name) {
     if (e.target.closest('[data-sh]')) shareOut({ files: [new File([blob], name, { type: 'application/pdf' })], title: name });
   });
 }
+const ICBUF = {};
+const icTplBuf = async (n) => (ICBUF[n] = ICBUF[n] || fetch('lib/ic/' + n + '.pdf').then((r) => r.arrayBuffer())).then((b) => b.slice(0));
+function icWarm() { const go = () => { icFonts().catch(() => {}); loadPdfLib().catch(() => {}); icTplBuf('mr17').catch(() => {}); icTplBuf('mr3c').catch(() => {}); }; setTimeout(go, 400); }
 async function openIC() {
-  const st = Object.assign({ tpl: 'cag', tolak: 0, dpjp: '', res: '', cetakDx: 0, capPpds: 0, duplex: 1 }, (await DB.getMeta('icLast')) || {});
-  const custom = (await DB.getMeta('icTpl')) || [], parafs = (await DB.getMeta('icParaf')) || {};
+  const [last, custom0, parafs0] = await Promise.all([DB.getMeta('icLast'), DB.getMeta('icTpl'), DB.getMeta('icParaf')]);
+  const st = Object.assign({ tpl: 'cag', tolak: 0, dpjp: '', res: '', cetakDx: 0, capPpds: 0, duplex: 1 }, last || {});
+  const custom = custom0 || [], parafs = parafs0 || {};
+  icWarm();
   const tpls = () => [...custom, ...IC_TPL0.filter((t) => !custom.some((c) => c.id === t.id))];
   const me = (CAPS.find((c) => c.ppds && /yudi/i.test(c.l1)) || {}).l1 || '';
   if (!st.res) st.res = me;
