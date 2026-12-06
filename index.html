@@ -654,7 +654,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v111';
+const APP_VERSION = 'v112';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -4970,19 +4970,38 @@ async function icParafFromFile(file) {
 const icImg = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 // teks WA -> identitas pasien
 function icParseWA(t) {
-  const o = { nama: '', rm: '', tl: '', jk: '', ruang: '' }; t = String(t || '').replace(/\*/g, '');
-  const get = (re) => { const m = t.match(re); return m ? m[1].trim().replace(/\s{2,}/g, ' ') : ''; };
-  o.nama = get(/(?:^|\n)\s*(?:nama(?:\s*pasien)?|nm|pasien)\s*[:=\-]\s*([^\n]+)/i);
-  o.rm = get(/(?:no\.?\s*)?(?:rm|mr|rekam\s*medi[sk])\s*[:.=\-]?\s*([0-9][0-9.\- ]{3,})/i).replace(/[\s.\-]/g, '');
-  o.tl = get(/(?:tgl\.?|tanggal)\s*lahir\s*[:=\-]?\s*([0-9]{1,2}[\/\-. ][0-9a-z]{1,9}[\/\-. ][0-9]{2,4})/i) || get(/(?:ttl|dob)\s*[:=\-]\s*([^\n]+)/i);
-  o.ruang = get(/(?:^|\n)\s*(?:ruangan|ruang|kamar|bangsal|unit|lokasi|lt\.?|lantai)\s*[:=\-]?\s*([^\n]+)/i);
-  const jk = get(/(?:jk|jenis\s*kelamin|sex|gender)\s*[:=\-]\s*([^\n]+)/i);
-  if (/^(l|laki|pria|male|m)\b/i.test(jk)) o.jk = 'L'; else if (/^(p|pr|perempuan|wanita|female|f)\b/i.test(jk)) o.jk = 'P';
-  const lines = t.split('\n').map((s) => s.trim()).filter(Boolean);
-  if (!o.nama) { const l = lines.find((s) => /^(tn|ny|nn|an|by|sdr|sdri|bpk|ibu)\.?\s/i.test(s)) || ''; o.nama = l.split(/[\/,|]| - /)[0].trim(); }
-  if (!o.jk) { if (/\b(tn|bpk|sdr|mr)\.?\s/i.test(o.nama)) o.jk = 'L'; else if (/\b(ny|nn|ibu|sdri|mrs|ms)\.?\s/i.test(o.nama)) o.jk = 'P'; else if (/\b(laki[- ]?laki|pria)\b/i.test(t)) o.jk = 'L'; else if (/\b(perempuan|wanita)\b/i.test(t)) o.jk = 'P'; }
-  if (!o.rm) { const m = t.match(/\b(\d{6,9})\b/); if (m) o.rm = m[1]; }
-  if (!o.tl) { const m = t.match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.](?:19|20)\d{2})\b/); if (m) o.tl = m[1]; }
+  const o = { nama: '', rm: '', tl: '', jk: '', ruang: '', dpjp: '', dx: '', tpl: '' };
+  const raw = String(t || '').replace(/^\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}[:.]\d{2}.*? - [^:]+: /gm, '');
+  const t2 = raw.replace(/[*_~]/g, '').replace(/\r/g, '');
+  const get = (re) => { const m = t2.match(re); return m ? m[1].trim().replace(/\s{2,}/g, ' ') : ''; };
+  // ruangan: "... dari *CVCU Bed 12* atas nama" / "di *IGD PJT Redzone bed 1*"
+  let m = raw.match(/\b(?:dari|di)\s*\*([^*\n]{2,60})\*/i) || raw.match(/\*([^*\n]{2,60})\*\s*,?\s*(?:pasien\s+)?atas\s+nama/i);
+  if (!m) m = t2.match(/\b(?:dari|di)\s+(.{2,50}?)\s+(?:pasien\s+)?atas\s+nama/i);
+  o.ruang = m ? m[1].trim().replace(/[,.]$/, '') : get(/(?:^|\n)\s*(?:ruangan|ruang|kamar|bangsal|unit|lokasi)\s*[:=\-]\s*([^\n]+)/i);
+  // baris identitas: "Tn. Farid Amir/ 07-02-1987/ 39 Tahun/ RM 1775955"
+  const lines = t2.split('\n').map((x) => x.trim()).filter(Boolean);
+  let idl = lines.find((x) => /^(tn|ny|nn|an|by|sdr|sdri|bpk|ibu)\.?\s/i.test(x) && /[\/|]/.test(x)) || lines.find((x) => /^(tn|ny|nn|an|by|sdr|sdri|bpk|ibu)\.?\s/i.test(x));
+  const ai = lines.findIndex((x) => /atas nama/i.test(x)); if (!idl && ai >= 0) idl = lines[ai + 1] || '';
+  if (idl) {
+    const parts = idl.split(/\s*[\/|]\s*/).filter(Boolean);
+    o.nama = (parts.find((x) => /^(tn|ny|nn|an|by|sdr|sdri|bpk|ibu)\.?\s/i.test(x)) || parts[0] || '').trim();
+    const dm = idl.match(/\b(\d{1,2}[-.\/ ]\d{1,2}[-.\/ ](?:19|20)\d{2})/); if (dm) o.tl = dm[1];
+    const rm = idl.match(/\bRM\.?\s*:?\s*(\d{4,10})/i) || parts.map((x) => x.match(/^(\d{5,10})$/)).find(Boolean); if (rm) o.rm = rm[1];
+  }
+  if (!o.nama) o.nama = get(/(?:^|\n)\s*(?:nama(?:\s*pasien)?|nm|pasien)\s*[:=\-]\s*([^\n]+)/i);
+  if (!o.rm) o.rm = get(/(?:no\.?\s*)?(?:rm|mr|rekam\s*medi[sk])\s*[:.=\-]?\s*(\d{4,10})/i);
+  if (!o.tl) { const d = t2.match(/(?:tgl\.?|tanggal)\s*lahir\s*[:=\-]?\s*(\d{1,2}[\/\-. ]\d{1,2}[\/\-. ]\d{2,4})/i); if (d) o.tl = d[1]; }
+  const jk = get(/(?:jk|jenis\s*kelamin|sex)\s*[:=\-]\s*([^\n]+)/i);
+  if (/^(l|laki|pria)\b/i.test(jk)) o.jk = 'L'; else if (/^(p|pr|perempuan|wanita)\b/i.test(jk)) o.jk = 'P';
+  else if (/^(tn|bpk|sdr)\.?\s/i.test(o.nama)) o.jk = 'L'; else if (/^(ny|nn|ibu|sdri)\.?\s/i.test(o.nama)) o.jk = 'P';
+  // DPJP tindakan > DPJP
+  o.dpjp = get(/DPJP[^:\n]{0,25}tindakan[^:\n]{0,5}:\s*([^\n]+)/i) || get(/DPJP[^:\n]{0,30}:\s*([^\n]+)/i);
+  // diagnosis (poin-poin sampai baris kosong / "Rencana")
+  const dm2 = t2.match(/Diagnos(?:is|a)(?:\s*kerja)?\s*:\s*\n?([\s\S]*?)(?:\n\s*\n|\n\s*(?:Rencana|Plan|Terapi|Hasil|Lab|EKG))/i);
+  if (dm2) o.dx = dm2[1].split('\n').map((x) => x.replace(/^\s*[-•*·\d.)]+\s*/, '').replace(/\s*\(.*?\)\s*/g, ' ').trim()).filter(Boolean).slice(0, 4).join(', ');
+  const rt = get(/Rencana\s*tindakan\s*:\s*([^\n]+)/i);
+  const map = [[/\bEP\b|ablasi/i, 'eps'], [/\bPPM\b|permanent\s*pace/i, 'ppm'], [/\bTPM\b|temporary\s*pace/i, 'tpm'], [/IABP/i, 'iab'], [/pericardio/i, 'prc'], [/\bTEE\b|transesoph/i, 'tee'], [/treadmill/i, 'tmt'], [/6\s*-?\s*m(inute)?\s*w|6MWT/i, '6mw'], [/fibrinolit|streptokinase|alteplase/i, 'fib'], [/\bCA\b|angiograf|angiograph|invasi|PCI/i, 'cag']];
+  if (rt) { const f = map.find(([re]) => re.test(rt)); if (f) o.tpl = f[1]; }
   return o;
 }
 const icNow = () => { const d = new Date(); return [d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0')]; };
@@ -5126,7 +5145,12 @@ async function openIC() {
       keep(); let txt = ''; try { txt = await navigator.clipboard.readText(); } catch {}
       const r = await alertBox({ title: 'Data pasien dari WA', msg: 'Tempel teks data pasien (nama, RM, tgl lahir, ruangan…).', area: 1, buttons: [{ t: 'Batal' }, { t: 'Isi', b: 1 }] });
       const ta = r.value || txt; if (r.btn !== 1 || !ta.trim()) return;
-      const p = icParseWA(ta); for (const k in p) if (p[k]) pas[k] = p[k]; draw(); toast('Data pasien terisi — cek lagi'); return;
+      const p = icParseWA(ta);
+      for (const k of ['nama', 'rm', 'tl', 'jk', 'ruang']) if (p[k]) pas[k] = p[k];
+      if (p.tpl && p.tpl !== T.id) { const nt = tpls().find((x) => x.id === p.tpl); if (nt) { T = nt; F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; mk = true; } }
+      if (p.dx) F.dx = p.dx;
+      if (p.dpjp) st.dpjp = p.dpjp;
+      draw(); toast('Terisi: ' + ['ruang', 'nama', 'rm', 'tl'].filter((k) => p[k]).length + '/4 identitas' + (p.dpjp ? ', DPJP' : '') + (p.dx ? ', diagnosis' : '') + (p.tpl ? ', tindakan' : '') + ' — cek lagi'); return;
     }
     if (b('[data-paraf]')) {
       const f = (await pickFiles('image/*'))[0]; if (!f) return;
