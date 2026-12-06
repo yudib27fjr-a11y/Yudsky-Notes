@@ -645,7 +645,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v109';
+const APP_VERSION = 'v110';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -4829,6 +4829,13 @@ const CAPS = [
   ['dr. Mevlana Muh. Avicenna Pasiak', '082259019521'], ['dr. Arifi Jauhary Su\'dan', '087866901717'], ['dr. Muh. Farid Firmansyah Sabir', '085186898060'],
   ['dr. Nurul Qalby', '081776743588'], ['dr. Khalifah Lummi Wewang', '085399502008'], ['dr. Sitti Naiman Ayu M.A', '081991303095'],
 ].map(([l1, hp]) => ({ l1, l2: 'PPDS KARDIOLOGI', l3: hp, ppds: 1 })));
+// cap untuk IC: baris 1 = nama+gelar TERBARU seperti tertulis di jadwal poli (bila lengkap), baris 2 = dari cap
+function capFor(poliName) {
+  const c = capOf(poliName), nm = String(poliName || '').replace(/\s+/g, ' ').trim();
+  const full = /,|Sp\.?|M\.Kes|Ph\.D/i.test(nm) && nm.split(' ').length >= 3;
+  if (!c) return full ? { l1: nm, l2: '', ppds: 0 } : null;
+  return { ...c, l1: full ? nm : c.l1 };
+}
 // cari cap dari nama/inisial DPJP (mis. "AHA", "Prof. Kabo", "dr. Asrul")
 function capOf(name) {
   const st = typeof staffOf === 'function' ? staffOf(name || '') : null;
