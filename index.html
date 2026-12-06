@@ -692,7 +692,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v121';
+const APP_VERSION = 'v122';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5125,9 +5125,9 @@ async function icBuild(o) {
   return new Blob([await out.save()], { type: 'application/pdf' });
 }
 // cetak lewat dialog printer HP (atur "2 sisi / bolak-balik" di dialog)
-async function icPrint(blob) {
+async function icPrint(blob, pages) {
   const pj = await loadPdfJs(), doc = await pj.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, imgs = [];
-  for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2.2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; imgs.push(c.toDataURL('image/jpeg', 0.9)); }
+  for (let i = 1; i <= doc.numPages; i++) { if (pages && !pages.includes(i)) continue; const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2.2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; imgs.push(c.toDataURL('image/jpeg', 0.9)); }
   const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.appendChild(fr);
   fr.contentDocument.write(`<!doctype html><html><head><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:297mm;object-fit:contain;page-break-after:always}</style></head><body>${imgs.map((s) => `<img src="${s}">`).join('')}</body></html>`);
   fr.contentDocument.close();
@@ -5141,7 +5141,24 @@ async function icPreview(blob, name) {
   for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.cssText = 'display:block;width:calc(100% - 24px);margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3)'; box.appendChild(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }
   ov.addEventListener('click', async (e) => {
     if (e.target.closest('[data-x]')) return ov.close();
-    if (e.target.closest('[data-pr]')) { const bz = busy('Menyiapkan cetak…'); try { await icPrint(blob); } catch (err) { toast('Gagal cetak: ' + err.message); } finally { bz.close(); } return; }
+    if (e.target.closest('[data-pr]')) {
+      const n = doc.numPages, mode = await sheet({ title: 'Cara cetak', items: [{ t: 'Bolak-balik manual (dibimbing langkah demi langkah)' }, { t: 'Printer bisa 2 sisi otomatis' }, { t: 'Cetak semua 1 sisi' }] });
+      if (mode < 0) return;
+      const run = async (pg, msg) => { const bz = busy(msg); try { await icPrint(blob, pg); } catch (err) { toast('Gagal cetak: ' + err.message); throw err; } finally { bz.close(); } };
+      try {
+        if (mode === 0) {
+          await run([1], 'Menyiapkan halaman 1…');
+          const a = await alertBox({ title: 'Balik kertasnya', msg: 'Setelah halaman 1 keluar: ambil kertas itu, BALIK, lalu masukkan lagi ke baki printer (sisi kosong yang akan dicetak). Arah atas kertas tetap sama seperti saat keluar. Lalu ketuk Lanjut untuk mencetak halaman 2 di belakangnya.', buttons: [{ t: 'Selesai' }, { t: 'Lanjut', b: 1 }] });
+          if (a.btn !== 1) return;
+          await run([2], 'Menyiapkan halaman 2…');
+          if (n >= 3) { const b = await alertBox({ title: 'Marking site', msg: 'Masukkan kertas baru, lalu ketuk Cetak untuk lembar marking site.', buttons: [{ t: 'Selesai' }, { t: 'Cetak', b: 1 }] }); if (b.btn === 1) await run([3], 'Menyiapkan marking site…'); }
+        } else {
+          if (mode === 1) await alertBox({ title: 'Atur 2 sisi', msg: 'Di layar cetak berikutnya, buka pengaturan printer (ikon ▼ / Opsi lainnya) lalu pilih "2 sisi" atau "Dua sisi – tepi panjang". Kalau pilihan itu tidak ada, printer Mas tidak bisa bolak-balik otomatis — pakai mode manual.', buttons: [{ t: 'Mengerti', b: 1 }] });
+          await run(null, 'Menyiapkan cetak…');
+        }
+      } catch {}
+      return;
+    }
     if (e.target.closest('[data-sh]')) shareOut({ files: [new File([blob], name, { type: 'application/pdf' })], title: name });
   });
 }
