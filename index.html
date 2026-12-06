@@ -654,7 +654,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v113';
+const APP_VERSION = 'v114';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5034,6 +5034,8 @@ async function icBuild(o) {
   // halaman 2
   L = icLayer(595.2, 841.92);
   icHand(L, tg, 186, 504, 88, 18, 16, seed + 21); icHand(L, jm, 296, 504, 60, 18, 16, seed + 22);
+  // "dengan ini menyatakan persetujuan/penolakan untuk dilakukannya tindakan" -> 2 baris titik-titik
+  { const tx = String(o.f.tind || '').trim(); if (tx) { L.x.font = `${13 * 1.45}px YHand`; const ws = tx.split(/\s+/), ln = ['']; for (const w of ws) { const t = (ln[ln.length - 1] + ' ' + w).trim(); if (L.x.measureText(t).width * 1.06 > 370 && ln[ln.length - 1] && ln.length < 2) ln.push(w); else ln[ln.length - 1] = t; } ln.forEach((t, i) => icHand(L, t, 84, 252 + i * 22.5, 390, 17, 13, seed + 25 + i)); } }
   if (o.res) icStamp(L, [o.res.l1, o.res.l2, o.res.l3].filter(Boolean), 470, 612, 120, red, seed + 5, 1.5);
   icParafDraw(L, paraf, 482, 598, 96, 52, seed + 31);
   p2.drawImage(await icPng(L, out), { x: 0, y: 0, width: 595.2, height: 841.92 });
