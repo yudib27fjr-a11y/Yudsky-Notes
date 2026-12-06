@@ -654,7 +654,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v112';
+const APP_VERSION = 'v113';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5017,7 +5017,6 @@ async function icBuild(o) {
   let L = icLayer(595.2, 841.92);
   if (o.cap) icStamp(L, [o.cap.l1, o.cap.l2].filter(Boolean), 200, 116, 260, blue, seed + 1);
   for (const [k, , a, b] of IC_ROWS) {
-    if (k === 'dx' && !o.cetakDx) continue;
     const v = String(o.f[k] || '').trim(); if (!v) continue;
     icHand(L, v, 191, a, 283, b - a, 13, seed + a);
     if (v !== '-') icCheck(L, 516 + (icRnd(seed + a)() - 0.5) * 8, (a + b) / 2, 11, seed + a + 7);
@@ -5052,7 +5051,6 @@ async function icBuild(o) {
     if (o.res) icStamp(L, [o.res.l1, o.res.l2, o.res.l3].filter(Boolean), 258, 688, 118, red, seed + 6, -1);
     icParafDraw(L, paraf, 266, 674, 100, 50, seed + 32);
     m1.drawImage(await icPng(L, out), { x: 0, y: 0, width: pw, height: ph });
-    if (o.duplex) out.addPage([pw, ph]);
   }
   return new Blob([await out.save()], { type: 'application/pdf' });
 }
@@ -5068,7 +5066,7 @@ async function icPrint(blob) {
 }
 async function icPreview(blob, name) {
   const pj = await loadPdfJs(), doc = await pj.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
-  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>Pratinjau</b><button data-pr class="b">Cetak</button></div><div class="jrs" style="background:#8e8e93;padding:10px 0"><p class="jri" style="margin:0 16px 8px;color:#fff">${doc.numPages} halaman · urutan sudah untuk cetak bolak-balik (pilih “2 sisi / Duplex” di dialog printer).</p><div class="icpv"></div><div class="group" style="margin-top:10px"><button class="srow" data-sh><span class="lb">Bagikan / Simpan PDF</span></button></div></div></div>`);
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>Pratinjau</b><button data-pr class="b">Cetak</button></div><div class="jrs" style="background:#8e8e93;padding:10px 0"><p class="jri" style="margin:0 16px 8px;color:#fff">${doc.numPages} halaman · IC halaman 1–2 cetak bolak-balik (pilih “2 sisi / Duplex” di dialog printer).</p><div class="icpv"></div><div class="group" style="margin-top:10px"><button class="srow" data-sh><span class="lb">Bagikan / Simpan PDF</span></button></div></div></div>`);
   const box = $('.icpv', ov);
   for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.cssText = 'display:block;width:calc(100% - 24px);margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3)'; box.appendChild(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }
   ov.addEventListener('click', async (e) => {
@@ -5086,7 +5084,7 @@ async function openIC() {
   const today = ymd(new Date());
   const poliToday = [...new Set(oFor('poli', today).map((e) => e.name))], poliAll = [...new Set(oList('poli').map((e) => e.name))];
   if (!st.dpjp) st.dpjp = poliToday[0] || '';
-  let T = tpls().find((t) => t.id === st.tpl) || tpls()[0], F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }, pas = { nama: '', rm: '', tl: '', jk: '', ruang: '' }, mk = !!T.mk;
+  let T = tpls().find((t) => t.id === st.tpl) || tpls()[0], F = { ...T, dx: '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }, pas = { nama: '', rm: '', tl: '', jk: '', ruang: '' }, mk = !!T.mk;
   const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>Informed Consent</b><button data-go class="b">Buat</button></div><div class="jrs icf"></div></div>`);
   const opt = (v, l, s) => `<option value="${esc(v)}"${v === s ? ' selected' : ''}>${esc(l)}</option>`;
   const draw = () => {
@@ -5097,7 +5095,7 @@ async function openIC() {
       <div class="srow icseg"><button data-tolak="0" class="${st.tolak ? '' : 'on'}">Persetujuan</button><button data-tolak="1" class="${st.tolak ? 'on' : ''}">Penolakan</button></div>
     </div>
     <div class="sh">Isi lembar (bisa diubah)</div><div class="group">
-      <label class="icl"><span>Diagnosis <i class="ict"><input type="checkbox" data-k="cetakDx" ${st.cetakDx ? 'checked' : ''}> cetak</i></span><textarea data-f="dx" rows="2">${esc(F.dx || '')}</textarea></label>
+      <label class="icl"><span>Diagnosis (ketik/tempel dari WA — otomatis masuk tabel)</span><textarea data-f="dx" rows="2" placeholder="${esc(T.dx || '')}">${esc(F.dx || '')}</textarea></label>
       <label class="icl"><span>Tindakan kedokteran</span><textarea data-f="tind" rows="2">${esc(F.tind || '')}</textarea></label>
       <details class="icd"><summary>Isi lain (dasar, indikasi, tata cara, risiko…)</summary>
         ${IC_ROWS.filter(([k]) => !['dx', 'tind'].includes(k)).map(([k, n]) => `<label class="icl"><span>${n}</span><textarea data-f="${k}" rows="${k === 'cara' || k === 'komp' ? 3 : 2}">${esc(F[k] || '')}</textarea></label>`).join('')}
@@ -5123,14 +5121,13 @@ async function openIC() {
       <label class="icl"><span>Tanggal lahir</span><input data-p="tl" value="${esc(pas.tl)}" placeholder="dd/mm/yyyy"></label>
       <div class="srow icseg"><button data-jk="L" class="${pas.jk === 'L' ? 'on' : ''}">Laki-laki</button><button data-jk="P" class="${pas.jk === 'P' ? 'on' : ''}">Perempuan</button></div>` : ''}
     </div>
-    <div class="group" style="margin-top:14px"><label class="srow"><span class="lb">Siap cetak bolak-balik</span><input type="checkbox" data-k="duplex" ${st.duplex ? 'checked' : ''}></label></div>
-    <p class="jri" style="margin:8px 16px 30px">Tanggal & jam ditulis otomatis saat dibuat. Kolom TANDA (√) dicentang otomatis pada baris yang ada isinya. Pemberi & penerima informasi, tanda tangan pasien dikosongkan.</p>`;
+    <p class="jri" style="margin:8px 16px 30px">Tanggal & jam ditulis otomatis saat dibuat. Kolom TANDA (√) dicentang otomatis pada baris yang ada isinya. Pratinjau urut untuk cetak bolak-balik (IC 2 sisi, marking 1 lembar). Pemberi & penerima informasi, tanda tangan pasien dikosongkan.</p>`;
   };
   draw();
   const keep = () => { $$('[data-f]', ov).forEach((el) => { F[el.dataset.f] = el.value; }); $$('[data-p]', ov).forEach((el) => { pas[el.dataset.p] = el.value; }); const d = $('[data-k="dpjp"]', ov); if (d) st.dpjp = d.value; };
   ov.addEventListener('change', (e) => {
     const k = e.target.dataset.k;
-    if (k === 'tpl') { keep(); T = tpls().find((t) => t.id === e.target.value); F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; mk = !!T.mk; st.tpl = T.id; draw(); }
+    if (k === 'tpl') { keep(); T = tpls().find((t) => t.id === e.target.value); F = { ...T, dx: F.dx || '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; mk = !!T.mk; st.tpl = T.id; draw(); }
     else if (k === 'res') { keep(); st.res = e.target.value; draw(); }
     else if (k === 'dpjp') { st.dpjp = e.target.value; keep(); draw(); }
     else if (k) st[k] = e.target.checked ? 1 : 0;
@@ -5147,7 +5144,7 @@ async function openIC() {
       const ta = r.value || txt; if (r.btn !== 1 || !ta.trim()) return;
       const p = icParseWA(ta);
       for (const k of ['nama', 'rm', 'tl', 'jk', 'ruang']) if (p[k]) pas[k] = p[k];
-      if (p.tpl && p.tpl !== T.id) { const nt = tpls().find((x) => x.id === p.tpl); if (nt) { T = nt; F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; mk = true; } }
+      if (p.tpl && p.tpl !== T.id) { const nt = tpls().find((x) => x.id === p.tpl); if (nt) { T = nt; F = { ...T, dx: F.dx || '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; mk = true; } }
       if (p.dx) F.dx = p.dx;
       if (p.dpjp) st.dpjp = p.dpjp;
       draw(); toast('Terisi: ' + ['ruang', 'nama', 'rm', 'tl'].filter((k) => p[k]).length + '/4 identitas' + (p.dpjp ? ', DPJP' : '') + (p.dx ? ', diagnosis' : '') + (p.tpl ? ', tindakan' : '') + ' — cek lagi'); return;
@@ -5164,7 +5161,7 @@ async function openIC() {
       const i = custom.findIndex((c) => c.id === nt.id); if (i >= 0) custom[i] = nt; else custom.unshift(nt);
       await DB.setMeta('icTpl', custom); T = nt; st.tpl = nt.id; draw(); toast('Format disimpan'); return;
     }
-    if (b('[data-deltpl]')) { const i = custom.findIndex((c) => c.id === T.id); if (i >= 0) custom.splice(i, 1); await DB.setMeta('icTpl', custom); T = tpls()[0]; F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; draw(); return; }
+    if (b('[data-deltpl]')) { const i = custom.findIndex((c) => c.id === T.id); if (i >= 0) custom.splice(i, 1); await DB.setMeta('icTpl', custom); T = tpls()[0]; F = { ...T, dx: '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; draw(); return; }
     if (b('[data-go]')) {
       keep(); const cap = capFor(st.dpjp);
       if (!cap && !(await alertBox({ title: 'Cap DPJP belum dikenali', msg: 'Lanjut tanpa cap DPJP?', buttons: [{ t: 'Batal' }, { t: 'Lanjut', b: 1 }] })).btn) return;
