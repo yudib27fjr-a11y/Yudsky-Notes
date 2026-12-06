@@ -522,6 +522,15 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .recov .recbig{width:72px;height:72px;border-radius:50%;border:4px solid #fff!important;display:flex;align-items:center;justify-content:center;padding:0!important;min-width:0!important}
 .recov .recbig i{width:56px;height:56px;border-radius:50%;background:#ff3b30;transition:all .2s}
 .recov .recbig.on i{width:28px;height:28px;border-radius:6px}
+.icf .icl{display:block;padding:8px 16px;border-bottom:.5px solid var(--sep)}
+.icf .icl>span{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2,#8e8e93);margin-bottom:4px}
+.icf .icl textarea,.icf .icl input:not([type=checkbox]){width:100%;box-sizing:border-box;border:0;outline:0;border-radius:8px;padding:8px 10px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px;resize:vertical}
+.icf .ict{font-style:normal;display:flex;align-items:center;gap:4px}
+.icf select{max-width:62%;border:0;background:var(--fill);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:15px}
+.icf .icseg{display:flex;gap:6px;padding:8px 12px}.icf .icseg button{flex:1;border:0;border-radius:8px;padding:8px;background:var(--fill);color:var(--ink);font:inherit;font-size:15px}
+.icf .icseg button.on{background:var(--tint);color:#000;font-weight:600}
+.icf .icd summary{padding:12px 16px;color:var(--tint);font-size:15px}
+.icf .icprev{padding:8px 16px 10px}.icf .icst{display:inline-block;color:#2648af;font:13px/1.3 YNarrow,'Roboto Condensed',sans-serif;text-align:center}.icf .icst b{border-bottom:1.5px solid #2648af}
 </style>
 </head>
 <body>
@@ -645,7 +654,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v110';
+const APP_VERSION = 'v111';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -4845,6 +4854,308 @@ function capOf(name) {
   for (const c of CAPS) { const ks = key(c.l1); const sc = want.filter((w) => ks.includes(w)).length / Math.max(1, Math.min(want.length, ks.length)); if (sc > bs) { bs = sc; best = c; } }
   return bs >= 0.5 ? best : null;
 }
+/* ================= Informed Consent & Marking Site ================= */
+const IC_TPL0 = [
+  { id: 'tmt', n: 'Treadmill test', dx: 'Angina pectoris stabil CCS III, hypertensive heart disease, coronary artery disease post PCI', tind: 'Treadmill test', ind: 'Diagnostik, stratifikasi risiko, evaluasi pasien', cara: 'Persiapan saat baring, berdiri dan hiperventilasi, tahap exercise dengan kecepatan bertahap, tahap recovery', tuj: 'Diagnostik', ris: 'Nyeri dada, pingsan, aritmia, kelelahan', komp: 'Sesak napas, peningkatan tekanan darah, takikardi, aritmia, hilang kesadaran', prog: 'Dubia', alt: '-', mk: 0 },
+  { id: 'cag', n: 'Coronary angiography stand by PCI', dx: 'Angina pectoris / NSTEMI high risk / STEMI', tind: 'Coronary angiography stand by PCI', ind: 'Diagnostik dan terapi (jika ada indikasi)', cara: 'Memasukkan selang kateter ke sinus coronary kanan dan kiri dan menyuntikkan kontras untuk melihat penyempitan arteri coroner', tuj: 'Diagnostik dan revaskularisasi (jika ada indikasi)', ris: 'Infeksi, perdarahan, aritmia, cardiac arrest', komp: 'Infeksi, perdarahan, aritmia, cardiac arrest', prog: 'Dubia', alt: 'Fibrinolitik', mk: 1 },
+  { id: 'fib', n: 'Fibrinolitik', dx: 'Angina pectoris / NSTEMI high risk / STEMI', tind: 'Fibrinolitik', ind: 'Terapeutik', cara: 'Streptokinase 1.500.000 IU dalam D5% 100 cc habis dalam 60 menit / Alteplase bolus 15 mg iv, drips 50 mg dalam 30 menit (0,75 mg/kgBB), drips 35 mg dalam 60 menit (0,5 mg/kgBB)', tuj: 'Terapeutik', ris: 'Perdarahan, aritmia, alergi, hipotensi', komp: 'Perdarahan, alergi, aritmia', prog: 'Dubia', alt: '-', mk: 0 },
+  { id: 'tee', n: 'Transesophageal echocardiography (TEE)', dx: 'Severe mitral stenosis / severe TR / heart failure reduced ejection fraction', tind: 'Transesophageal echocardiography (TEE)', ind: 'Diagnostik (non-invasif)', cara: 'Memasukkan probe melalui esophagus sesuai SOP', tuj: 'Evaluasi katup, melihat detail anatomi struktur jantung (diagnostik)', ris: 'Gangguan pada mulut dan tenggorokan, aspirasi, rasa tidak nyaman, rasa kebas, laserasi, kesulitan menelan, perdarahan', komp: 'Perdarahan, aspirasi, aritmia, penurunan saturasi, kesulitan menelan', prog: 'Tergantung penyakit dasar', alt: '-', mk: 0 },
+  { id: '6mw', n: '6-minute walking test', dx: 'Unstable angina pectoris / myocardial bridging', tind: '6-minute walking test', ind: 'Diagnostik dan cardiac retraining', cara: 'Meminta pasien berjalan selama 6 menit pada lintasan 30 m, mengukur tekanan darah, saturasi oksigen pre dan post prosedur', tuj: 'Menentukan kapasitas fungsional pasien', ris: 'Kelelahan, near syncope/sinkop, dyspnea on effort', komp: 'Kelelahan, near syncope/sinkop, dyspnea on effort', prog: 'Bonam', alt: 'Harvard step test', mk: 0 },
+  { id: 'eps', n: 'EP study standby ablasi', dx: 'AV nodal reentrant tachycardia dd/ focal AT / ventricular extrasystole', tind: 'EP study standby ablasi', ind: 'Diagnostik dan terapeutik / mengevaluasi dan menatalaksana kelistrikan jantung', cara: 'Invasif', tuj: 'Terapeutik', ris: 'Perdarahan, nyeri, sepsis', komp: 'Nyeri, perdarahan, infeksi', prog: 'Dubia', alt: '-', mk: 1 },
+  { id: 'ppm', n: 'Implantasi permanent pacemaker (PPM)', dx: 'Total AV block, bradikardia simptomatik', tind: 'Implantasi permanent pacemaker', ind: 'Memperbaiki aliran konduksi listrik jantung', cara: 'Invasif', tuj: 'Terapeutik', ris: 'Perdarahan, infeksi, kegagalan kabel pacu, kejutan yang tidak adekuat, nyeri', komp: 'Nyeri, lebam, perdarahan, pneumothorax, infeksi', prog: 'Dubia', alt: '-', mk: 1 },
+  { id: 'tpm', n: 'Temporary pacemaker (TPM)', dx: 'Total AV block', tind: 'Temporary pacemaker', ind: 'Gangguan konduksi', cara: 'Invasif', tuj: 'Mengatasi keluhan gangguan irama jantung', ris: 'Nyeri, perdarahan', komp: 'Nyeri, perdarahan, cardiac arrest', prog: 'Dubia', alt: '-', mk: 1 },
+  { id: 'iab', n: 'Pemasangan IABP', dx: 'Coronary artery disease 3 vessel disease pro CABG', tind: 'Pemasangan intra aortic balloon pump (IABP)', ind: 'Pro CABG', cara: 'Invasif', tuj: 'Support dan stabilisasi hemodinamik durante CABG', ris: 'Perdarahan, perforasi aorta, infeksi, diseksi aorta, iskemik, acute limb ischemia', komp: 'Acute limb ischemia, perforasi aorta atau arteri perifer, diseksi aorta, hematoma lokal, infeksi, iskemia reversibel', prog: 'Dubia', alt: '-', mk: 1 },
+  { id: 'prc', n: 'Pericardiocentesis', dx: 'Large pericardial effusion', tind: 'Pericardiocentesis', ind: 'Cardiac tamponade, muffled heart sound', cara: 'Invasif', tuj: 'Mengeluarkan cairan dari cavum pericardial', ris: 'Perdarahan, infeksi, puncture of the heart', komp: 'Ventricular puncture, cardiac arrest, pneumothorax, laserasi arteri coronaria, perdarahan, aritmia ventrikel/atrium', prog: 'Dubia', alt: '-', mk: 1 },
+];
+const IC_ROWS = [['dx', 'Diagnosis (WD & DD)', 223, 262], ['dasar', 'Dasar Diagnosis', 262, 299], ['tind', 'Tindakan Kedokteran', 299, 334], ['ind', 'Indikasi Tindakan', 334, 377], ['cara', 'Tata Cara', 377, 440], ['tuj', 'Tujuan', 440, 484], ['ris', 'Risiko', 484, 533], ['komp', 'Komplikasi', 533, 576], ['prog', 'Prognosis', 576, 625], ['alt', 'Alternatif & Risiko', 625, 675], ['lain', 'Lain-lain', 675, 709]];
+const IC_DASAR = 'Klinis, Anamnesis/Pemfis, Pemeriksaan penunjang';
+let ICFONT = null;
+async function icFonts() {
+  if (ICFONT) return ICFONT;
+  const a = new FontFace('YHand', 'url(lib/ic/hand.ttf)'), b = new FontFace('YNarrow', 'url(lib/ic/narrow.ttf)');
+  await Promise.all([a.load(), b.load()]); document.fonts.add(a); document.fonts.add(b);
+  return (ICFONT = 1);
+}
+const icRnd = (seed) => { let t = (typeof seed === 'number' ? seed : [...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) >>> 0; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; };
+const ICK = 3, INK = [28, 30, 52];
+function icLayer(w, h) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * ICK); c.height = Math.round(h * ICK);
+  const x = c.getContext('2d'); x.scale(ICK, ICK); return { c, x, w, h };
+}
+// tulisan tangan di dalam kotak (pt, origin kiri-atas)
+function icHand(L, text, bx, by, bw, bh, size = 13, seed = 0, vcenter = true) {
+  text = String(text || '').trim(); if (!text) return;
+  const r = icRnd(text + seed), x = L.x, u = (a, b) => a + (b - a) * r();
+  let lines, lh;
+  for (;;) {
+    x.font = `${size * 1.45}px YHand`;
+    lines = []; let cur = '';
+    for (const wd of text.split(/\s+/)) { const t = (cur + ' ' + wd).trim(); if (x.measureText(t).width * 1.06 > bw - 10 && cur) { lines.push(cur); cur = wd; } else cur = t; }
+    lines.push(cur); lh = size * 1.22;
+    if (lines.length * lh <= bh - 2 || size < 7) break; size -= 0.5;
+  }
+  const ty = vcenter ? by + (bh - lines.length * lh) / 2 : by + 2, drift = u(-1.2, 1.2);
+  x.textBaseline = 'top';
+  lines.forEach((ln, i) => {
+    let cx = bx + 4 + u(0, 3);
+    ln.split(' ').forEach((wd, j) => {
+      const sz = size * u(0.93, 1.07); x.font = `${sz * 1.45}px YHand`;
+      const py = ty + i * lh + u(-0.8, 0.8) + j * drift * 0.15 - size * 0.05;
+      x.save(); x.translate(cx, py + sz * 0.7); x.rotate((u(-3.5, 3.5) + drift) * Math.PI / 180);
+      x.fillStyle = `rgba(${INK.map((v) => Math.max(0, v + Math.round(u(-8, 8)))).join(',')},${u(0.84, 0.96).toFixed(2)})`;
+      x.fillText(wd, 0, -sz * 0.7); x.restore();
+      cx += x.measureText(wd + ' ').width * u(0.95, 1.08);
+    });
+  });
+}
+function icCheck(L, cx, cy, size = 9, seed = 1) {
+  const r = icRnd(seed), x = L.x, j = () => (r() - 0.5) * size * 0.12;
+  const p = [[cx - size * 0.45 + j(), cy - size * 0.05 + j()], [cx - size * 0.1 + j(), cy + size * 0.42 + j()], [cx + size * 0.6 + j(), cy - size * 0.6 + j()]];
+  x.strokeStyle = `rgba(${INK.join(',')},.9)`; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.lineWidth = size * 0.13; x.beginPath(); x.moveTo(...p[0]); x.quadraticCurveTo(p[0][0] + size * 0.15, p[1][1] - size * 0.1, ...p[1]); x.stroke();
+  x.lineWidth = size * 0.09; x.beginPath(); x.moveTo(...p[1]); x.quadraticCurveTo(p[1][0] + size * 0.35, p[2][1] + size * 0.45, ...p[2]); x.stroke();
+}
+function icCircle(L, cx, cy, rw, rh, seed = 2) {
+  const r = icRnd(seed), x = L.x; x.strokeStyle = `rgba(${INK.join(',')},.88)`; x.lineWidth = 0.9; x.beginPath();
+  const a0 = r() * 6.28; for (let i = 0; i <= 40; i++) { const a = a0 + i / 40 * 6.28 * 1.08, k = 1 + (r() - 0.5) * 0.06; const px = cx + Math.cos(a) * rw * k, py = cy + Math.sin(a) * rh * k; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
+}
+// cap basah (biru DPJP / merah PPDS)
+function icStamp(L, lines, bx, by, bw, color, seed = 3, rot = -1.5) {
+  const r = icRnd(seed), fs = 9 * ICK, pad = 10;
+  const t = document.createElement('canvas').getContext('2d');
+  t.font = `${fs}px YNarrow`; const ws = lines.map((l, i) => { t.font = `${i ? fs * 0.95 : fs}px YNarrow`; return t.measureText(l).width; });
+  const tw = Math.ceil(Math.max(...ws) + pad * 2), th = Math.ceil(fs * (1.32 + 1.2 * (lines.length - 1)) + fs * 0.6);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th; const x = c.getContext('2d');
+  x.fillStyle = `rgb(${color})`; x.strokeStyle = `rgb(${color})`; x.textBaseline = 'top';
+  lines.forEach((l, i) => { x.font = `${i ? fs * 0.95 : fs}px YNarrow`; x.fillText(l, (tw - ws[i]) / 2, i ? fs * (1.55 + 1.15 * (i - 1)) : 3); });
+  x.lineWidth = ICK * 0.45; x.beginPath(); x.moveTo(pad, fs * 1.33); x.lineTo(tw - pad, fs * 1.33); x.stroke();
+  // tinta tidak rata
+  const n = document.createElement('canvas'); n.width = Math.ceil(tw / 5); n.height = Math.ceil(th / 5); const nx = n.getContext('2d'), nd = nx.createImageData(n.width, n.height);
+  for (let i = 0; i < nd.data.length; i += 4) { nd.data[i + 3] = 255 * r(); } nx.putImageData(nd, 0, 0);
+  const big = document.createElement('canvas'); big.width = tw; big.height = th; const bx2 = big.getContext('2d'); bx2.imageSmoothingEnabled = true; bx2.drawImage(n, 0, 0, tw, th);
+  const id = x.getImageData(0, 0, tw, th), nb = bx2.getImageData(0, 0, tw, th).data, dir = Math.floor(r() * 4);
+  for (let y = 0; y < th; y++) for (let xx = 0; xx < tw; xx++) {
+    const k = (y * tw + xx) * 4; if (!id.data[k + 3]) continue;
+    const g = dir === 0 ? xx / tw : dir === 1 ? 1 - xx / tw : dir === 2 ? y / th : 1 - y / th;
+    const spk = r() < 0.06 ? 0.45 : 1;
+    id.data[k + 3] = Math.max(0, Math.min(255, id.data[k + 3] * ((nb[k + 3] / 255) * 0.5 + 0.62 - g * 0.25) * spk));
+  }
+  x.putImageData(id, 0, 0);
+  const sc = Math.min(1, (bw * ICK) / tw) / ICK, W = tw * sc, H = th * sc;
+  L.x.save(); L.x.filter = 'blur(0.25px)'; L.x.translate(bx + bw / 2, by + H / 2); L.x.rotate(rot * Math.PI / 180); L.x.drawImage(c, -W / 2, -H / 2, W, H); L.x.restore();
+}
+function icParafDraw(L, img, bx, by, bw, bh, seed = 0) {
+  if (!img) return; const r = icRnd(seed), sc = Math.min(bw / img.width, bh / img.height) * (0.92 + r() * 0.08);
+  const W = img.width * sc, H = img.height * sc; L.x.save(); L.x.translate(bx + bw / 2, by + bh / 2); L.x.rotate((r() * 8 - 4) * Math.PI / 180); L.x.drawImage(img, -W / 2, -H / 2, W, H); L.x.restore();
+}
+// foto paraf -> tinta hitam transparan
+async function icParafFromFile(file) {
+  const bm = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const sc = Math.min(1, 1400 / Math.max(bm.width, bm.height)), w = Math.round(bm.width * sc), h = Math.round(bm.height * sc);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(bm, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data, bord = [];
+  for (let i = 0; i < w; i += 4) bord.push(i, i + (h - 1) * w); for (let j = 0; j < h; j += 4) bord.push(j * w, j * w + w - 1);
+  const med = [0, 1, 2].map((ch) => { const v = bord.map((k) => p[k * 4 + ch]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let k = 0; k < w * h; k++) {
+    const dd = Math.hypot(p[k * 4] - med[0], p[k * 4 + 1] - med[1], p[k * 4 + 2] - med[2]);
+    const a = dd < 70 ? 0 : Math.max(0, Math.min(255, (dd - 70) * 3)); p[k * 4] = 18; p[k * 4 + 1] = 18; p[k * 4 + 2] = 24; p[k * 4 + 3] = a;
+    if (a > 80) { const xx = k % w, yy = (k / w) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+  }
+  if (x1 <= x0) throw new Error('Paraf tidak terbaca. Foto paraf di kertas polos dengan cahaya cukup.');
+  x.putImageData(d, 0, 0);
+  const o = document.createElement('canvas'), m = 8; o.width = x1 - x0 + m * 2; o.height = y1 - y0 + m * 2; o.getContext('2d').drawImage(c, x0 - m, y0 - m, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+const icImg = (src) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+// teks WA -> identitas pasien
+function icParseWA(t) {
+  const o = { nama: '', rm: '', tl: '', jk: '', ruang: '' }; t = String(t || '').replace(/\*/g, '');
+  const get = (re) => { const m = t.match(re); return m ? m[1].trim().replace(/\s{2,}/g, ' ') : ''; };
+  o.nama = get(/(?:^|\n)\s*(?:nama(?:\s*pasien)?|nm|pasien)\s*[:=\-]\s*([^\n]+)/i);
+  o.rm = get(/(?:no\.?\s*)?(?:rm|mr|rekam\s*medi[sk])\s*[:.=\-]?\s*([0-9][0-9.\- ]{3,})/i).replace(/[\s.\-]/g, '');
+  o.tl = get(/(?:tgl\.?|tanggal)\s*lahir\s*[:=\-]?\s*([0-9]{1,2}[\/\-. ][0-9a-z]{1,9}[\/\-. ][0-9]{2,4})/i) || get(/(?:ttl|dob)\s*[:=\-]\s*([^\n]+)/i);
+  o.ruang = get(/(?:^|\n)\s*(?:ruangan|ruang|kamar|bangsal|unit|lokasi|lt\.?|lantai)\s*[:=\-]?\s*([^\n]+)/i);
+  const jk = get(/(?:jk|jenis\s*kelamin|sex|gender)\s*[:=\-]\s*([^\n]+)/i);
+  if (/^(l|laki|pria|male|m)\b/i.test(jk)) o.jk = 'L'; else if (/^(p|pr|perempuan|wanita|female|f)\b/i.test(jk)) o.jk = 'P';
+  const lines = t.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (!o.nama) { const l = lines.find((s) => /^(tn|ny|nn|an|by|sdr|sdri|bpk|ibu)\.?\s/i.test(s)) || ''; o.nama = l.split(/[\/,|]| - /)[0].trim(); }
+  if (!o.jk) { if (/\b(tn|bpk|sdr|mr)\.?\s/i.test(o.nama)) o.jk = 'L'; else if (/\b(ny|nn|ibu|sdri|mrs|ms)\.?\s/i.test(o.nama)) o.jk = 'P'; else if (/\b(laki[- ]?laki|pria)\b/i.test(t)) o.jk = 'L'; else if (/\b(perempuan|wanita)\b/i.test(t)) o.jk = 'P'; }
+  if (!o.rm) { const m = t.match(/\b(\d{6,9})\b/); if (m) o.rm = m[1]; }
+  if (!o.tl) { const m = t.match(/\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.](?:19|20)\d{2})\b/); if (m) o.tl = m[1]; }
+  return o;
+}
+const icNow = () => { const d = new Date(); return [d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(), String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0')]; };
+async function icPng(L, doc) { const b = await new Promise((ok) => L.c.toBlob(ok, 'image/png')); return doc.embedPng(await b.arrayBuffer()); }
+async function icBuild(o) {
+  await icFonts(); const PL = await loadPdfLib(), { PDFDocument, StandardFonts, rgb } = PL;
+  const out = await PDFDocument.create(), seed = Date.now() % 100000;
+  const t17 = await PDFDocument.load(await (await fetch('lib/ic/mr17.pdf')).arrayBuffer(), { ignoreEncryption: true });
+  const [p1, p2] = await out.copyPages(t17, [0, 1]); out.addPage(p1); out.addPage(p2);
+  const [tg, jm] = icNow(), paraf = await icImg(o.paraf);
+  const blue = '38,72,175', red = '214,38,48';
+  // halaman 1
+  let L = icLayer(595.2, 841.92);
+  if (o.cap) icStamp(L, [o.cap.l1, o.cap.l2].filter(Boolean), 200, 116, 260, blue, seed + 1);
+  for (const [k, , a, b] of IC_ROWS) {
+    if (k === 'dx' && !o.cetakDx) continue;
+    const v = String(o.f[k] || '').trim(); if (!v) continue;
+    icHand(L, v, 191, a, 283, b - a, 13, seed + a);
+    if (v !== '-') icCheck(L, 516 + (icRnd(seed + a)() - 0.5) * 8, (a + b) / 2, 11, seed + a + 7);
+  }
+  p1.drawImage(await icPng(L, out), { x: 0, y: 0, width: 595.2, height: 841.92 });
+  const HB = await out.embedFont(StandardFonts.HelveticaBold), HR = await out.embedFont(StandardFonts.Helvetica), W = rgb(1, 1, 1), K = rgb(0, 0, 0);
+  if (o.tolak) {
+    p1.drawRectangle({ x: 470, y: 841.92 - 27, width: 100, height: 14, color: W }); p1.drawRectangle({ x: 190, y: 841.92 - 90, width: 250, height: 19, color: W });
+    p1.drawText('MR. 26a/R.I/C/2019', { x: 550 - HB.widthOfTextAtSize('MR. 26a/R.I/C/2019', 9.5), y: 841.92 - 24, size: 9.5, font: HB, color: K });
+    const T = 'PENOLAKAN TINDAKAN KEDOKTERAN'; p1.drawText(T, { x: 315.5 - HB.widthOfTextAtSize(T, 13.6) / 2, y: 841.92 - 85.5, size: 13.6, font: HB, color: K });
+    p2.drawRectangle({ x: 230, y: 841.92 - 109, width: 195, height: 13, color: W }); p2.drawRectangle({ x: 164, y: 841.92 - 248, width: 46, height: 12, color: W });
+    p2.drawText(T, { x: 326.5 - HB.widthOfTextAtSize(T, 10.4) / 2, y: 841.92 - 106.5, size: 10.4, font: HB, color: K });
+    p2.drawText('penolakan', { x: 165, y: 841.92 - 245.5, size: 9.3, font: HR, color: K });
+  }
+  // halaman 2
+  L = icLayer(595.2, 841.92);
+  icHand(L, tg, 186, 504, 88, 18, 16, seed + 21); icHand(L, jm, 296, 504, 60, 18, 16, seed + 22);
+  if (o.res) icStamp(L, [o.res.l1, o.res.l2, o.res.l3].filter(Boolean), 470, 612, 120, red, seed + 5, 1.5);
+  icParafDraw(L, paraf, 482, 598, 96, 52, seed + 31);
+  p2.drawImage(await icPng(L, out), { x: 0, y: 0, width: 595.2, height: 841.92 });
+  // marking site (+ halaman kosong agar cetak bolak-balik tetap rapi)
+  if (o.mk) {
+    const t3 = await PDFDocument.load(await (await fetch('lib/ic/mr3c.pdf')).arrayBuffer(), { ignoreEncryption: true });
+    const [m1] = await out.copyPages(t3, [0]); out.addPage(m1);
+    const pw = m1.getWidth(), ph = m1.getHeight(); L = icLayer(pw, ph);
+    const P = o.pas || {};
+    icHand(L, P.ruang, 88, 136, 330, 17, 13, seed + 41, true);
+    icHand(L, P.nama, 124, 163, 250, 17, 13, seed + 42); icHand(L, P.rm, 124, 180, 250, 17, 13, seed + 43); icHand(L, P.tl, 124, 197, 210, 17, 13, seed + 44);
+    if (P.jk === 'L') icCircle(L, 330.5, 208, 6.5, 6.5, seed + 45); else if (P.jk === 'P') icCircle(L, 347.5, 208, 9, 6.5, seed + 46);
+    icHand(L, tg, 101, 643, 72, 18, 16, seed + 47); icHand(L, jm, 197, 643, 50, 18, 16, seed + 48);
+    if (o.cap) icStamp(L, [o.cap.l1, o.cap.l2].filter(Boolean), 40, 690, 215, blue, seed + 2, 1.2);
+    if (o.res) icStamp(L, [o.res.l1, o.res.l2, o.res.l3].filter(Boolean), 258, 688, 118, red, seed + 6, -1);
+    icParafDraw(L, paraf, 266, 674, 100, 50, seed + 32);
+    m1.drawImage(await icPng(L, out), { x: 0, y: 0, width: pw, height: ph });
+    if (o.duplex) out.addPage([pw, ph]);
+  }
+  return new Blob([await out.save()], { type: 'application/pdf' });
+}
+// cetak lewat dialog printer HP (atur "2 sisi / bolak-balik" di dialog)
+async function icPrint(blob) {
+  const pj = await loadPdfJs(), doc = await pj.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise, imgs = [];
+  for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 2.2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; imgs.push(c.toDataURL('image/jpeg', 0.9)); }
+  const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0'; document.body.appendChild(fr);
+  fr.contentDocument.write(`<!doctype html><html><head><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:297mm;object-fit:contain;page-break-after:always}</style></head><body>${imgs.map((s) => `<img src="${s}">`).join('')}</body></html>`);
+  fr.contentDocument.close();
+  await Promise.all([...fr.contentDocument.images].map((im) => im.decode().catch(() => {})));
+  fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 60000);
+}
+async function icPreview(blob, name) {
+  const pj = await loadPdfJs(), doc = await pj.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>Pratinjau</b><button data-pr class="b">Cetak</button></div><div class="jrs" style="background:#8e8e93;padding:10px 0"><p class="jri" style="margin:0 16px 8px;color:#fff">${doc.numPages} halaman · urutan sudah untuk cetak bolak-balik (pilih “2 sisi / Duplex” di dialog printer).</p><div class="icpv"></div><div class="group" style="margin-top:10px"><button class="srow" data-sh><span class="lb">Bagikan / Simpan PDF</span></button></div></div></div>`);
+  const box = $('.icpv', ov);
+  for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1.4 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.cssText = 'display:block;width:calc(100% - 24px);margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.3)'; box.appendChild(c); await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }
+  ov.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-x]')) return ov.close();
+    if (e.target.closest('[data-pr]')) { const bz = busy('Menyiapkan cetak…'); try { await icPrint(blob); } catch (err) { toast('Gagal cetak: ' + err.message); } finally { bz.close(); } return; }
+    if (e.target.closest('[data-sh]')) shareOut({ files: [new File([blob], name, { type: 'application/pdf' })], title: name });
+  });
+}
+async function openIC() {
+  const st = Object.assign({ tpl: 'cag', tolak: 0, dpjp: '', res: '', cetakDx: 0, capPpds: 0, duplex: 1 }, (await DB.getMeta('icLast')) || {});
+  const custom = (await DB.getMeta('icTpl')) || [], parafs = (await DB.getMeta('icParaf')) || {};
+  const tpls = () => [...custom, ...IC_TPL0.filter((t) => !custom.some((c) => c.id === t.id))];
+  const me = (CAPS.find((c) => c.ppds && /yudi/i.test(c.l1)) || {}).l1 || '';
+  if (!st.res) st.res = me;
+  const today = ymd(new Date());
+  const poliToday = [...new Set(oFor('poli', today).map((e) => e.name))], poliAll = [...new Set(oList('poli').map((e) => e.name))];
+  if (!st.dpjp) st.dpjp = poliToday[0] || '';
+  let T = tpls().find((t) => t.id === st.tpl) || tpls()[0], F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }, pas = { nama: '', rm: '', tl: '', jk: '', ruang: '' }, mk = !!T.mk;
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>Informed Consent</b><button data-go class="b">Buat</button></div><div class="jrs icf"></div></div>`);
+  const opt = (v, l, s) => `<option value="${esc(v)}"${v === s ? ' selected' : ''}>${esc(l)}</option>`;
+  const draw = () => {
+    const capd = capFor(st.dpjp), dl = [...new Set([...poliToday, ...poliAll, ...CAPS.filter((c) => !c.ppds).map((c) => c.l1)])];
+    $('.jrs', ov).innerHTML = `
+    <div class="sh">Format</div><div class="group">
+      <label class="srow"><span class="lb">Diagnosis/tindakan</span><select data-k="tpl">${tpls().map((t) => opt(t.id, t.n, T.id)).join('')}</select></label>
+      <div class="srow icseg"><button data-tolak="0" class="${st.tolak ? '' : 'on'}">Persetujuan</button><button data-tolak="1" class="${st.tolak ? 'on' : ''}">Penolakan</button></div>
+    </div>
+    <div class="sh">Isi lembar (bisa diubah)</div><div class="group">
+      <label class="icl"><span>Diagnosis <i class="ict"><input type="checkbox" data-k="cetakDx" ${st.cetakDx ? 'checked' : ''}> cetak</i></span><textarea data-f="dx" rows="2">${esc(F.dx || '')}</textarea></label>
+      <label class="icl"><span>Tindakan kedokteran</span><textarea data-f="tind" rows="2">${esc(F.tind || '')}</textarea></label>
+      <details class="icd"><summary>Isi lain (dasar, indikasi, tata cara, risiko…)</summary>
+        ${IC_ROWS.filter(([k]) => !['dx', 'tind'].includes(k)).map(([k, n]) => `<label class="icl"><span>${n}</span><textarea data-f="${k}" rows="${k === 'cara' || k === 'komp' ? 3 : 2}">${esc(F[k] || '')}</textarea></label>`).join('')}
+        <button class="srow" data-savetpl><span class="lb" style="color:var(--tint)">Simpan sebagai format sendiri</span></button>
+        ${custom.some((c) => c.id === T.id) ? '<button class="srow" data-deltpl><span class="lb" style="color:#ff3b30">Hapus format sendiri ini</span></button>' : ''}
+      </details>
+    </div>
+    <div class="sh">DPJP (cap biru)</div><div class="group">
+      <label class="icl"><span>Nama sesuai jadwal poli${poliToday.length ? ' · hari ini: ' + esc(poliToday.length) + ' DPJP' : ''}</span><input data-k="dpjp" list="icdl" value="${esc(st.dpjp)}" placeholder="Ketik/pilih nama DPJP"><datalist id="icdl">${dl.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      <div class="icprev">${capd ? `<span class="icst"><b>${esc(capd.l1)}</b><br>${esc(capd.l2 || '')}</span>` : '<span class="jri">Cap belum dikenali — tulis nama lengkap dengan gelar.</span>'}</div>
+    </div>
+    <div class="sh">Residen (paraf hitam + cap merah)</div><div class="group">
+      <label class="srow"><span class="lb">Residen</span><select data-k="res">${CAPS.filter((c) => c.ppds).map((c) => opt(c.l1, c.l1, st.res)).join('')}</select></label>
+      <button class="srow" data-paraf><span class="lb">Paraf ${esc(st.res.replace(/^dr\.\s*/, ''))}</span><span class="vl">${parafs[st.res] ? '✓ tersimpan · ganti' : 'Unggah foto paraf'}</span></button>
+      ${parafs[st.res] ? `<div class="icprev"><img src="${parafs[st.res]}" style="max-height:46px;max-width:60%;background:#fff;border-radius:6px;padding:4px"></div>` : ''}
+    </div>
+    <div class="sh">Marking site</div><div class="group">
+      <label class="srow"><span class="lb">Sertakan marking site</span><input type="checkbox" data-mk ${mk ? 'checked' : ''}></label>
+      ${mk ? `<button class="srow" data-wa><span class="lb" style="color:var(--tint)">Tempel data pasien dari WA</span></button>
+      <label class="icl"><span>Ruangan</span><input data-p="ruang" value="${esc(pas.ruang)}"></label>
+      <label class="icl"><span>Nama lengkap</span><input data-p="nama" value="${esc(pas.nama)}"></label>
+      <label class="icl"><span>No. rekam medis</span><input data-p="rm" value="${esc(pas.rm)}" inputmode="numeric"></label>
+      <label class="icl"><span>Tanggal lahir</span><input data-p="tl" value="${esc(pas.tl)}" placeholder="dd/mm/yyyy"></label>
+      <div class="srow icseg"><button data-jk="L" class="${pas.jk === 'L' ? 'on' : ''}">Laki-laki</button><button data-jk="P" class="${pas.jk === 'P' ? 'on' : ''}">Perempuan</button></div>` : ''}
+    </div>
+    <div class="group" style="margin-top:14px"><label class="srow"><span class="lb">Siap cetak bolak-balik</span><input type="checkbox" data-k="duplex" ${st.duplex ? 'checked' : ''}></label></div>
+    <p class="jri" style="margin:8px 16px 30px">Tanggal & jam ditulis otomatis saat dibuat. Kolom TANDA (√) dicentang otomatis pada baris yang ada isinya. Pemberi & penerima informasi, tanda tangan pasien dikosongkan.</p>`;
+  };
+  draw();
+  const keep = () => { $$('[data-f]', ov).forEach((el) => { F[el.dataset.f] = el.value; }); $$('[data-p]', ov).forEach((el) => { pas[el.dataset.p] = el.value; }); const d = $('[data-k="dpjp"]', ov); if (d) st.dpjp = d.value; };
+  ov.addEventListener('change', (e) => {
+    const k = e.target.dataset.k;
+    if (k === 'tpl') { keep(); T = tpls().find((t) => t.id === e.target.value); F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; mk = !!T.mk; st.tpl = T.id; draw(); }
+    else if (k === 'res') { keep(); st.res = e.target.value; draw(); }
+    else if (k === 'dpjp') { st.dpjp = e.target.value; keep(); draw(); }
+    else if (k) st[k] = e.target.checked ? 1 : 0;
+    else if (e.target.matches('[data-mk]')) { keep(); mk = e.target.checked; draw(); }
+  });
+  ov.addEventListener('click', async (e) => {
+    const b = (s) => e.target.closest(s);
+    if (b('[data-x]')) { keep(); ov.close(); return; }
+    if (b('[data-tolak]')) { keep(); st.tolak = +b('[data-tolak]').dataset.tolak; draw(); return; }
+    if (b('[data-jk]')) { keep(); const v = b('[data-jk]').dataset.jk; pas.jk = pas.jk === v ? '' : v; draw(); return; }
+    if (b('[data-wa]')) {
+      keep(); let txt = ''; try { txt = await navigator.clipboard.readText(); } catch {}
+      const r = await alertBox({ title: 'Data pasien dari WA', msg: 'Tempel teks data pasien (nama, RM, tgl lahir, ruangan…).', area: 1, buttons: [{ t: 'Batal' }, { t: 'Isi', b: 1 }] });
+      const ta = r.value || txt; if (r.btn !== 1 || !ta.trim()) return;
+      const p = icParseWA(ta); for (const k in p) if (p[k]) pas[k] = p[k]; draw(); toast('Data pasien terisi — cek lagi'); return;
+    }
+    if (b('[data-paraf]')) {
+      const f = (await pickFiles('image/*'))[0]; if (!f) return;
+      try { parafs[st.res] = await icParafFromFile(f); await DB.setMeta('icParaf', parafs); draw(); toast('Paraf disimpan di HP ini'); } catch (err) { alertBox({ title: 'Gagal', msg: err.message, buttons: [{ t: 'OK', b: 1 }] }); }
+      return;
+    }
+    if (b('[data-savetpl]')) {
+      keep(); const r = await alertBox({ title: 'Nama format', msg: 'Muncul di pilihan Diagnosis/tindakan.', input: F.tind || T.n, buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] });
+      if (r.btn !== 1 || !r.value.trim()) return;
+      const nt = { ...F, id: custom.some((c) => c.id === T.id) ? T.id : 'u' + uid(), n: r.value.trim(), mk: mk ? 1 : 0 };
+      const i = custom.findIndex((c) => c.id === nt.id); if (i >= 0) custom[i] = nt; else custom.unshift(nt);
+      await DB.setMeta('icTpl', custom); T = nt; st.tpl = nt.id; draw(); toast('Format disimpan'); return;
+    }
+    if (b('[data-deltpl]')) { const i = custom.findIndex((c) => c.id === T.id); if (i >= 0) custom.splice(i, 1); await DB.setMeta('icTpl', custom); T = tpls()[0]; F = { ...T, dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; draw(); return; }
+    if (b('[data-go]')) {
+      keep(); const cap = capFor(st.dpjp);
+      if (!cap && !(await alertBox({ title: 'Cap DPJP belum dikenali', msg: 'Lanjut tanpa cap DPJP?', buttons: [{ t: 'Batal' }, { t: 'Lanjut', b: 1 }] })).btn) return;
+      const res = CAPS.find((c) => c.l1 === st.res);
+      if (!parafs[st.res]) toast('Paraf belum diunggah — lembar dibuat tanpa paraf');
+      await DB.setMeta('icLast', { tpl: st.tpl, tolak: st.tolak, dpjp: st.dpjp, res: st.res, cetakDx: st.cetakDx, capPpds: st.capPpds, duplex: st.duplex });
+      const bz = busy('Menulis lembar…');
+      try {
+        const blob = await icBuild({ f: F, tolak: st.tolak, cap, res, paraf: parafs[st.res], capPpds: st.capPpds, cetakDx: st.cetakDx, mk, pas, duplex: st.duplex });
+        const nm = (st.tolak ? 'Penolakan ' : 'IC ') + (F.tind || T.n).slice(0, 40) + (pas.nama ? ' - ' + pas.nama : '') + '.pdf';
+        bz.close(); icPreview(blob, nm.replace(/[\\/:*?"<>|]/g, ''));
+      } catch (err) { bz.close(); alertBox({ title: 'Gagal membuat lembar', msg: String(err.message || err), buttons: [{ t: 'OK', b: 1 }] }); }
+    }
+  });
+}
 const STAFF_SRC = 'https://kkv.med.unhas.ac.id/teaching-staff/';
 const STAFF = [
   ['Prof. Dr. dr. Ali Aspar M, Sp.PD, Sp.JP(K)', 'Kardiologi (konsultan) & Penyakit Dalam', '', '1gpiH7b_I4XZR9JcAkNseEsevgZNq_g0V', ''],
@@ -5191,6 +5502,7 @@ function renderJaga() {
    <div class="group">
     <button class="srow" data-jk="lapor">${SIC('#25D366', 'M4 20l1.3-4A8 8 0 1 1 8 19.3zM8 10h8M8 13h5')}<span class="lb">Laporan Tim Jaga</span>${I.chev}</button>
     <button class="srow" data-jk="siklus">${SIC('#5856D6', 'M4 5h16M4 12h16M4 19h10M18 16l3 3-3 3')}<span class="lb">Siklus Stase / Divisi</span><span class="vl">${(() => { const m = staseOf(JAGA.name || 'Yudi Wahyudi'); return m ? esc(m.g.stase.length > 18 ? m.g.stase.slice(0, 17) + '…' : m.g.stase) : (JAGA.siklus || []).length ? 'Lihat' : 'PDF / PPT / Foto'; })()}</span>${I.chev}</button>
+    <button class="srow" data-jk="ic">${SIC('#0A84FF', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5')}<span class="lb">Informed Consent & Marking</span><span class="vl">Cetak</span></button>
     <button class="srow" data-jk="tugas">${SIC('#FF9500', 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7')}<span class="lb">Tugas Saya</span><span class="vl">${TG().filter((t) => !t.arch && t.date && jkDays(t.date) >= 0).length} terjadwal</span>${I.chev}</button>
     <button class="srow" data-jk="jarkom">${SIC('#30B0C7', 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6')}<span class="lb">Jarkom Pembacaan Ilmiah</span><span class="vl">${(() => { const n = JAGA.jarkom ? jkUpcoming().length : 0; return n ? n + ' jadwal' : (JAGA.jarkom && JAGA.jarkom.list.length) ? jkMine().length + ' senior' : 'PDF + Kalender'; })()}</span>${I.chev}</button>
     <button class="srow" data-jk="pedi">${SIC('#FF2D55', 'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z')}<span class="lb">Jadwal Pediatri</span><span class="vl">${Object.keys(JAGA.pedi || {}).length ? Object.keys(JAGA.pedi).length + ' hari' : 'Tempel WA / PDF'}</span>${I.chev}</button>
@@ -5439,6 +5751,7 @@ $('#jagaBody').addEventListener('click', async (e) => {
   if (k === 'pedi') pediMenu();
   if (k === 'jarkom') openJarkom();
   if (k === 'tugas') openTugas();
+  if (k === 'ic') openIC();
   if (k === 'siklus') { if ((JAGA.siklus || []).length) openSiklus(); else { const f = await pickFiles('application/pdf,image/*,.pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation'); if (f.length) siklusUpload(f); } }
   if (k === 'hours') {
     const keys = [['biasa', 'Hari kerja (Senin–Jumat)'], ['libur', 'Sabtu/Minggu tanpa keterangan Pagi/Malam'], ['pagi', 'Jaga Pagi'], ['malam', 'Jaga Malam']];
