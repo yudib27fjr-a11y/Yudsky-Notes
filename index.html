@@ -662,7 +662,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v115';
+const APP_VERSION = 'v116';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5106,6 +5106,7 @@ async function openIC() {
   const draw = () => {
     const capd = capFor(st.dpjp), dl = [...new Set([...poliToday, ...poliAll, ...CAPS.filter((c) => !c.ppds).map((c) => c.l1)])];
     $('.jrs', ov).innerHTML = `
+    <div class="group" style="margin-top:8px"><button class="srow" data-wa>${SIC('#25D366', 'M8 4h8v3H8zM6 5.5H4.5v15h15v-15H18M8 12h8M8 16h5')}<span class="lb" style="color:var(--tint)">Tempel laporan dari grup Invasif<small style="display:block;color:var(--sec);font-weight:400;font-size:12.5px">Salin 1 pesan laporan di WA, lalu ketuk sekali — semua terisi</small></span></button></div>
     <div class="sh">Format</div><div class="group">
       <label class="srow"><span class="lb">Diagnosis/tindakan</span><select data-k="tpl">${tpls().map((t) => opt(t.id, t.n, T.id)).join('')}</select></label>
       <div class="srow icseg"><button data-tolak="0" class="${st.tolak ? '' : 'on'}">Persetujuan</button><button data-tolak="1" class="${st.tolak ? 'on' : ''}">Penolakan</button></div>
@@ -5130,8 +5131,7 @@ async function openIC() {
     </div>
     <div class="sh">Marking site</div><div class="group">
       <label class="srow"><span class="lb">Sertakan marking site</span><input type="checkbox" data-mk ${mk ? 'checked' : ''}></label>
-      ${mk ? `<button class="srow" data-wa><span class="lb" style="color:var(--tint)">Tempel data pasien dari WA</span></button>
-      <label class="icl"><span>Ruangan</span><input data-p="ruang" value="${esc(pas.ruang)}"></label>
+      ${mk ? `      <label class="icl"><span>Ruangan</span><input data-p="ruang" value="${esc(pas.ruang)}"></label>
       <label class="icl"><span>Nama lengkap</span><input data-p="nama" value="${esc(pas.nama)}"></label>
       <label class="icl"><span>No. rekam medis</span><input data-p="rm" value="${esc(pas.rm)}" inputmode="numeric"></label>
       <label class="icl"><span>Tanggal lahir</span><input data-p="tl" value="${esc(pas.tl)}" placeholder="dd/mm/yyyy"></label>
@@ -5156,9 +5156,13 @@ async function openIC() {
     if (b('[data-jk]')) { keep(); const v = b('[data-jk]').dataset.jk; pas.jk = pas.jk === v ? '' : v; draw(); return; }
     if (b('[data-wa]')) {
       keep(); let txt = ''; try { txt = await navigator.clipboard.readText(); } catch {}
-      const r = await alertBox({ title: 'Data pasien dari WA', msg: 'Tempel teks data pasien (nama, RM, tgl lahir, ruangan…).', area: 1, buttons: [{ t: 'Batal' }, { t: 'Isi', b: 1 }] });
-      const ta = r.value || txt; if (r.btn !== 1 || !ta.trim()) return;
-      const p = icParseWA(ta);
+      let ta = txt, p = icParseWA(txt);
+      // data lengkap di clipboard -> langsung isi tanpa tempel ulang
+      if (!(p.nama && (p.rm || p.ruang))) {
+        const r = await alertBox({ title: 'Laporan dari WA', msg: 'Tempel 1 pesan laporan rencana tindakan (grup Invasif).', area: 1, buttons: [{ t: 'Batal' }, { t: 'Isi', b: 1 }] });
+        ta = r.value || txt; if (r.btn !== 1 || !ta.trim()) return; p = icParseWA(ta);
+      }
+      if (p.nama || p.rm || p.ruang) mk = true;
       for (const k of ['nama', 'rm', 'tl', 'jk', 'ruang']) if (p[k]) pas[k] = p[k];
       if (p.tpl && p.tpl !== T.id) { const nt = tpls().find((x) => x.id === p.tpl); if (nt) { T = nt; F = { ...T, dx: F.dx || '', dasar: T.dasar || IC_DASAR, lain: T.lain || '-' }; st.tpl = T.id; mk = true; } }
       if (p.dx) F.dx = p.dx;
