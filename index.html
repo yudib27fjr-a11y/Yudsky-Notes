@@ -645,7 +645,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v108';
+const APP_VERSION = 'v109';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -4797,6 +4797,47 @@ function piRowHTML() {
   return `<button class="srow" id="openPI">${SIC('#30B0C7', 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6')}<span class="lb">Pembacaan Ilmiah<small class="${hot ? 'hot' : ''}">${sub}</small></span>${I.chev}</button>`;
 }
 /* ================= Staf Pengajar KKV Unhas ================= */
+// Cap (stempel) DPJP & PPDS — dari foto daftar cap Trodat. [baris1 (nama+gelar), baris2, jenis]
+const CAPS = [
+  ['Prof. Dr. dr. Peter Kabo, Ph.D, Sp.FK, Sp.JP(K)', 'HP. 0816275383'],
+  ['Prof. Dr. dr. Muzakkir Amir, Sp.JP(K)', 'HP. 0811312706'],
+  ['Prof. Dr. dr. Idar Mappangara, Sp.PD, Sp.JP(K)', 'HP. 081586024114'],
+  ['Dr. dr. Abdul Hakim Alkatiri, Sp.JP(K)', 'HP. 08128850073'],
+  ['Dr. dr. Akhtar Fajar M, Sp.JP, Subsp.IKKV(K), KI(K)', 'Cardiac Intensivist - Interventional Cardiologist'],
+  ['Dr. dr. Az Hafid Nashar, Sp.JP(K)', 'Cardiologist Interventionist'],
+  ['dr. Aussie F. Ghaznawie, Sp.JP, Subsp.Eko(K)', 'Cardiologist - Echocardiography Consultant'],
+  ['dr. Pendrik Tandean, Sp.PD-KKV', 'HP. 0811443960'],
+  ['Dr. dr. Khalid Saleh, Sp.PD-KKV, FINASIM', 'HP. 08124251731'],
+  ['Dr. dr. Sumarni, Sp.JP, Subsp.Ar (K)', 'Cardiologist/Electrophysiologist'],
+  ['dr. Muhammad Asrul Apris, Sp.JP(K)', 'HP. 085343979676'],
+  ['Dr. dr. Yulius Patimang, Sp.A, Sp.JP(K)', 'HP. 085100080100'],
+  ['dr. Andi Alief Utama Armyn, M.Kes, Sp.JP, Subsp.KPPJB(K)', 'HP. 08118811255'],
+  ['dr. Andi Renata Bastario, Sp.JP(K)', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Fritz Alfred Tandean, Sp.JP(K)', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Nurminsyah Purnamawan, Sp.JP (NP)', 'HP. 085242166671'],
+  ['dr. Muhammad Nuralim Mallapasi, Sp.B, Sp.BTKV, Subsp.VE(K), FINACS', 'HP. 0811418564'],
+  ['dr. Jayarasti Kusumanegara, Sp.BTKV, Subsp.VE(K), M.Kes', 'HP. 085242876300'],
+  ['dr. Almudai, Sp.PD, Sp.JP(K)', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Fadillah Maricar, Sp.JP(K), FIHA', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Amelia Arindanie, Sp.JP', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Irmarisyani Sudirman, Sp.JP(K)', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Bogie Putra Palinggi, Sp.JP(K)', 'Spesialis Jantung dan Pembuluh Darah'],
+  ['dr. Zaenab Djafar, M.Kes, Sp.PD, Sp.JP, Subsp.PRKv(K)', 'Internist - Cardiologist - Prev. & Cardiac Rehab. Consultant'],
+].map(([l1, l2]) => ({ l1, l2, ppds: 0 })).concat([
+  ['dr. Tsani Fauzi Elpani', '082316386566'], ['dr. Dwi Ulfa Juniarti', '081919989209'], ['dr. Diva Saoda Ilyas', '081993829841'],
+  ['dr. Indah Kurniati Ramli', '085151038929'], ['dr. Imelda Widanata', '087842255557'], ['dr. Yudi Wahyudi', '082298421879'],
+  ['dr. Mevlana Muh. Avicenna Pasiak', '082259019521'], ['dr. Arifi Jauhary Su\'dan', '087866901717'], ['dr. Muh. Farid Firmansyah Sabir', '085186898060'],
+  ['dr. Nurul Qalby', '081776743588'], ['dr. Khalifah Lummi Wewang', '085399502008'], ['dr. Sitti Naiman Ayu M.A', '081991303095'],
+].map(([l1, hp]) => ({ l1, l2: 'PPDS KARDIOLOGI', l3: hp, ppds: 1 })));
+// cari cap dari nama/inisial DPJP (mis. "AHA", "Prof. Kabo", "dr. Asrul")
+function capOf(name) {
+  const st = typeof staffOf === 'function' ? staffOf(name || '') : null;
+  const key = (s) => String(s || '').toLowerCase().replace(/\b(prof|dr|drs|dr\.|m\.kes|ph\.d)\b\.?/g, ' ').replace(/,.*$/, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const want = key(st ? st.n : name); if (!want.length) return null;
+  let best = null, bs = 0;
+  for (const c of CAPS) { const ks = key(c.l1); const sc = want.filter((w) => ks.includes(w)).length / Math.max(1, Math.min(want.length, ks.length)); if (sc > bs) { bs = sc; best = c; } }
+  return bs >= 0.5 ? best : null;
+}
 const STAFF_SRC = 'https://kkv.med.unhas.ac.id/teaching-staff/';
 const STAFF = [
   ['Prof. Dr. dr. Ali Aspar M, Sp.PD, Sp.JP(K)', 'Kardiologi (konsultan) & Penyakit Dalam', '', '1gpiH7b_I4XZR9JcAkNseEsevgZNq_g0V', ''],
