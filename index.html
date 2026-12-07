@@ -569,6 +569,18 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 :root[data-bgt] .gm{background:color-mix(in srgb,var(--cell) 82%,transparent)}
 .gmi{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.gmi .ic{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9}
 .gm b{font-size:12.5px;font-weight:600}.gm small{font-size:11px;color:var(--sec)}
+.recording #ed{padding-top:46px}
+.recbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:22px;background:rgba(28,28,30,.94);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);max-width:calc(100vw - 20px)}
+.recbar .rdot{width:9px;height:9px;border-radius:50%;background:#ff453a;animation:rpulse 1.2s infinite}
+.recbar.paused .rdot{animation:none;background:#8e8e93}
+@keyframes rpulse{50%{opacity:.3}}
+.recbar .rect{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;min-width:38px}
+.recbar canvas{width:60px;height:20px}
+.recbar button{border:0;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13.5px;border-radius:15px;height:30px;padding:0 11px;display:flex;align-items:center;justify-content:center}
+.recbar [data-done]{background:#ff453a;font-weight:600}
+.recbar [data-cancel]{width:30px;padding:0;background:none;opacity:.7}
+.recbar .rpz{width:10px;height:12px;border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
+.recbar.paused .rpz{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
 </style>
 </head>
 <body>
@@ -692,7 +704,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v122';
+const APP_VERSION = 'v123';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1809,6 +1821,7 @@ async function audTap(fig, e) {
 }
 async function recAudio() {
   if (!S.note) return;
+  if (REC) return toast('Rekaman sedang berjalan');
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return alertBox({ title: 'Rekam suara tidak didukung', msg: 'Browser ini belum mendukung rekam suara. Pakai Chrome terbaru.', buttons: [{ t: 'OK', b: 1 }] });
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
@@ -1817,45 +1830,51 @@ async function recAudio() {
   const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : {});
   const chunks = []; mr.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
   let wl = null; const lock = async () => { try { wl = await navigator.wakeLock?.request('screen'); } catch {} };
-  const ov = overlay(`<div class="recov" style="position:absolute;inset:0;background:rgba(0,0,0,.35)"><div class="recbox"><b>Rekam Suara</b><div class="rect">0:00</div><div class="recs">Merekam…</div><canvas></canvas><div class="recrow"><button data-cancel>Batal</button><button class="recbig on" data-pause aria-label="Jeda"><i></i></button><button data-done style="font-weight:600">Selesai</button></div></div></div>`);
-  ov.classList.add('recov');
+  // bilah rekam kecil mengambang — bisa sambil mengetik
+  const nid = S.note.id;
+  const ov = document.createElement('div'); ov.className = 'recbar';
+  ov.innerHTML = `<span class="rdot"></span><span class="rect">0:00</span><canvas width="120" height="40"></canvas><button data-pause aria-label="Jeda"><i class="rpz"></i></button><button data-done>Selesai</button><button data-cancel aria-label="Batal">✕</button>`;
+  document.body.appendChild(ov); REC = ov; document.body.classList.add('recording');
+  ov.addEventListener('pointerdown', (e) => e.preventDefault()); // fokus & kursor tetap di catatan
   let el = 0, t0 = Date.now(), raf, ac, an, done = false;
   const tick = () => { const s = (el + (mr.state === 'recording' ? Date.now() - t0 : 0)) / 1000; $('.rect', ov).textContent = fmtDur(s); return s; };
   const iv = setInterval(tick, 250);
   try { ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); } catch {}
   const cv = $('canvas', ov), cx = cv.getContext('2d'), lv = [];
-  const draw = () => { raf = requestAnimationFrame(draw); if (!an) return; const w = cv.width = cv.clientWidth * 2, h = cv.height = 140, d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); lv.push(mr.state === 'recording' ? m / 128 : 0); while (lv.length > w / 8) lv.shift(); cx.clearRect(0, 0, w, h); cx.fillStyle = '#ff3b30'; lv.forEach((v, i) => { const bh = Math.max(4, v * h * 1.6); cx.fillRect(w - (lv.length - i) * 8, (h - bh) / 2, 5, Math.min(h, bh)); }); };
+  const draw = () => { raf = requestAnimationFrame(draw); if (!an) return; const w = cv.width, h = cv.height, d = new Uint8Array(an.fftSize); an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); lv.push(mr.state === 'recording' ? m / 128 : 0); while (lv.length > w / 6) lv.shift(); cx.clearRect(0, 0, w, h); cx.fillStyle = '#ff453a'; lv.forEach((v, i) => { const bh = Math.max(3, Math.min(h, v * h * 2)); cx.fillRect(w - (lv.length - i) * 6, (h - bh) / 2, 4, bh); }); };
   draw();
-  const stopAll = () => { done = true; clearInterval(iv); cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); try { ac && ac.close(); } catch {} try { wl && wl.release(); } catch {} document.removeEventListener('visibilitychange', vis); };
   const vis = () => { if (document.visibilityState === 'visible' && !done) lock(); };
+  const stopAll = () => { done = true; clearInterval(iv); cancelAnimationFrame(raf); stream.getTracks().forEach((t) => t.stop()); try { ac && ac.close(); } catch {} try { wl && wl.release(); } catch {} document.removeEventListener('visibilitychange', vis); ov.remove(); REC = null; document.body.classList.remove('recording'); };
   document.addEventListener('visibilitychange', vis);
   const finish = () => new Promise((res) => { mr.onstop = res; if (mr.state !== 'inactive') mr.stop(); else res(); });
-  mr.start(1000); lock();
+  mr.start(1000); lock(); toast('Merekam — silakan tetap mengetik');
   ov.addEventListener('click', async (e) => {
     if (e.target.closest('[data-pause]')) {
       const b = e.target.closest('[data-pause]');
-      if (mr.state === 'recording') { mr.pause(); el += Date.now() - t0; b.classList.remove('on'); $('.recs', ov).textContent = 'Dijeda — ketuk untuk lanjut'; }
-      else if (mr.state === 'paused') { mr.resume(); t0 = Date.now(); b.classList.add('on'); $('.recs', ov).textContent = 'Merekam…'; }
+      if (mr.state === 'recording') { mr.pause(); el += Date.now() - t0; ov.classList.add('paused'); }
+      else if (mr.state === 'paused') { mr.resume(); t0 = Date.now(); ov.classList.remove('paused'); }
       return;
     }
     if (e.target.closest('[data-cancel]')) {
       if (tick() > 5 && await sheet({ title: 'Buang rekaman ini?', items: [{ t: 'Buang Rekaman', des: 1 }] }) !== 0) return;
-      await finish(); stopAll(); ov.close(); return;
+      await finish(); stopAll(); return;
     }
     if (e.target.closest('[data-done]')) {
       const secs = tick(); if (mr.state === 'recording') el += Date.now() - t0;
-      $('.recs', ov).textContent = 'Menyimpan…';
+      ov.classList.add('saving'); $('[data-done]', ov).textContent = 'Menyimpan…';
+      saveSel();
       await finish(); stopAll();
       const type = (mr.mimeType || mime || 'audio/webm').split(';')[0], ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
       const d = new Date(), nm = 'Rekaman ' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0') + '.' + ext;
       const file = new File(chunks, nm, { type });
-      ov.close();
       if (!file.size) return toast('Rekaman kosong');
+      if (!S.note || S.note.id !== nid) { await openNote(nid); placeCaretEnd(); saveSel(); }
       restoreSel(); await addFileRecord(file, false, secs); flushSave();
       toast('Rekaman ' + fmtDur(secs) + ' tersimpan');
     }
   });
 }
+let REC = null;
 /* ---- tabel ---- */
 function curCell() { const n = selNode(); const c = n && n.closest && n.closest('td,th'); return c && ed.contains(c) ? c : null; }
 function cellCaret(td) { caretTo(td, false); }
