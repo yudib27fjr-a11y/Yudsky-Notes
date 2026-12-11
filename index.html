@@ -582,6 +582,38 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .recbar [data-cancel]{width:30px;padding:0;background:none;opacity:.7}
 .recbar .rpz{width:10px;height:12px;border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
 .recbar.paused .rpz{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+.aic{position:fixed;inset:0;z-index:61;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat);opacity:0;transform:translateY(24px);transition:opacity .22s,transform .22s}
+.aic.show{opacity:1;transform:none}
+.aih{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:.5px solid var(--sep);background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.aih button{color:var(--tint);font-size:17px;background:none;border:0;padding:4px 6px}
+.aih>div{display:flex;gap:6px}.aih .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aitt{display:flex;flex-direction:column;align-items:center;color:var(--ink)!important;line-height:1.15}.aitt b{font-size:17px}.aitt span{font-size:12px;color:var(--sec)}
+.aim{flex:1;overflow:auto;padding:12px 14px 20px;-webkit-overflow-scrolling:touch}
+.aiu{display:flex;flex-direction:column;align-items:flex-end;margin:10px 0 14px 15%;gap:6px}
+.aiub{background:var(--tint);color:#000;padding:9px 14px;border-radius:18px 18px 4px 18px;font-size:16px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.aiat{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.aia{display:inline-flex;align-items:center;gap:6px;background:var(--cell);border-radius:10px;padding:5px 8px;max-width:220px;font-size:13px;color:var(--ink)}
+.aia img{width:40px;height:40px;object-fit:cover;border-radius:6px}.aia i{font-style:normal;font-size:20px}.aia em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aia b{color:var(--sec);padding:0 2px 0 4px;font-weight:400}
+.aia2{margin:6px 0 18px}
+.aimd{font-size:16px;line-height:1.55;color:var(--ink);word-break:break-word}
+.aimd p{margin:0 0 10px}.aimd h2,.aimd h3,.aimd h4{margin:14px 0 6px;font-size:17px}.aimd ul,.aimd ol{margin:0 0 10px;padding-left:22px}.aimd li{margin:3px 0}.aimd li.sub{margin-left:18px}
+.aimd code{background:var(--fill);border-radius:5px;padding:1px 5px;font-size:14px}.aimd pre{background:var(--cell);padding:10px;border-radius:10px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.aimd blockquote{margin:0 0 10px;padding-left:10px;border-left:3px solid var(--tint);color:var(--sec)}.aimd hr{border:0;border-top:.5px solid var(--sep);margin:12px 0}.aimd a{color:var(--blue)}
+.aitw{overflow:auto;margin:0 0 10px}.aitw table{border-collapse:collapse;font-size:14px;min-width:100%}.aitw th,.aitw td{border:.5px solid var(--sep);padding:6px 8px;text-align:left;vertical-align:top}.aitw th{background:var(--fill)}
+.aierr{color:var(--red);white-space:pre-wrap}
+.aiact{display:flex;gap:16px;margin-top:2px}.aiact button{background:none;border:0;color:var(--sec);font-size:14px;padding:4px 0}
+.aidots{display:flex;gap:5px;padding:8px 0}.aidots i{width:8px;height:8px;border-radius:50%;background:var(--sec);animation:aidt 1s infinite ease-in-out}.aidots i:nth-child(2){animation-delay:.15s}.aidots i:nth-child(3){animation-delay:.3s}
+@keyframes aidt{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:none}}
+.aiempty{text-align:center;padding:40px 12px;color:var(--sec)}.aiempty h3{color:var(--ink);font-size:20px;margin:8px 0}.aiempty p{font-size:15px;line-height:1.45;margin:0 0 18px}
+.aiico{font-size:40px;color:var(--tint)}.aisug{display:flex;flex-direction:column;gap:8px;align-items:stretch}.aisug button{background:var(--cell);border:0;border-radius:12px;padding:12px 14px;color:var(--ink);font-size:15px;text-align:left}
+.aib{border-top:.5px solid var(--sep);background:var(--bar);padding:8px 10px calc(8px + var(--sab));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.aip{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.air{display:flex;align-items:flex-end;gap:8px}
+.air textarea{flex:1;resize:none;border:.5px solid var(--sep);background:var(--cell);color:var(--ink);border-radius:20px;padding:9px 14px;font:inherit;font-size:16px;line-height:1.35;max-height:140px;outline:0}
+.aiadd,.aisend{width:36px;height:36px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;flex:none;margin-bottom:2px}
+.aiadd{background:var(--fill);color:var(--ink)}.aisend{background:var(--tint);color:#000}.aisend:disabled{opacity:.35}.aisend.stop{background:var(--ink);color:var(--bg)}
+.aiadd .ic,.aisend .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -603,6 +635,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
  </div>
  <footer class="tb"><div class="tbrow">
   <button class="nb" id="bNewFolder" aria-label="Folder baru"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.3l2 2h8.7A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button>
+  <button class="nb" id="bAI" aria-label="Tanya AI" style="font-size:16px;font-weight:600;gap:4px;display:flex;align-items:center"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z"/></svg>Tanya AI</button>
   <button class="nb compose" aria-label="Catatan baru"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.7.9.9-3.7z"/></svg></button>
  </div></footer>
 </section>
@@ -705,7 +738,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v125';
+const APP_VERSION = 'v126';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1011,7 +1044,7 @@ function back(fromPop) {
   if (!fromPop) { ignorePop = true; try { history.back(); } catch { ignorePop = false; } setTimeout(() => ignorePop = false, 600); }
 }
 let ignorePop = false;
-addEventListener('popstate', () => { if (document.querySelector('.viewer')) return; if (ignorePop) { ignorePop = false; return; } if (S.stack.length > 1) back(true); });
+addEventListener('popstate', () => { if (document.querySelector('.viewer, .aic')) return; if (ignorePop) { ignorePop = false; return; } if (S.stack.length > 1) back(true); });
 $$('[data-back]').forEach((b) => b.addEventListener('click', () => back()));
 
 // geser dari tepi kiri untuk kembali
@@ -2690,6 +2723,7 @@ function noteMoreMenu(id) {
     items: [
       { icon: IC.copy, label: 'Bagikan…', fn: () => shareNote(id) },
       { icon: IC.copy, label: 'Salin Teks', fn: () => copyText(id) },
+      { icon: IC.find, label: 'Tanya AI tentang Catatan Ini', fn: () => { flushSave(); openAI({ note: id }); } },
       { icon: IC.find, label: 'Temukan di Catatan', fn: openFind },
       { icon: IC.move, label: 'Pindahkan Catatan', fn: () => act(id, 'move') },
       { icon: IC.recent, label: 'Catatan Terbaru', menu: () => ({ items: [back, ...sorted(live().filter((x) => x.id !== id)).slice(0, 6).map((x) => ({ icon: IC.move, label: x.title || 'Catatan Baru', sub: rowDate(x.updatedAt), fn: () => { flushSave(); openNote(x.id); } }))] }) },
@@ -2954,6 +2988,7 @@ for (const [lab, key, fn] of [['#qF', 'qF', renderSearchAll], ['#qL', 'qL', rend
 }
 
 /* ================= cadangan: ekspor / impor ================= */
+$('#bAI').onclick = () => openAI();
 $('#bMenu').onclick = () => { renderSettings(); $('#sSet').scrollTop = 0; push('settings'); };
 const SIC = (color, path) => `<span class="sic" style="background:${color}"><svg class="ic" viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 async function renderSettings() {
@@ -2992,7 +3027,7 @@ async function renderSettings() {
   <div class="sf">${live().length} catatan · ${used} terpakai di HP ini</div>
   <div class="st">AI & Jadwal</div><div class="group">
     ${row('jaga', SIC('#FF3B30', FICONS.calendar), 'Jadwal Jaga', chev)}
-    ${row('aiprov', SIC('#AF52DE', 'M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z'), 'AI Pembaca Jadwal', vl(AIPROV === 'gemini' ? 'Gemini' : 'Claude') + chev)}
+    ${row('aiprov', SIC('#AF52DE', 'M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z'), 'Pilihan AI', vl(AIPROV === 'gemini' ? 'Gemini' : 'Claude') + chev)}
     ${AIPROV === 'gemini' ? row('gemini', SIC('#4285F4', 'M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z'), 'Kunci API Gemini', vl(GEMKEY ? 'Tersimpan' : 'Belum') + chev) : row('claude', SIC('#D97757', 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4'), 'Kunci API Claude', vl(CLKEY ? 'Tersimpan' : 'Belum') + chev)}
   </div>
   <div class="st">Aplikasi</div><div class="group">
@@ -4978,6 +5013,259 @@ function capOf(name) {
   let best = null, bs = 0;
   for (const c of CAPS) { const ks = key(c.l1); const sc = want.filter((w) => ks.includes(w)).length / Math.max(1, Math.min(want.length, ks.length)); if (sc > bs) { bs = sc; best = c; } }
   return bs >= 0.5 ? best : null;
+}
+/* ================= Tanya AI (chat) ================= */
+const AISYS = 'Kamu adalah asisten AI di aplikasi Yudsky Notes milik dr. Yudi Wahyudi, residen (PPDS) kardiologi di Makassar. Jawab dalam bahasa Indonesia kecuali diminta lain. Pengguna membaca di HP: jawab langsung ke inti, ringkas, rapi (pakai poin, tabel, atau judul pendek bila membantu). Untuk pertanyaan medis gunakan istilah kedokteran yang tepat dan rujuk pedoman terkini (ESC, AHA/ACC, PERKI) bila relevan; sebutkan bila ragu atau bila sesuatu perlu dikonfirmasi. Bila ada file (foto, PDF, catatan) baca isinya dengan teliti dan jawab berdasarkan isinya. Jangan mengarang angka, dosis, atau referensi.';
+let AICHATS = null, AIOPEN = null;
+async function aiChatsLoad() { if (!AICHATS) AICHATS = (await DB.getMeta('aiChats')) || []; return AICHATS; }
+async function aiChatsSave() { AICHATS.sort((a, b) => b.at - a.at); while (AICHATS.length > 60) { const c = AICHATS.pop(); aiDropFiles(c); } await DB.setMeta('aiChats', AICHATS); }
+function aiDropFiles(c) { for (const m of c.msgs || []) for (const a of m.att || []) if (a.kind !== 'note' && a.kind !== 'text') DB.setMeta('aiF:' + a.id, null).catch(() => {}); }
+const aiNoteText = (n) => { const d = document.createElement('div'); d.innerHTML = String(n.html || '').replace(/<(img|video|audio|figure)[^>]*>[\s\S]*?<\/figure>|<img[^>]*>/gi, ''); d.querySelectorAll('div,p,li,h1,h2,h3,tr,br').forEach((e) => e.append('\n')); return d.textContent.replace(/\n{3,}/g, '\n\n').trim(); };
+
+// markdown ringan -> HTML (teks sudah di-escape)
+function aiMD(src) {
+  const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const L = String(src || '').replace(/\r/g, '').split('\n'), out = []; let i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.push(`<pre>${esc(b.join('\n'))}</pre>`); continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && i + 1 < L.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(L[i + 1])) {
+      const row = (s) => s.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const h = row(l); i += 2; const rs = []; while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rs.push(row(L[i++]));
+      out.push(`<div class="aitw"><table><tr>${h.map((c) => `<th>${inl(c)}</th>`).join('')}</tr>${rs.map((r) => `<tr>${r.map((c) => `<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</table></div>`); continue;
+    }
+    const hm = l.match(/^(#{1,4})\s+(.*)/); if (hm) { out.push(`<h${Math.min(4, hm[1].length + 1)}>${inl(hm[2])}</h${Math.min(4, hm[1].length + 1)}>`); i++; continue; }
+    if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) {
+      const ol = /^\s*\d/.test(l), items = [];
+      while (i < L.length && /^\s*([-*•]|\d+[.)])\s+/.test(L[i])) { const sub = /^\s{2,}/.test(L[i]); items.push(`<li${sub ? ' class="sub"' : ''}>${inl(L[i].replace(/^\s*([-*•]|\d+[.)])\s+/, ''))}</li>`); i++; }
+      out.push(ol ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`); continue;
+    }
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+    if (/^>\s?/.test(l)) { out.push(`<blockquote>${inl(l.replace(/^>\s?/, ''))}</blockquote>`); i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(```|#{1,4}\s|\s*([-*•]|\d+[.)])\s+|\s*\|.*\|\s*$|>)/.test(L[i])) p.push(inl(L[i++]));
+    if (p.length) out.push(`<p>${p.join('<br>')}</p>`); else { out.push(`<p>${inl(l)}</p>`); i++; }
+  }
+  return out.join('');
+}
+
+// baca aliran SSE
+async function aiSSE(r, onData) {
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { value, done } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream: true }); let k;
+    while ((k = buf.indexOf('\n')) >= 0) { const ln = buf.slice(0, k).trim(); buf = buf.slice(k + 1); if (ln.startsWith('data:')) { const d = ln.slice(5).trim(); if (d && d !== '[DONE]') { try { onData(JSON.parse(d)); } catch {} } } }
+  }
+}
+async function aiAttBlob(a) { return a._blob || (a._blob = await DB.getMeta('aiF:' + a.id)); }
+
+async function aiAskGemini(msgs, onText, ac) {
+  if (!(await ensureGemKey())) throw new Error('Kunci API Gemini belum diisi.');
+  const contents = [];
+  for (const m of msgs) {
+    const parts = [];
+    for (const a of m.att || []) {
+      if (a.kind === 'note' || a.kind === 'text') { parts.push({ text: `[${a.kind === 'note' ? 'Catatan' : 'File'}: ${a.name}]\n${a.text}` }); continue; }
+      const b = await aiAttBlob(a); if (b) parts.push(await gemPart(b, a.name, a.mime)); else parts.push({ text: `[File ${a.name} sudah tidak tersedia]` });
+    }
+    if (m.t) parts.push({ text: m.t });
+    if (parts.length) contents.push({ role: m.r === 'u' ? 'user' : 'model', parts });
+  }
+  const models = await gemModels(); let last = '', useSearch = true;
+  for (let tryN = 0; tryN < models.length * 2; tryN++) {
+    const model = models[tryN % models.length];
+    const body = { systemInstruction: { parts: [{ text: AISYS }] }, contents, generationConfig: { temperature: 0.4 } };
+    if (useSearch) body.tools = [{ google_search: {} }];
+    const r = await fetch(`${GEMBASE}/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(GEMKEY)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ac.signal }).catch((e) => { if (ac.signal.aborted) throw e; return null; });
+    if (!r) throw new Error('Tidak bisa menghubungi Google. Periksa internet.');
+    if (r.ok) {
+      let got = '';
+      await aiSSE(r, (j) => { const ps = j.candidates?.[0]?.content?.parts || []; const t = ps.filter((p) => !p.thought).map((p) => p.text || '').join(''); if (t) { got += t; onText(got); } });
+      if (!got) { last = 'Gemini tidak memberi jawaban'; continue; }
+      if (GEMMODEL !== model) { GEMMODEL = model; DB.setMeta('gemModel', model); }
+      return got;
+    }
+    const j = await r.json().catch(() => ({})), m = (j.error && j.error.message) || '';
+    if (r.status === 401 || r.status === 403 || (r.status === 400 && /API key/i.test(m))) throw new Error('Kunci API Gemini ditolak. Periksa di Pengaturan → Kunci API Gemini.');
+    if (r.status === 400 && useSearch && /tool|search|ground/i.test(m)) { useSearch = false; tryN--; continue; }
+    if (r.status === 429 && /quota/i.test(m) && useSearch) { useSearch = false; tryN--; last = m; continue; }
+    if ([404, 429, 500, 503, 504].includes(r.status)) { last = m; await new Promise((s) => setTimeout(s, 1200)); continue; }
+    throw new Error('Gemini error ' + r.status + (m ? ': ' + m.slice(0, 160) : ''));
+  }
+  throw new Error(/quota/i.test(last) ? GEMQUOTA : 'Server Google sedang sibuk. Coba lagi sebentar.' + (last ? '\n\n' + last.slice(0, 140) : ''));
+}
+async function aiAskClaude(msgs, onText, ac) {
+  if (!(await ensureClaudeKey())) throw new Error('Kunci API Claude belum diisi.');
+  const messages = [];
+  for (const m of msgs) {
+    const content = [];
+    for (const a of m.att || []) {
+      if (a.kind === 'note' || a.kind === 'text') { content.push({ type: 'text', text: `[${a.kind === 'note' ? 'Catatan' : 'File'}: ${a.name}]\n${a.text}` }); continue; }
+      const b = await aiAttBlob(a); if (!b) { content.push({ type: 'text', text: `[File ${a.name} sudah tidak tersedia]` }); continue; }
+      const data = await blobB64(b);
+      content.push(a.kind === 'pdf' ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } } : { type: 'image', source: { type: 'base64', media_type: a.mime, data } });
+    }
+    if (m.t) content.push({ type: 'text', text: m.t });
+    if (content.length) messages.push({ role: m.r === 'u' ? 'user' : 'assistant', content });
+  }
+  let last = '';
+  for (const model of CLMODELS) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ac.signal, headers: { 'content-type': 'application/json', 'x-api-key': CLKEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: 8000, system: AISYS, messages, stream: true }) }).catch((e) => { if (ac.signal.aborted) throw e; return null; });
+    if (!r) throw new Error('Tidak bisa menghubungi server Claude. Periksa internet.');
+    if (r.ok) {
+      let got = '', err = '';
+      await aiSSE(r, (j) => { if (j.type === 'content_block_delta' && j.delta?.type === 'text_delta') { got += j.delta.text; onText(got); } else if (j.type === 'error') err = j.error?.message || 'error'; });
+      if (!got && err) throw new Error('Claude: ' + err);
+      return got;
+    }
+    const j = await r.json().catch(() => ({})), m = (j.error && j.error.message) || '';
+    if (r.status === 404 || (r.status === 400 && /model/i.test(m))) { last = m; continue; }
+    if (r.status === 401) throw new Error('Kunci API Claude salah. Periksa di Pengaturan → Kunci API Claude.');
+    if (r.status === 402 || /credit balance|billing/i.test(m)) throw new Error('Saldo API Claude habis. Isi saldo di platform.claude.com → Billing.');
+    if (r.status === 413 || /too large|maximum/i.test(m)) throw new Error('File terlalu besar untuk Claude (maks ±30 MB per percakapan). Kirim halaman yang perlu saja.');
+    if (r.status === 429) throw new Error('Terlalu banyak permintaan. Coba lagi sebentar.');
+    if (r.status >= 500) throw new Error('Server Claude sedang sibuk. Coba lagi beberapa saat.');
+    throw new Error('Claude error ' + r.status + (m ? ': ' + m.slice(0, 180) : ''));
+  }
+  throw new Error('Model Claude tidak tersedia' + (last ? ': ' + last.slice(0, 160) : ''));
+}
+
+async function aiFileAtt(f) {
+  const name = f.name || 'file', isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(name);
+  if (/^text\/|\.(txt|md|csv|json)$/i.test(f.type + ' ' + name) && !isPdf) return { id: uid(), kind: 'text', name, mime: 'text/plain', text: (await f.text()).slice(0, 400000) };
+  if (isPdf) { if (f.size > 45e6) { toast('PDF terlalu besar (maks 45 MB)'); return null; } return { id: uid(), kind: 'pdf', name, mime: 'application/pdf', _blob: f }; }
+  if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(name)) {
+    let b = f, mime = f.type || 'image/jpeg';
+    if (f.size > 1.5e6 || !/^image\/(jpeg|png|webp|gif)$/.test(mime)) { const s = await shrinkPhoto(f).catch(() => null); if (s) { b = s; mime = 'image/jpeg'; } }
+    return { id: uid(), kind: 'img', name, mime, _blob: b };
+  }
+  toast('Jenis file belum didukung: ' + name + ' (pakai foto, PDF, atau teks)'); return null;
+}
+
+async function openAI(opt = {}) {
+  if (AIOPEN) return;
+  await aiChatsLoad();
+  let chat = null, pend = [], ac = null, sending = false;
+  const ov = document.createElement('div'); ov.className = 'aic'; AIOPEN = ov;
+  ov.innerHTML = `<div class="aih"><button data-x>Tutup</button><button class="aitt" data-prov><b>Tanya AI</b><span></span></button><div><button data-hist aria-label="Riwayat"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button><button data-new aria-label="Chat baru"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.7.9.9-3.7z"/></svg></button></div></div>
+  <div class="aim"></div>
+  <div class="aib"><div class="aip"></div><div class="air"><button class="aiadd" data-add aria-label="Lampirkan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea rows="1" placeholder="Tanya apa saja…" enterkeyhint="enter"></textarea><button class="aisend" data-send aria-label="Kirim"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('show'));
+  const box = $('.aim', ov), ta = $('textarea', ov), pv = $('.aip', ov);
+  let popped = false;
+  try { history.pushState({ ai: 1 }, ''); } catch {}
+  const onPop = () => { popped = true; close(); };
+  addEventListener('popstate', onPop);
+  function close() {
+    removeEventListener('popstate', onPop); ac && ac.abort();
+    if (!popped) { ignorePop = true; try { history.back(); } catch { ignorePop = false; } setTimeout(() => ignorePop = false, 600); }
+    ov.classList.remove('show'); setTimeout(() => ov.remove(), 260); AIOPEN = null;
+  }
+  const provName = () => AIPROV === 'gemini' ? 'Gemini' : 'Claude';
+  const head = () => { $('.aitt span', ov).textContent = provName() + ' ▾'; };
+  const attChip = (a, rm) => {
+    const ic = a.kind === 'img' && (a._url || a._blob) ? `<img src="${a._url || (a._url = URL.createObjectURL(a._blob))}">` : a.kind === 'img' ? '<i>🖼</i>' : `<i>${a.kind === 'pdf' ? '📄' : a.kind === 'note' ? '📝' : '📃'}</i>`;
+    return `<span class="aia ${a.kind}">${ic}<em>${esc(a.name)}</em>${rm ? `<b data-rm="${a.id}">✕</b>` : ''}</span>`;
+  };
+  const drawPend = () => { pv.innerHTML = pend.map((a) => attChip(a, 1)).join(''); pv.style.display = pend.length ? '' : 'none'; sendState(); };
+  const sendState = () => { const b = $('[data-send]', ov); b.classList.toggle('stop', sending); b.innerHTML = sending ? '<svg class="ic" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>' : '<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; b.disabled = !sending && !ta.value.trim() && !pend.length; };
+  const msgHTML = (m, i) => m.r === 'u'
+    ? `<div class="aiu">${(m.att || []).length ? `<div class="aiat">${m.att.map((a) => attChip(a)).join('')}</div>` : ''}${m.t ? `<div class="aiub">${esc(m.t).replace(/\n/g, '<br>')}</div>` : ''}</div>`
+    : `<div class="aia2" data-i="${i}"><div class="aimd">${m.err ? `<p class="aierr">${esc(m.t)}</p>` : aiMD(m.t)}</div>${m.err ? `<div class="aiact"><button data-retry>Coba lagi</button></div>` : `<div class="aiact"><button data-copy="${i}">Salin</button><button data-save="${i}">Simpan ke Catatan</button></div>`}</div>`;
+  const draw = () => {
+    if (!chat || !chat.msgs.length) {
+      box.innerHTML = `<div class="aiempty"><div class="aiico">✦</div><h3>Tanya apa saja</h3><p>Ketik pertanyaan, atau tekan <b>+</b> untuk melampirkan foto (EKG, lab, rontgen), PDF (jurnal, guideline), atau catatan.</p><div class="aisug">${['Ringkas PDF ini dalam poin penting', 'Interpretasi EKG di foto ini', 'Buatkan IC untuk tindakan…', 'Dosis dan kontraindikasi obat…'].map((s) => `<button data-sug>${esc(s)}</button>`).join('')}</div></div>`;
+    } else box.innerHTML = chat.msgs.map(msgHTML).join('');
+    box.scrollTop = box.scrollHeight; head();
+  };
+  const newChat = () => { chat = null; pend = []; drawPend(); draw(); };
+  async function send(retry) {
+    if (sending) { ac && ac.abort(); return; }
+    const t = ta.value.trim();
+    if (!retry && !t && !pend.length) return;
+    if (!navigator.onLine) { toast('Tidak ada internet'); return; }
+    if (!chat) { chat = { id: uid(), title: (t || pend[0]?.name || 'Chat').slice(0, 60), at: Date.now(), msgs: [] }; AICHATS.unshift(chat); }
+    if (retry) { if (chat.msgs.length && chat.msgs[chat.msgs.length - 1].r === 'a') chat.msgs.pop(); }
+    else {
+      for (const a of pend) if (a._blob && a.kind !== 'note' && a.kind !== 'text') await DB.setMeta('aiF:' + a.id, a._blob).catch(() => {});
+      chat.msgs.push({ r: 'u', t, att: pend }); pend = []; ta.value = ''; ta.style.height = ''; drawPend();
+    }
+    const am = { r: 'a', t: '' }; chat.msgs.push(am); chat.at = Date.now();
+    draw();
+    const el = $('.aia2:last-child .aimd', box); el.innerHTML = '<div class="aidots"><i></i><i></i><i></i></div>'; $('.aia2:last-child .aiact', box).style.visibility = 'hidden';
+    sending = true; sendState(); ac = new AbortController();
+    let raf = 0; const nearBottom = () => box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    const onText = (s) => { am.t = s; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const nb = nearBottom(); el.innerHTML = aiMD(s); if (nb) box.scrollTop = box.scrollHeight; }); };
+    try {
+      const hist = chat.msgs.slice(0, -1).filter((m) => !m.err);
+      am.t = AIPROV === 'gemini' ? await aiAskGemini(hist, onText, ac) : await aiAskClaude(hist, onText, ac);
+    } catch (e) {
+      if (ac.signal.aborted) { if (!am.t) am.t = '_(dihentikan)_'; }
+      else { am.err = 1; am.t = (am.t ? am.t + '\n\n' : '') + (e.message || String(e)); ERRLOG.push('aichat: ' + am.t.slice(0, 200)); }
+    }
+    sending = false; ac = null;
+    const save = chat.msgs.map(({ r, t, err, att }) => ({ r, t, ...(err ? { err } : {}), ...(att ? { att: att.map(({ _blob, _url, ...a }) => a) } : {}) }));
+    const c = AICHATS.find((x) => x.id === chat.id); if (c) c.stored = save;
+    await aiPersist();
+    draw(); sendState();
+  }
+  async function aiPersist() {
+    AICHATS = AICHATS.map((c) => c.stored ? { id: c.id, title: c.title, at: c.at, msgs: c.stored } : c);
+    if (chat) chat = AICHATS.find((c) => c.id === chat.id) || chat;
+    await aiChatsSave().catch(() => {});
+  }
+  async function attach() {
+    const i = await sheet({ items: [{ t: '📷  Kamera' }, { t: '🖼  Foto / File (PDF, gambar, teks)' }, { t: '📝  Catatan dari Yudsky Notes' }] });
+    if (i === 0 || i === 1) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = i === 1;
+      inp.accept = i === 0 ? 'image/*' : 'image/*,application/pdf,text/plain,.txt,.md,.csv,.pdf'; if (i === 0) inp.capture = 'environment';
+      inp.onchange = async () => { const fs = [...inp.files]; if (!fs.length) return; toast('Menyiapkan file…'); for (const f of fs) { const a = await aiFileAtt(f); if (a) pend.push(a); } drawPend(); };
+      inp.click();
+    } else if (i === 2) {
+      const L = sorted(live()).filter((n) => !n.locked).slice(0, 12);
+      if (!L.length) { toast('Belum ada catatan'); return; }
+      const j = await sheet({ title: 'Lampirkan catatan', items: L.map((n) => ({ t: (n.title || 'Catatan Baru').slice(0, 50) })) });
+      if (j >= 0) { const n = L[j]; pend.push({ id: uid(), kind: 'note', name: n.title || 'Catatan', text: aiNoteText(n).slice(0, 200000) }); drawPend(); }
+    }
+  }
+  async function history_() {
+    if (!AICHATS.length) { toast('Belum ada riwayat'); return; }
+    const L = AICHATS.slice(0, 20);
+    const i = await sheet({ title: 'Riwayat Chat', items: [...L.map((c) => ({ t: c.title + '  ·  ' + rowDate(c.at), chk: chat && c.id === chat.id })), { t: 'Hapus chat ini', des: 1 }, { t: 'Hapus semua riwayat', des: 1 }] });
+    if (i < 0) return;
+    if (i < L.length) { chat = L[i]; pend = []; drawPend(); draw(); return; }
+    if (i === L.length) { if (!chat) return; aiDropFiles(chat); AICHATS = AICHATS.filter((c) => c.id !== chat.id); await aiChatsSave(); newChat(); toast('Chat dihapus'); return; }
+    const r = await alertBox({ title: 'Hapus semua riwayat?', msg: 'Semua percakapan AI dan file lampirannya dihapus dari HP ini.', buttons: [{ t: 'Batal' }, { t: 'Hapus', des: 1 }] });
+    if (r.btn === 1) { AICHATS.forEach(aiDropFiles); AICHATS = []; await aiChatsSave(); newChat(); toast('Riwayat dihapus'); }
+  }
+  ov.addEventListener('click', async (e) => {
+    const b = (s) => e.target.closest(s);
+    if (b('[data-x]')) return close();
+    if (b('[data-new]')) return newChat();
+    if (b('[data-hist]')) return history_();
+    if (b('[data-add]')) return attach();
+    if (b('[data-send]')) return send();
+    if (b('[data-retry]')) return send(true);
+    if (b('[data-rm]')) { pend = pend.filter((a) => a.id !== b('[data-rm]').dataset.rm); return drawPend(); }
+    if (b('[data-sug]')) { ta.value = b('[data-sug]').textContent.replace(/…$/, ' '); ta.focus(); sendState(); return; }
+    if (b('[data-prov]')) { const i = await sheet({ title: 'Pilih AI', items: [{ t: (AIPROV === 'gemini' ? '✓ ' : '') + 'Gemini Google (gratis)' }, { t: (AIPROV === 'claude' ? '✓ ' : '') + 'Claude (berbayar)' }, { t: 'Ganti kunci API ' + provName() }] }); if (i === 0 || i === 1) { AIPROV = i ? 'claude' : 'gemini'; DB.setMeta('aiProv', AIPROV); head(); } else if (i === 2) { AIPROV === 'gemini' ? ensureGemKey(true) : ensureClaudeKey(true); } return; }
+    const cp = b('[data-copy]'); if (cp) { navigator.clipboard?.writeText(chat.msgs[+cp.dataset.copy].t).then(() => toast('Disalin')); return; }
+    const sv = b('[data-save]'); if (sv) {
+      const k = +sv.dataset.save, m = chat.msgs[k], q = chat.msgs[k - 1];
+      const tmp = document.createElement('div'); tmp.innerHTML = aiMD(m.t);
+      tmp.querySelectorAll('.aitw').forEach((w) => w.replaceWith(...w.childNodes));
+      const body = [...tmp.children].map((el) => /^(P|H\d|BLOCKQUOTE|PRE)$/.test(el.tagName) ? `<div>${el.tagName[0] === 'H' ? '<b>' + el.innerHTML + '</b>' : el.innerHTML}</div>` : el.outerHTML).join('');
+      await bookNewNote('Tanya AI: ' + ((q && q.t) || chat.title).slice(0, 60), (q && q.t ? `<div><b>❓ ${esc(q.t)}</b></div>` : '') + body);
+      toast('Disimpan ke catatan'); return;
+    }
+    const lk = b('.aimd a'); if (lk) { e.preventDefault(); window.open(lk.href, '_blank', 'noopener'); }
+  });
+  ta.addEventListener('input', () => { ta.style.height = ''; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; sendState(); });
+  if (opt.note && S.notes[opt.note]) { const n = S.notes[opt.note]; pend.push({ id: uid(), kind: 'note', name: n.title || 'Catatan', text: aiNoteText(n).slice(0, 200000) }); }
+  draw(); drawPend();
+  if (!(AIPROV === 'gemini' ? GEMKEY : CLKEY)) setTimeout(() => (AIPROV === 'gemini' ? ensureGemKey() : ensureClaudeKey()), 350);
+  else setTimeout(() => ta.focus(), 300);
 }
 /* ================= Informed Consent & Marking Site ================= */
 const IC_TPL0 = [
