@@ -642,6 +642,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .crb i[data-h=nw]{left:-6px;top:-6px;border-right:0;border-bottom:0}.crb i[data-h=ne]{right:-6px;top:-6px;border-left:0;border-bottom:0}
 .crb i[data-h=sw]{left:-6px;bottom:-6px;border-right:0;border-top:0}.crb i[data-h=se]{right:-6px;bottom:-6px;border-left:0;border-top:0}
 .crw{overflow:hidden}
+#sNote{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -766,7 +767,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v128';
+const APP_VERSION = 'v129';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1664,6 +1665,16 @@ function keepCaret() {
     if (rc.bottom > bottomLimit) sc.scrollBy({ top: rc.bottom - bottomLimit + 12, behavior: 'smooth' });
     else if (rc.top < topLimit) sc.scrollBy({ top: rc.top - topLimit - 8, behavior: 'smooth' });
   }, 60);
+}
+// zoom catatan: cubit 2 jari (teks ikut membesar & tetap rapi), ukuran diingat
+{
+  const sn = $('#sNote'); let P = null, zt;
+  const setEZ = (z, my) => { const py = 0, z0 = +ed.style.zoom || 1; z = Math.round(Math.min(3, Math.max(0.7, z)) * 100) / 100; const top = ed.offsetTop, cy = Math.min(ed.offsetHeight, Math.max(0, sn.scrollTop + py - top)) / z0; ed.style.zoom = z === 1 ? '' : z; sn.scrollTop = Math.max(0, top + cy * z - py); clearTimeout(zt); zt = setTimeout(() => { FVIEW.edz = z; DB.setMeta('fview', FVIEW); }, 400); toastQ(Math.round(z * 100) + '%'); };
+  let tq = 0; const toastQ = (t) => { const n = Date.now(); if (n - tq > 350) { tq = n; toast(t); } };
+  sn.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { const [a, c] = e.touches; P = { d: Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY), z: +ed.style.zoom || 1 }; } }, { passive: true });
+  sn.addEventListener('touchmove', (e) => { if (P && e.touches.length === 2) { e.preventDefault(); const [a, c] = e.touches; setEZ(P.z * Math.hypot(a.clientX - c.clientX, a.clientY - c.clientY) / P.d, (a.clientY + c.clientY) / 2); } }, { passive: false });
+  sn.addEventListener('touchend', (e) => { if (e.touches.length < 2) P = null; });
+  sn.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); setEZ((+ed.style.zoom || 1) * (e.deltaY < 0 ? 1.08 : 0.93), e.clientY); }, { passive: false });
 }
 ed.addEventListener('input', keepCaret); ed.addEventListener('focus', () => setTimeout(keepCaret, 350));
 ed.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key.startsWith('Arrow')) keepCaret(); });
@@ -6517,7 +6528,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
     BOOT = 'membaca folder';
     S.folders = Array.isArray(await DB.getMeta('folders')) ? await DB.getMeta('folders') : [];
     S.sort = (await DB.getMeta('sort')) || 'updated';
-    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; if (!FVIEW.grp1) { FVIEW.grp1 = 1; FVIEW.top = 'group'; DB.setMeta('fview', FVIEW); } if (!FVIEW.noPin1) { FVIEW.pin = null; FVIEW.noPin1 = 1; DB.setMeta('fview', FVIEW); } applyEdfs(); }
+    { const nn = await DB.getMeta('notesName'); if (typeof nn === 'string' && nn) FIXED.notes = nn; const lk = await DB.getMeta('lock'); if (lk && typeof lk === 'object') LOCK = { ...LOCK, ...lk }; const fi = await DB.getMeta('fixIcons'); if (fi && typeof fi === 'object') fixIcons = fi; const fo = await DB.getMeta('folderOrder'); if (Array.isArray(fo)) folderOrder = fo; const fn = await DB.getMeta('fixNames'); if (fn && fn.all) FIXED.all = fn.all; if (fn && fn.trash) FIXED.trash = fn.trash; const ni = await DB.getMeta('notesIcon'); if (ni && typeof ni === 'object') notesIcon = ni; const th = await DB.getMeta('theme'); if (th && typeof th === 'object') THEME = { ...THEME, ...th }; applyTheme(); const fvw = await DB.getMeta('fview'); if (fvw && typeof fvw === 'object') FVIEW = { ...FVIEW, ...fvw }; if (FVIEW.edz && FVIEW.edz !== 1) ed.style.zoom = FVIEW.edz; if (!FVIEW.grp1) { FVIEW.grp1 = 1; FVIEW.top = 'group'; DB.setMeta('fview', FVIEW); } if (!FVIEW.noPin1) { FVIEW.pin = null; FVIEW.noPin1 = 1; DB.setMeta('fview', FVIEW); } applyEdfs(); }
     BOOT = 'membaca catatan';
     for (const n of (await DB.allNotes()) || []) if (n && n.id) S.notes[n.id] = n;
     try { if (!(await DB.getMeta('autoIcons1'))) { await DB.setMeta('autoIcons1', 1); const n = await applyAutoIcons(false); if (n) setTimeout(() => toast('Ikon gambar folder dipasang · ubah di Pengaturan › Ikon Gambar Folder'), 1500); } } catch (e) { ERRLOG.push('ikon: ' + e.message); }
