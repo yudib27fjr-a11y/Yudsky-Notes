@@ -621,7 +621,8 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .minchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.minchip small{font-size:11.5px;opacity:.7;white-space:nowrap}
 .minchip .mcx{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:13px}
 .pip{position:fixed;z-index:65;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 54px);border-radius:12px;overflow:hidden;background:#1c1c1e;box-shadow:0 10px 30px rgba(0,0,0,.5);touch-action:none;animation:mcin .22s ease-out}
-.pip.small{left:auto;width:56vw}
+.pip{right:8px}
+.pip.narrow [data-sz]{display:none}.pip.narrow .pipb button{min-width:30px;font-size:17px;height:30px}.pip.narrow .pipn{font-size:12px}
 .pipon #ed{padding-top:calc(var(--piph,200px) + 10px)}
 .pipv{position:relative;overflow:hidden;width:100%;background:#000}
 .pipv .osl{position:absolute;left:0;top:0}
@@ -753,7 +754,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v126';
+const APP_VERSION = 'v127';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1647,7 +1648,7 @@ function keepCaret() {
     if (document.activeElement !== ed) return; const rc = caretRect(); if (!rc) return;
     const sc = $('#sNote'), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
     const tb = [...document.querySelectorAll('#pNote .tb, #fmt')].filter((x) => x.offsetParent).reduce((m, x) => Math.max(m, x.getBoundingClientRect().height), 0);
-    const bottomLimit = vh - tb - 24, topLimit = (sc.getBoundingClientRect().top || 0) + 70;
+    const pip = document.querySelector('.pip'), bottomLimit = vh - tb - 24, topLimit = Math.max((sc.getBoundingClientRect().top || 0) + 70, pip ? pip.getBoundingClientRect().bottom + 12 : 0);
     if (rc.bottom > bottomLimit) sc.scrollBy({ top: rc.bottom - bottomLimit + 12, behavior: 'smooth' });
     else if (rc.top < topLimit) sc.scrollBy({ top: rc.top - topLimit - 8, behavior: 'smooth' });
   }, 60);
@@ -3663,12 +3664,17 @@ function ovPip(ov, ctl, i, onClose) {
   const show = async () => {
     n.textContent = (i + 1) + ' / ' + ctl.n;
     await ctl.draw(i); const src = ctl.el(i); if (!src) return;
-    const W = v.clientWidth, sw = src.clientWidth || 1, sc = W / sw, c = src.cloneNode(true);
+    const vv = window.visualViewport, vh = vv ? vv.height : innerHeight, kb = vv && vv.height < innerHeight * 0.8, bar = $('.pipb', p).offsetHeight || 38;
+    const asp = (src.clientWidth || 16) / (src.clientHeight || 9), full = innerWidth - 16, maxH = vh * (kb ? 0.3 : 0.45) - bar;
+    let w = p.classList.contains('small') ? full * 0.56 : full; if (w / asp > maxH) w = Math.max(210, maxH * asp);
+    p.style.width = w + 'px'; p.classList.toggle('narrow', w < 280); p.style.left = w < full - 2 ? 'auto' : '8px';
+    const W = w, sw = src.clientWidth || 1, sc = W / sw, c = src.cloneNode(true);
     c.style.cssText += `;width:${sw}px;height:${src.clientHeight}px;transform:scale(${sc});transform-origin:0 0;margin:0`;
     v.style.height = src.clientHeight * sc + 'px'; v.replaceChildren(c);
     document.body.classList.add('pipon'); document.body.style.setProperty('--piph', p.offsetHeight + 'px');
   };
   show();
+  const vvh = () => show(); window.visualViewport?.addEventListener('resize', vvh);
   const go = (d) => { const j = i + d; if (j >= 0 && j < ctl.n) { i = j; show(); } };
   let drag = null;
   p.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, t: p.offsetTop, moved: 0 }; p.setPointerCapture(e.pointerId); });
@@ -3678,7 +3684,7 @@ function ovPip(ov, ctl, i, onClose) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.p) return go(+b.dataset.p);
     if (b.hasAttribute('data-sz')) { p.classList.toggle('small'); show(); return; }
-    p.remove(); document.body.classList.remove('pipon'); ov.style.visibility = ''; ov.style.pointerEvents = '';
+    p.remove(); window.visualViewport?.removeEventListener('resize', vvh); document.body.classList.remove('pipon'); ov.style.visibility = ''; ov.style.pointerEvents = '';
     if (b.hasAttribute('data-x')) return onClose();
     ctl.el(i)?.scrollIntoView({ block: 'start' });
   });
