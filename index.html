@@ -770,7 +770,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v130';
+const APP_VERSION = 'v131';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -2320,7 +2320,7 @@ async function openWith(f) { try { const file = new File([f.blob], f.name, { typ
 async function officeView(fid) {
   const f = await DB.getFile(fid); if (!f) return toast('File tidak ditemukan di HP ini');
   const kind = officeKind(f);
-  const ov = overlay(`<div class="ofv"><div class="ofvt"><button data-x>✕</button><button data-min aria-label="Kecilkan" class="minb">⌄</button><span class="ofvn">${esc(f.name)}</span><button data-snap aria-label="Tangkap">📸</button><button data-zm>🔍</button><button data-w>Buka di…</button></div><div class="ofvb"><div class="ofbox"><div class="oload">Membuka…</div></div></div></div>`);
+  const ov = overlay(`<div class="ofv"><div class="ofvt"><button data-x>✕</button><button data-min aria-label="Kecilkan" class="minb">⌄</button><span class="ofvn">${esc(f.name)}</span><button data-ai aria-label="Tanya AI">✨</button><button data-snap aria-label="Tangkap">📸</button><button data-zm>🔍</button><button data-w>Buka di…</button></div><div class="ofvb"><div class="ofbox"><div class="oload">Membuka…</div></div></div></div>`);
   let z = null, ctl = null;
   // zoom slide/dokumen: cubit 2 jari, ketuk 2x, atau 🔍
   let ZM = 1; const vb = () => $('.ofvb', ov), bxx = () => $('.ofbox', ov);
@@ -2333,7 +2333,14 @@ async function officeView(fid) {
     b.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); setZ(ZM * (e.deltaY < 0 ? 1.12 : 0.9), e.clientX, e.clientY); }, { passive: false });
   }, 0);
   const closeAll = () => { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} };
-  ov.addEventListener('click', (e) => { if (e.target.closest('[data-snap]')) { const top = $('.ofvb', ov).getBoundingClientRect(); const mid = top.top + top.height / 3; const el = kind === 'pptx' ? [...$$('.osl', ov)].find((x) => x.getBoundingClientRect().bottom > mid) : $('.ofbox', ov); if (el) snapEl(el, kind === 'pptx' ? 'Slide ' + (+el.dataset.i + 1) : f.name.replace(/\.\w+$/, '')); return; } if (e.target.closest('[data-min]') && kind === 'pptx' && ctl) { const top = $('.ofvb', ov).getBoundingClientRect().top + 60; const i = [...$$('.osl', ov)].findIndex((el) => el.getBoundingClientRect().bottom > top); ovPip(ov, ctl, Math.max(0, i), closeAll); return; } if (e.target.closest('[data-min]')) { ovMinimize(ov, { t: f.name, icon: kind === 'pptx' ? '📊' : '📝' }, kind === 'pptx' ? 'Slide · ketuk untuk buka' : 'Dokumen · ketuk untuk buka', closeAll); return; } if (e.target.closest('[data-zm]')) { setZ(ZM > 1.05 ? 1 : 2, innerWidth / 2, innerHeight / 3); return; } if (e.target.closest('[data-x]')) { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} } if (e.target.closest('[data-w]')) openWith(f); });
+  ov.addEventListener('click', async (e) => { if (e.target.closest('[data-ai]')) {
+      if (!z) return toast('Tunggu file selesai dibuka');
+      const i = await sheet({ title: '✨ Tanya AI · ' + f.name, items: [{ t: 'Ringkas isi (poin penting)' }, { t: 'Buat catatan belajar + poin ujian' }, { t: 'Buat 5 soal latihan + jawaban' }, { t: 'Tanya sendiri…' }] });
+      if (i < 0) return;
+      let q = ['Ringkas isi file ini menjadi poin-poin penting per topik.', 'Buat catatan belajar terstruktur dari file ini untuk residen kardiologi, lengkap dengan angka/kriteria penting dan poin yang sering ditanyakan saat ujian.', 'Buat 5 soal latihan pilihan ganda (A–E) dari isi file ini beserta kunci dan penjelasan singkat.'][i];
+      if (i === 3) { const r = await alertBox({ title: 'Tanya tentang ' + (kind === 'pptx' ? 'slide' : 'dokumen') + ' ini', input: '', placeholder: 'mis. kriteria stenosis ICA >70%?', area: 1, buttons: [{ t: 'Batal' }, { t: 'Tanya', b: 1 }] }); if (r.btn !== 1 || !String(r.value || '').trim()) return; q = r.value.trim(); }
+      return officeAsk(z, kind, f, q);
+    } if (e.target.closest('[data-snap]')) { const top = $('.ofvb', ov).getBoundingClientRect(); const mid = top.top + top.height / 3; const el = kind === 'pptx' ? [...$$('.osl', ov)].find((x) => x.getBoundingClientRect().bottom > mid) : $('.ofbox', ov); if (el) snapEl(el, kind === 'pptx' ? 'Slide ' + (+el.dataset.i + 1) : f.name.replace(/\.\w+$/, '')); return; } if (e.target.closest('[data-min]') && kind === 'pptx' && ctl) { const top = $('.ofvb', ov).getBoundingClientRect().top + 60; const i = [...$$('.osl', ov)].findIndex((el) => el.getBoundingClientRect().bottom > top); ovPip(ov, ctl, Math.max(0, i), closeAll); return; } if (e.target.closest('[data-min]')) { ovMinimize(ov, { t: f.name, icon: kind === 'pptx' ? '📊' : '📝' }, kind === 'pptx' ? 'Slide · ketuk untuk buka' : 'Dokumen · ketuk untuk buka', closeAll); return; } if (e.target.closest('[data-zm]')) { setZ(ZM > 1.05 ? 1 : 2, innerWidth / 2, innerHeight / 3); return; } if (e.target.closest('[data-x]')) { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} } if (e.target.closest('[data-w]')) openWith(f); });
   try {
     z = await zipOpen(f.blob); const box = $('.ofbox', ov);
     if (kind === 'pptx') { ctl = await pptxRender(z, box); $('.ofvn', ov).textContent = f.name + ' · ' + ctl.n + ' slide'; }
@@ -3689,6 +3696,61 @@ function ovMinimize(ov, label, sub, onClose) {
     if (moved) return;
     if (e.target.closest('.mcx')) { drop(); onClose(); return; }
     drop(); ov.style.display = '';
+  });
+}
+/* ---- Tanya AI untuk PPT / Word ---- */
+const OFFTXT = {};
+async function officeContent(z, kind, fid) {
+  if (OFFTXT[fid]) return OFFTXT[fid];
+  const parts = [], imgs = [];
+  if (kind === 'pptx') {
+    const sl = z.names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => +a.match(/\d+/)[0] - +b.match(/\d+/)[0]);
+    for (let i = 0; i < sl.length; i++) {
+      const d = await z.xml(sl[i]); const paras = xq(d, 'p').map((p) => xq(p, 't').map((t) => t.textContent).join('')).filter((t) => t.trim());
+      const nt = z.names.find((n) => n === 'ppt/notesSlides/notesSlide' + sl[i].match(/\d+/)[0] + '.xml'); let notes = '';
+      if (nt) { const nd = await z.xml(nt); notes = xq(nd, 'p').map((p) => xq(p, 't').map((t) => t.textContent).join('')).filter((t) => t.trim() && !/^\d+$/.test(t.trim())).join(' '); }
+      parts.push(`[Slide ${i + 1}]\n${paras.join('\n')}${notes ? '\n(Catatan pembicara: ' + notes + ')' : ''}`);
+      const rels = await relsOf(z, sl[i]); for (const k in rels) { const t = rels[k].t; if (/\.(png|jpe?g|webp|gif)$/i.test(t) && imgs.length < 16 && !imgs.some((x) => x.t === t)) imgs.push({ t, slide: i + 1 }); }
+    }
+  } else {
+    const d = await z.xml('word/document.xml'); parts.push(xq(d, 'p').map((p) => xq(p, 't').map((t) => t.textContent).join('')).filter((t) => t.trim()).join('\n'));
+    const rels = await relsOf(z, 'word/document.xml'); for (const k in rels) { const t = rels[k].t; if (/\.(png|jpe?g|webp)$/i.test(t) && imgs.length < 10) imgs.push({ t, slide: 0 }); }
+  }
+  // gambar diperkecil (teks di dalam gambar ikut terbaca AI)
+  const pics = [];
+  for (const im of imgs) {
+    try { const u = await z.url(im.t); const bm = await createImageBitmap(await (await fetch(u)).blob()); if (bm.width < 200 && bm.height < 200) continue; const sc = Math.min(1, 1024 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = bm.width * sc; c.height = bm.height * sc; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height); pics.push({ slide: im.slide, data: c.toDataURL('image/jpeg', 0.72).split(',')[1] }); } catch {}
+  }
+  return (OFFTXT[fid] = { text: parts.join('\n\n').slice(0, 120000), pics });
+}
+const OASK = { type: 'object', properties: { jawaban: { type: 'string' }, slide: { type: 'array', items: { type: 'integer' } } }, required: ['jawaban'] };
+async function officeAsk(z, kind, f, q) {
+  if (AIPROV === 'gemini' ? !(await ensureGemKey()) : !(await ensureClaudeKey())) return;
+  const bz = busy('Membaca isi ' + (kind === 'pptx' ? 'slide' : 'dokumen') + '…');
+  try {
+    const C = await officeContent(z, kind, f.id);
+    const head = `Berikut isi file "${f.name}" (${kind === 'pptx' ? 'presentasi' : 'dokumen'}). Teks per slide di bawah; gambar slide terlampir (berlabel nomor slide) — baca juga teks/diagram di dalam gambar.\n\n${C.text}\n\n---\nPengguna: residen kardiologi. Tugas: ${q}\nJawab dalam Bahasa Indonesia yang jelas dan ringkas (boleh poin-poin "- ", istilah medis boleh Inggris). Jangan pakai markdown tebal/judul (#, **). Sebutkan nomor slide sumber dalam teks bila relevan, mis. (slide 5). Isi "slide" dengan nomor slide yang dipakai.`;
+    bz.set((AIPROV === 'gemini' ? 'Gemini' : 'Claude') + ' sedang membaca…');
+    let r;
+    if (AIPROV === 'gemini') r = await gemJSON([{ text: head }, ...C.pics.flatMap((p) => [{ text: '[Gambar dari slide ' + p.slide + ']' }, { inline_data: { mime_type: 'image/jpeg', data: p.data } }])], OASK, bz);
+    else r = await claudeJSON([...C.pics.slice(0, 12).flatMap((p) => [{ type: 'text', text: '[Gambar dari slide ' + p.slide + ']' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.data } }]), { type: 'text', text: head }], OASK);
+    bz.close(); officeAnswer(f, q, r);
+  } catch (e) { bz.close(); if (e.message !== 'Dibatalkan') alertBox({ title: 'AI belum bisa menjawab', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
+}
+function officeAnswer(f, q, r) {
+  const txt = String(r.jawaban || '').trim();
+  const ov = overlay(`<div class="jrv"><div class="jrh"><button data-x>Tutup</button><b>✨ Jawaban AI</b><button data-ins class="b">Tempel</button></div><div class="jrs"><p class="jri" style="margin:12px 16px 4px">${esc(q)}</p><div class="group" style="padding:12px 16px;white-space:pre-wrap;line-height:1.5;font-size:15.5px;user-select:text">${esc(txt)}</div><p class="jri" style="margin:6px 16px 20px">Sumber: ${esc(f.name)}${(r.slide || []).length ? ' · slide ' + r.slide.join(', ') : ''} · cek ulang sebelum dipakai.</p><div class="group"><button class="srow" data-cp><span class="lb">Salin teks</span></button></div></div></div>`);
+  ov.style.zIndex = 85;
+  ov.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-x]')) return ov.close();
+    if (e.target.closest('[data-cp]')) { try { await navigator.clipboard.writeText(txt); toast('Disalin'); } catch { toast('Tidak bisa menyalin'); } return; }
+    if (e.target.closest('[data-ins]')) {
+      if (!S.note) return toast('Buka catatan dulu');
+      ov.close(); restoreSel();
+      const lines = txt.split('\n').map((l) => l.trim()).filter(Boolean);
+      const html = `<div><b>✨ ${esc(q.length > 60 ? q.slice(0, 60) + '…' : q)}</b> <span style="color:#8e8e93">(${esc(f.name)})</span></div>` + (lines.some((l) => /^[-•*]\s/.test(l)) ? `<ul>${lines.map((l) => `<li>${esc(l.replace(/^[-•*]\s*/, ''))}</li>`).join('')}</ul>` : lines.map((l) => `<div>${esc(l)}</div>`).join('')) + '<div><br></div>';
+      insertBlocks(html); onEdit(); flushSave(); toast('Ditempel ke catatan ✓');
+    }
   });
 }
 /* ---- tangkap layar slide/halaman + potong + tempel otomatis ---- */
