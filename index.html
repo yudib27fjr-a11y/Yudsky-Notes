@@ -771,7 +771,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v132';
+const APP_VERSION = 'v133';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -796,9 +796,9 @@ const DB = (() => {
       r.onerror = () => { DB_ERR = (r.error && r.error.name) || 'error'; res(false); };
     } catch { res(false); }
   });
-  const tx = (store, mode, fn) => new Promise((res0) => {
+  const tx = (store, mode, fn, tmo = 10000) => new Promise((res0) => {
     let done = false; const res = (v) => { if (!done) { done = true; res0(v); } };
-    setTimeout(() => { if (!done) { DB_LASTERR = 'lambat'; ERRLOG.push('penyimpanan lambat: ' + store + ' ' + mode); res(null); } }, 10000);
+    setTimeout(() => { if (!done) { DB_LASTERR = 'lambat'; ERRLOG.push('penyimpanan lambat: ' + store + ' ' + mode); res(null); } }, tmo);
     if (!db) return res(null);
     try { const t = mode === 'readwrite' ? db.transaction(store, mode, { durability: 'strict' }) : db.transaction(store, mode); const out = fn(t.objectStore(store)); t.oncomplete = () => res(out ? out.result : true); t.onerror = () => { DB_LASTERR = (t.error && t.error.name) || 'error'; res(null); }; t.onabort = () => { DB_LASTERR = (t.error && t.error.name) || 'abort'; res(null); }; try { t.commit && t.commit(); } catch {} }
     catch { res(null); }
@@ -811,10 +811,32 @@ const DB = (() => {
     delNote: (id) => tx('notes', 'readwrite', (s) => s.delete(id)),
     getMeta: (k) => tx('meta', 'readonly', (s) => s.get(k)),
     setMeta: (k, v) => tx('meta', 'readwrite', (s) => s.put(v, k)),
-    putFile: (f) => tx('files', 'readwrite', (s) => s.put(f)),
-    getFile: (id) => tx('files', 'readonly', (s) => s.get(id)),
-    delFile: (id) => tx('files', 'readwrite', (s) => s.delete(id)),
-    fileKeys: () => tx('files', 'readonly', (s) => s.getAllKeys()),
+    // file besar (video panjang) disimpan per potongan 24 MB, tiap potongan boleh lama — tidak gagal karena batas 10 detik
+    putFile: async (f, prog) => {
+      const b = f && f.blob, CH = 24 * 1048576;
+      if (!b || b.size <= CH) return tx('files', 'readwrite', (s) => s.put(f), 120000);
+      const n = Math.ceil(b.size / CH);
+      for (let k = 0; k < n; k++) {
+        prog && prog(k / n);
+        const part = b.slice(k * CH, Math.min(b.size, (k + 1) * CH), b.type);
+        const ok = await tx('files', 'readwrite', (s) => s.put({ id: f.id + '#' + k, part: 1, blob: part }), 180000);
+        if (!ok) { for (let j = 0; j <= k; j++) await tx('files', 'readwrite', (s) => s.delete(f.id + '#' + j)); return null; }
+      }
+      prog && prog(1);
+      return tx('files', 'readwrite', (s) => s.put({ ...f, blob: null, chunks: n }), 60000);
+    },
+    getFile: async (id) => {
+      const r = await tx('files', 'readonly', (s) => s.get(id), 60000);
+      if (!r || !r.chunks) return r;
+      const parts = []; for (let k = 0; k < r.chunks; k++) { const p = await tx('files', 'readonly', (s) => s.get(id + '#' + k), 60000); if (!p) return { ...r, blob: null, broken: 1 }; parts.push(p.blob); }
+      return { ...r, blob: new Blob(parts, { type: r.type }) };
+    },
+    delFile: async (id) => {
+      const r = await tx('files', 'readonly', (s) => s.get(id));
+      if (r && r.chunks) for (let k = 0; k < r.chunks; k++) await tx('files', 'readwrite', (s) => s.delete(id + '#' + k));
+      return tx('files', 'readwrite', (s) => s.delete(id));
+    },
+    fileKeys: async () => ((await tx('files', 'readonly', (s) => s.getAllKeys(), 30000)) || []).filter((k) => !String(k).includes('#')),
   };
 })();
 
@@ -1823,7 +1845,9 @@ function figureHTML(rec) {
 async function addFileRecord(file, pic, dur) {
   if (!pic) toast('Menyimpan ' + (file.name || 'lampiran') + '…');
   const rec = { dur, pic: !!pic, id: 'a' + uid(), name: file.name || (file.type.startsWith('video/') ? 'Video.mp4' : 'File'), type: file.type || 'application/octet-stream', size: file.size, blob: file, at: Date.now() };
-  const ok = await DB.putFile(rec);
+  let bz = null; if (file.size > 24 * 1048576) { bz = busy('Menyimpan ' + fmtSize(file.size) + '…'); try { await navigator.storage?.persist?.(); } catch {} }
+  const ok = await DB.putFile(rec, bz ? (x) => bz.set('Menyimpan ' + (file.name || 'video') + ' · ' + Math.round(x * 100) + '%') : null);
+  bz && bz.close();
   if (!ok) { if (DB_LASTERR === 'QuotaExceededError') storageFullWarn(); else alertBox({ title: 'Gagal menyimpan lampiran', msg: (file.name || 'File') + ' (' + fmtSize(file.size) + ') belum bisa disimpan (' + DB_LASTERR + '). Coba lagi sebentar.', buttons: [{ t: 'OK', b: 1 }] }); return; }
   insertBlocks(figureHTML(rec));
   await hydrate(); onEdit();
@@ -1840,7 +1864,8 @@ async function addFiles(files) {
   for (const file of files) {
     const isImg = file.type.startsWith('image/') || (!file.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || ''));
     if (isImg && !/gif|svg/.test(file.type)) { await insertImage(file); continue; }
-    if (file.size > 500 * 1048576) { toast('“' + file.name + '” terlalu besar (maks 500 MB)'); continue; }
+    if (file.size > 2048 * 1048576) { toast('“' + file.name + '” terlalu besar (maks 2 GB)'); continue; }
+    try { const est = await navigator.storage?.estimate?.(); if (est && est.quota && est.quota - est.usage < file.size * 1.1) { await alertBox({ title: 'Memori aplikasi tidak cukup', msg: '“' + file.name + '” (' + fmtSize(file.size) + ') butuh ruang lebih besar dari sisa memori aplikasi (' + fmtSize(Math.max(0, est.quota - est.usage)) + '). Kosongkan memori HP atau hapus video lama, lalu coba lagi.', buttons: [{ t: 'OK', b: 1 }] }); continue; } } catch {}
     await addFileRecord(file);
   }
   } finally { nextSize = ''; }
