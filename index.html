@@ -646,6 +646,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .pip.side{top:0!important;bottom:0;left:0!important;right:auto;border-radius:0;display:flex;flex-direction:column;justify-content:center;background:#111;padding-left:env(safe-area-inset-left)}
 .pipside #pNote{left:var(--pipw,55vw);border-left:.5px solid var(--sep)}
 .pipside .pip [data-sz]{display:none}
+.recbar [data-tx]{width:30px;padding:0;background:none;opacity:.45}.recbar [data-tx].on{opacity:1;background:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
@@ -771,7 +772,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v133';
+const APP_VERSION = 'v134';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1852,6 +1853,7 @@ async function addFileRecord(file, pic, dur) {
   insertBlocks(figureHTML(rec));
   await hydrate(); onEdit();
   if (isPdfRec(rec)) { flushSave(); bookOnAttach(rec, S.note); }
+  return rec.id;
 }
 async function addFiles(files) {
   if (!S.note) return;
@@ -1905,6 +1907,26 @@ for (const id of ['#fFoto', '#fVideo', '#fCam', '#fVidCam', '#fAny']) $(id).addE
 /* ---- rekam suara ---- */
 const fmtDur = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 const AUD = { el: null, fig: null };
+// rekaman -> teks (Gemini mendengar audio), hasil disisipkan di bawah kartu rekaman
+async function audTranscribe(fid, quiet) {
+  if (!GEMKEY && !(await ensureGemKey())) return;
+  const f = await DB.getFile(fid); if (!f || !f.blob) return toast('Rekaman tidak ditemukan');
+  const bz = quiet ? null : busy('Mengubah suara jadi teks…');
+  if (quiet) toast('📝 Mengubah rekaman jadi teks di latar…');
+  try {
+    const mime = (f.type || 'audio/webm').split(';')[0];
+    const part = await gemPart(f.blob, f.name, mime);
+    const d = await gemJSON([part, { text: 'Transkripsikan rekaman ini secara lengkap dan setia (verbatim, rapikan sedikit kata pengisi seperti "eh", "anu"). Bahasa campur Indonesia/Inggris sesuai yang diucapkan; istilah medis/kardiologi ditulis benar (mis. NSTEMI, LVEF, PCI). Bagi per paragraf ±1 menit, awali tiap paragraf dengan penanda waktu [mm:ss]. Bila ada beberapa pembicara, tandai "Pembicara 1/2". Lalu buat ringkasan 3–8 poin penting. Jika tidak ada suara jelas, isi transkrip dengan "(tidak ada ucapan yang jelas)".' }],
+      { type: 'object', properties: { transkrip: { type: 'string' }, ringkasan: { type: 'array', items: { type: 'string' } } }, required: ['transkrip'] }, bz);
+    const fig = ed.querySelector(`figure[data-fid="${fid}"]`);
+    const paras = String(d.transkrip || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
+    const html = `<div><b>📝 Transkrip</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${paras.map((x) => `<div>${esc(x)}</div>`).join('')}${(d.ringkasan || []).length ? `<div><b>Ringkasan</b></div><ul>${d.ringkasan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div><br></div>`;
+    if (fig && fig.isConnected) { const t = document.createElement('div'); t.innerHTML = html; let after = fig; [...t.childNodes].forEach((nd) => { after.after(nd); after = nd; }); }
+    else { const n = Object.values(S.notes).find((x) => String(x.html || '').includes(fid)); if (n) { n.html = String(n.html).replace(new RegExp(`(<figure[^>]*data-fid="${fid}"[\\s\\S]*?</figure>)`), '$1' + html); n.updatedAt = Date.now(); await saveNote(n); } }
+    onEdit(); flushSave(); toast('📝 Transkrip selesai ✓');
+  } catch (e) { if (e.message !== 'Dibatalkan') alertBox({ title: 'Belum bisa jadi teks', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
+  finally { bz && bz.close(); }
+}
 async function audTap(fig, e) {
   const bar = e.target.closest('.apbar');
   if (AUD.fig !== fig) {
@@ -1935,7 +1957,7 @@ async function recAudio() {
   // bilah rekam kecil mengambang — bisa sambil mengetik
   const nid = S.note;
   const ov = document.createElement('div'); ov.className = 'recbar';
-  ov.innerHTML = `<span class="rdot"></span><span class="rect">0:00</span><canvas width="120" height="40"></canvas><button data-pause aria-label="Jeda"><i class="rpz"></i></button><button data-done>Selesai</button><button data-cancel aria-label="Batal">✕</button>`;
+  ov.innerHTML = `<span class="rdot"></span><span class="rect">0:00</span><canvas width="120" height="40"></canvas><button data-tx class="${FVIEW.autoTx === 0 ? '' : 'on'}" aria-label="Otomatis jadi teks">📝</button><button data-pause aria-label="Jeda"><i class="rpz"></i></button><button data-done>Selesai</button><button data-cancel aria-label="Batal">✕</button>`;
   document.body.appendChild(ov); REC = ov; document.body.classList.add('recording');
   ov.addEventListener('pointerdown', (e) => e.preventDefault()); // fokus & kursor tetap di catatan
   let el = 0, t0 = Date.now(), raf, ac, an, done = false;
@@ -1951,6 +1973,7 @@ async function recAudio() {
   const finish = () => new Promise((res) => { mr.onstop = res; if (mr.state !== 'inactive') mr.stop(); else res(); });
   mr.start(1000); lock(); toast('Merekam — silakan tetap mengetik');
   ov.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-tx]')) { FVIEW.autoTx = FVIEW.autoTx === 0 ? 1 : 0; DB.setMeta('fview', FVIEW); e.target.closest('[data-tx]').classList.toggle('on', FVIEW.autoTx !== 0); toast(FVIEW.autoTx !== 0 ? '📝 Selesai rekam → otomatis jadi teks' : 'Otomatis jadi teks: mati'); return; }
     if (e.target.closest('[data-pause]')) {
       const b = e.target.closest('[data-pause]');
       if (mr.state === 'recording') { mr.pause(); el += Date.now() - t0; ov.classList.add('paused'); }
@@ -1971,8 +1994,9 @@ async function recAudio() {
       const file = new File(chunks, nm, { type });
       if (!file.size) return toast('Rekaman kosong');
       if (S.note !== nid) { await openNote(nid); placeCaretEnd(); saveSel(); }
-      restoreSel(); await addFileRecord(file, false, secs); flushSave();
+      restoreSel(); const fidNew = await addFileRecord(file, false, secs); flushSave();
       toast('Rekaman ' + fmtDur(secs) + ' tersimpan');
+      if (FVIEW.autoTx !== 0 && fidNew && secs >= 3) { if (GEMKEY) audTranscribe(fidNew, true); else toast('Isi kunci Gemini di Pengaturan agar rekaman otomatis jadi teks'); }
     }
   });
 }
@@ -2392,6 +2416,7 @@ ed.addEventListener('click', async (e) => {
     if (j === 6) { fig.nextElementSibling?.matches('div') && !fig.nextElementSibling.textContent.trim() && fig.nextElementSibling.remove(); fig.remove(); onEdit(); }
     return;
   }
+  if (/^audio\//.test(f.type || '')) { const a = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: '📝 Jadikan Teks (AI)' }, { t: 'Lainnya…' }] }); if (a === 0) return audTranscribe(f.id); if (a !== 1) return; }
   const i = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: 'Buka' }, { t: 'Simpan ke HP' }, ...(ed.contentEditable === 'true' ? [{ t: 'Hapus Lampiran', des: 1 }] : [])] });
   if (i === 0 && !/^(image|video|audio|text)\//.test(f.type || '') ) return openWith(f);
   if (i === 0 || i === 1) {
