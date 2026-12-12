@@ -614,6 +614,12 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .aiadd,.aisend{width:36px;height:36px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;flex:none;margin-bottom:2px}
 .aiadd{background:var(--fill);color:var(--ink)}.aisend{background:var(--tint);color:#000}.aisend:disabled{opacity:.35}.aisend.stop{background:var(--ink);color:var(--bg)}
 .aiadd .ic,.aisend .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.minb{font-size:22px!important;line-height:1;padding:0 4px}
+.minchip{position:fixed;right:12px;z-index:65;display:flex;align-items:center;gap:10px;max-width:min(78vw,330px);padding:9px 8px 9px 12px;border-radius:16px;background:rgba(44,44,46,.96);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:none;animation:mcin .22s ease-out}
+@keyframes mcin{from{transform:translateY(20px) scale(.9);opacity:0}}
+.minchip .mci{font-size:24px;flex:none}.minchip .mct{display:flex;flex-direction:column;min-width:0}
+.minchip b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.minchip small{font-size:11.5px;opacity:.7;white-space:nowrap}
+.minchip .mcx{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:13px}
 </style>
 </head>
 <body>
@@ -2278,9 +2284,10 @@ async function openWith(f) { try { const file = new File([f.blob], f.name, { typ
 async function officeView(fid) {
   const f = await DB.getFile(fid); if (!f) return toast('File tidak ditemukan di HP ini');
   const kind = officeKind(f);
-  const ov = overlay(`<div class="ofv"><div class="ofvt"><button data-x>✕</button><span class="ofvn">${esc(f.name)}</span><button data-zm>🔍</button><button data-w>Buka di…</button></div><div class="ofvb"><div class="ofbox"><div class="oload">Membuka…</div></div></div></div>`);
+  const ov = overlay(`<div class="ofv"><div class="ofvt"><button data-x>✕</button><button data-min aria-label="Kecilkan" class="minb">⌄</button><span class="ofvn">${esc(f.name)}</span><button data-zm>🔍</button><button data-w>Buka di…</button></div><div class="ofvb"><div class="ofbox"><div class="oload">Membuka…</div></div></div></div>`);
   let z = null, ctl = null;
-  ov.addEventListener('click', (e) => { if (e.target.closest('[data-zm]')) { $('.ofbox', ov).classList.toggle('zoom'); return; } if (e.target.closest('[data-x]')) { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} } if (e.target.closest('[data-w]')) openWith(f); });
+  const closeAll = () => { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} };
+  ov.addEventListener('click', (e) => { if (e.target.closest('[data-min]')) { ovMinimize(ov, { t: f.name, icon: kind === 'pptx' ? '📊' : '📝' }, kind === 'pptx' ? 'Slide · ketuk untuk buka' : 'Dokumen · ketuk untuk buka', closeAll); return; } if (e.target.closest('[data-zm]')) { $('.ofbox', ov).classList.toggle('zoom'); return; } if (e.target.closest('[data-x]')) { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} } if (e.target.closest('[data-w]')) openWith(f); });
   try {
     z = await zipOpen(f.blob); const box = $('.ofbox', ov);
     if (kind === 'pptx') { ctl = await pptxRender(z, box); $('.ofvn', ov).textContent = f.name + ' · ' + ctl.n + ' slide'; }
@@ -2478,7 +2485,7 @@ async function bookView(fid, page) {
   const pj = await loadPdfJs();
   const doc = await pj.getDocument({ data: new Uint8Array(await f.blob.arrayBuffer()) }).promise;
   let p = Math.min(Math.max(1, page || 1), doc.numPages), zoom = 1;
-  const ov = overlay(`<div class="bkv"><div class="bkvt"><button data-x>✕</button><span class="bkvn"></span><button data-z>Perbesar</button></div><div class="bkvc"><canvas></canvas></div><div class="bkvb"><button data-d="-1">‹ Sebelumnya</button><button data-go>Ke hlm…</button><button data-d="1">Berikutnya ›</button></div></div>`);
+  const ov = overlay(`<div class="bkv"><div class="bkvt"><button data-x>✕</button><button data-min aria-label="Kecilkan" class="minb">⌄</button><span class="bkvn"></span><button data-z>Perbesar</button></div><div class="bkvc"><canvas></canvas></div><div class="bkvb"><button data-d="-1">‹ Sebelumnya</button><button data-go>Ke hlm…</button><button data-d="1">Berikutnya ›</button></div></div>`);
   const cv = $('canvas', ov), box = $('.bkvc', ov); let task = null;
   const draw = async () => {
     $('.bkvn', ov).textContent = bookTitle(f.name).slice(0, 28) + ' · ' + p + '/' + doc.numPages;
@@ -2490,6 +2497,7 @@ async function bookView(fid, page) {
   draw();
   ov.addEventListener('click', async (e) => {
     if (e.target.closest('[data-x]')) { ov.close(); try { doc.destroy(); } catch {} return; }
+    if (e.target.closest('[data-min]')) { ovMinimize(ov, { t: bookTitle(f.name), icon: '📕' }, 'Hlm ' + p + '/' + doc.numPages + ' · ketuk untuk buka', () => { ov.close(); try { doc.destroy(); } catch {} }); return; }
     const d = e.target.closest('[data-d]'); if (d) { const np = p + +d.dataset.d; if (np >= 1 && np <= doc.numPages) { p = np; draw(); } }
     if (e.target.closest('[data-z]')) { zoom = zoom === 1 ? 2 : 1; e.target.textContent = zoom === 1 ? 'Perbesar' : 'Perkecil'; draw(); }
     if (e.target.closest('[data-go]')) { const r = await alertBox({ title: 'Ke halaman', input: String(p), buttons: [{ t: 'Batal' }, { t: 'Buka', b: 1 }] }); const n = parseInt(r.value, 10); if (r.btn === 1 && n >= 1 && n <= doc.numPages) { p = n; draw(); } }
@@ -3617,6 +3625,26 @@ function showLockScreen() {
   }); }
 
 /* ================= dialog ala iOS ================= */
+// kecilkan penampil jadi gelembung mengambang; ketuk untuk buka lagi, ✕ untuk tutup
+const MINS = [];
+function ovMinimize(ov, label, sub, onClose) {
+  ov.style.display = 'none';
+  const c = document.createElement('div'); c.className = 'minchip';
+  c.innerHTML = `<span class="mci">${label.icon || '📄'}</span><span class="mct"><b>${esc(label.t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><button class="mcx" aria-label="Tutup">✕</button>`;
+  document.body.appendChild(c); MINS.push(c); layoutMins();
+  // seret untuk pindah posisi
+  let d = null, moved = false;
+  c.addEventListener('pointerdown', (e) => { if (e.target.closest('.mcx')) return; d = { y: e.clientY, b: parseFloat(c.style.bottom) || 0 }; moved = false; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => { if (!d) return; const dy = e.clientY - d.y; if (Math.abs(dy) > 6) moved = true; if (moved) { c.style.bottom = Math.max(70, Math.min(innerHeight - 140, d.b - dy)) + 'px'; c.dataset.pinned = 1; } });
+  c.addEventListener('pointerup', () => { d = null; });
+  const drop = () => { c.remove(); MINS.splice(MINS.indexOf(c), 1); layoutMins(); };
+  c.addEventListener('click', (e) => {
+    if (moved) return;
+    if (e.target.closest('.mcx')) { drop(); onClose(); return; }
+    drop(); ov.style.display = '';
+  });
+}
+function layoutMins() { MINS.forEach((c, i) => { if (!c.dataset.pinned) c.style.bottom = `calc(${86 + i * 62}px + env(safe-area-inset-bottom))`; }); }
 function overlay(html) {
   const ov = document.createElement('div'); ov.className = 'ov'; ov.style.zIndex = 62; ov.innerHTML = html;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('show'));
