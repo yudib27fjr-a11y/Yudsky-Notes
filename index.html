@@ -683,7 +683,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <section class="page off" id="pJaga">
  <header class="nav"><div class="navrow">
   <button class="nb back" data-back><svg class="ic" viewBox="0 0 13 22"><path d="M11 2L2 11l9 9"/></svg>Folder</button>
-  <div class="navtitle">Jadwal Jaga</div><span style="width:44px"></span>
+  <div class="navtitle">Jadwal Jaga</div><button class="nb" id="bJagaAI" aria-label="Tanya AI" style="width:44px;color:var(--tint)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z"/></svg></button>
  </div></header>
  <div class="scroll" id="sJaga"><h1 class="ltitle">Jadwal Jaga</h1><div id="jagaBody"></div></div>
 </section>
@@ -712,7 +712,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
   <div id="notes"></div>
  </div>
  <footer class="tb"><div class="tbrow">
-  <div class="tbrow normbar" style="width:100%"><button class="nb" id="bListNewF" aria-label="Folder baru di sini"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><div class="tbmid" id="lCount"></div>
+  <div class="tbrow normbar" style="width:100%"><button class="nb" id="bListNewF" aria-label="Folder baru di sini"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><button class="nb" id="bListAI" aria-label="Tanya AI" style="font-size:15px;font-weight:600;gap:3px;display:flex;align-items:center"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z"/></svg>Tanya AI</button><div class="tbmid" id="lCount" style="display:none"></div>
   <button class="nb compose" aria-label="Catatan baru"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.7.9.9-3.7z"/></svg></button></div>
   <div class="tbrow selbar" style="width:100%"><button class="nb" id="bSelMove">Pindahkan</button><div class="tbmid" id="selCount"></div><button class="nb" id="bSelDel" style="color:var(--red)">Hapus</button></div>
  </div></footer>
@@ -741,6 +741,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
   <button class="nb" id="bCheck" aria-label="Daftar periksa"><svg class="ic" viewBox="0 0 24 24"><circle cx="5.5" cy="7" r="2.5"/><circle cx="5.5" cy="17" r="2.5"/><path d="M4.4 7l.8.8 1.6-1.6"/><path d="M11 7h9M11 17h9"/></svg></button>
   <button class="nb" id="bFmt" aria-label="Format"><svg class="ic" viewBox="0 0 28 24" style="width:30px"><path d="M2 19L8 4l6 15M4.2 14h7.6"/><path d="M24.5 19v-6.2a3.3 3.3 0 0 0-6.2-1.5M24.5 15.5c-1-.6-2.3-.8-3.5-.6-1.8.3-3 1.2-3 2.5 0 1.3 1.1 2 2.5 2 1.9 0 4-1.3 4-3.9"/></svg></button>
   <button class="nb" id="bTable" aria-label="Tabel"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.2 4.5v15M14.8 4.5v15"/></svg></button>
+  <button class="nb" id="bNoteAI" aria-label="Tanya AI" style="color:var(--tint)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 3.4 7.4 9 9-5.6 1.6-8.4 4.4-9 9-.6-4.6-3.4-7.4-9-9 5.6-1.6 8.4-4.4 9-9z"/></svg></button>
   <button class="nb" id="bAttach" aria-label="Lampirkan"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11.5l-7.6 7.6a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg></button>
   <button class="nb compose" aria-label="Catatan baru"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/><path d="M17.6 3.6a2 2 0 0 1 2.8 2.8L12 14.8l-3.7.9.9-3.7z"/></svg></button>
  </div></footer>
@@ -770,7 +771,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v131';
+const APP_VERSION = 'v132';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1907,7 +1908,7 @@ async function recAudio() {
   const chunks = []; mr.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
   let wl = null; const lock = async () => { try { wl = await navigator.wakeLock?.request('screen'); } catch {} };
   // bilah rekam kecil mengambang — bisa sambil mengetik
-  const nid = S.note.id;
+  const nid = S.note;
   const ov = document.createElement('div'); ov.className = 'recbar';
   ov.innerHTML = `<span class="rdot"></span><span class="rect">0:00</span><canvas width="120" height="40"></canvas><button data-pause aria-label="Jeda"><i class="rpz"></i></button><button data-done>Selesai</button><button data-cancel aria-label="Batal">✕</button>`;
   document.body.appendChild(ov); REC = ov; document.body.classList.add('recording');
@@ -1944,7 +1945,7 @@ async function recAudio() {
       const d = new Date(), nm = 'Rekaman ' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0') + '.' + ext;
       const file = new File(chunks, nm, { type });
       if (!file.size) return toast('Rekaman kosong');
-      if (!S.note || S.note.id !== nid) { await openNote(nid); placeCaretEnd(); saveSel(); }
+      if (S.note !== nid) { await openNote(nid); placeCaretEnd(); saveSel(); }
       restoreSel(); await addFileRecord(file, false, secs); flushSave();
       toast('Rekaman ' + fmtDur(secs) + ' tersimpan');
     }
@@ -3051,6 +3052,18 @@ for (const [lab, key, fn] of [['#qF', 'qF', renderSearchAll], ['#qL', 'qL', rend
 
 /* ================= cadangan: ekspor / impor ================= */
 $('#bAI').onclick = () => openAI();
+$('#bListAI').onclick = () => openAI();
+$('#bJagaAI').onclick = () => openAI();
+$('#bNoteAI').onclick = async () => {
+  if (!S.note) return openAI();
+  flushSave(); const extra = [];
+  const figs = $$('figure.file', ed); if (figs.length) {
+    const bz = busy('Membaca lampiran…');
+    try { for (const fg of figs.slice(0, 6)) { const f = await DB.getFile(fg.dataset.fid); const k = f && officeKind(f); if (!k) continue; const z = await zipOpen(f.blob); const C = await officeContent(z, k, f.id); try { z.free(); } catch {} if (C.text.trim()) extra.push({ id: uid(), kind: 'text', name: f.name, text: C.text.slice(0, 150000) }); } } catch {}
+    bz.close();
+  }
+  openAI({ note: S.note, noteObj: { ...(S.notes[S.note] || {}), html: ed.innerHTML }, extra });
+};
 $('#bMenu').onclick = () => { renderSettings(); $('#sSet').scrollTop = 0; push('settings'); };
 const SIC = (color, path) => `<span class="sic" style="background:${color}"><svg class="ic" viewBox="0 0 24 24"><path d="${path}"/></svg></span>`;
 async function renderSettings() {
@@ -5501,7 +5514,8 @@ async function openAI(opt = {}) {
     const lk = b('.aimd a'); if (lk) { e.preventDefault(); window.open(lk.href, '_blank', 'noopener'); }
   });
   ta.addEventListener('input', () => { ta.style.height = ''; ta.style.height = Math.min(140, ta.scrollHeight) + 'px'; sendState(); });
-  if (opt.note && S.notes[opt.note]) { const n = S.notes[opt.note]; pend.push({ id: uid(), kind: 'note', name: n.title || 'Catatan', text: aiNoteText(n).slice(0, 200000) }); }
+  if (opt.note && (S.notes[opt.note] || opt.noteObj)) { const n = S.notes[opt.note] || opt.noteObj; pend.push({ id: uid(), kind: 'note', name: n.title || 'Catatan', text: aiNoteText(n).slice(0, 200000) }); }
+  for (const x of opt.extra || []) pend.push(x);
   draw(); drawPend();
   if (!(AIPROV === 'gemini' ? GEMKEY : CLKEY)) setTimeout(() => (AIPROV === 'gemini' ? ensureGemKey() : ensureClaudeKey()), 350);
   else setTimeout(() => ta.focus(), 300);
