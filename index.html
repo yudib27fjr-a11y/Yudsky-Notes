@@ -647,6 +647,10 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .pipside #pNote{left:var(--pipw,55vw);border-left:.5px solid var(--sep)}
 .pipside .pip [data-sz]{display:none}
 .recbar [data-tx]{width:30px;padding:0;background:none;opacity:.45}.recbar [data-tx].on{opacity:1;background:rgba(255,255,255,.14)}
+#ed details.txd{margin:6px 0 4px;border-radius:10px;background:var(--fill);padding:8px 12px;font-size:.92em;color:var(--sec)}
+#ed details.txd summary{color:var(--tint);font-weight:600;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none}
+#ed details.txd summary::before{content:"▸ ";}#ed details.txd[open] summary::before{content:"▾ ";}
+#ed details.txd p{margin:8px 0 0;color:var(--ink);user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -772,7 +776,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v134';
+const APP_VERSION = 'v135';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1910,20 +1914,28 @@ const AUD = { el: null, fig: null };
 // rekaman -> teks (Gemini mendengar audio), hasil disisipkan di bawah kartu rekaman
 async function audTranscribe(fid, quiet) {
   if (!GEMKEY && !(await ensureGemKey())) return;
-  const f = await DB.getFile(fid); if (!f || !f.blob) return toast('Rekaman tidak ditemukan');
-  const bz = quiet ? null : busy('Mengubah suara jadi teks…');
-  if (quiet) toast('📝 Mengubah rekaman jadi teks di latar…');
+  const f = await DB.getFile(fid); if (!f || !f.blob) return toast('File tidak ditemukan');
+  const isVid = /^video\//.test(f.type || '') || /\.(mp4|mov|3gp|webm)$/i.test(f.name || '');
+  if (f.blob.size > 1900 * 1048576) return alertBox({ title: 'File terlalu besar', msg: 'Maksimal ±1,9 GB untuk diubah jadi teks.', buttons: [{ t: 'OK', b: 1 }] });
+  const bz = quiet ? null : busy(isVid ? 'Mengunggah video & mendengarkan suaranya…' : 'Mengubah suara jadi teks…');
+  if (quiet) toast('📝 Merangkum rekaman di latar…');
   try {
-    const mime = (f.type || 'audio/webm').split(';')[0];
+    const mime = (f.type || (isVid ? 'video/mp4' : 'audio/webm')).split(';')[0];
     const part = await gemPart(f.blob, f.name, mime);
-    const d = await gemJSON([part, { text: 'Transkripsikan rekaman ini secara lengkap dan setia (verbatim, rapikan sedikit kata pengisi seperti "eh", "anu"). Bahasa campur Indonesia/Inggris sesuai yang diucapkan; istilah medis/kardiologi ditulis benar (mis. NSTEMI, LVEF, PCI). Bagi per paragraf ±1 menit, awali tiap paragraf dengan penanda waktu [mm:ss]. Bila ada beberapa pembicara, tandai "Pembicara 1/2". Lalu buat ringkasan 3–8 poin penting. Jika tidak ada suara jelas, isi transkrip dengan "(tidak ada ucapan yang jelas)".' }],
-      { type: 'object', properties: { transkrip: { type: 'string' }, ringkasan: { type: 'array', items: { type: 'string' } } }, required: ['transkrip'] }, bz);
-    const fig = ed.querySelector(`figure[data-fid="${fid}"]`);
+    bz && bz.set('AI sedang mendengarkan & merangkum…');
+    const d = await gemJSON([part, { text: `Ini ${isVid ? 'video (abaikan gambar, fokus pada SUARA/ucapan)' : 'rekaman suara'} dari residen kardiologi (kuliah, tutorial, visite, atau diskusi).
+1) "rangkuman": rangkum isinya per topik — tiap topik berisi poin-poin penting yang jelas dan berguna untuk belajar (definisi, angka/kriteria, tatalaksana, mnemonic, pertanyaan dosen & jawabannya). Bahasa Indonesia, istilah medis ditulis benar (NSTEMI, LVEF, ATN, CKD, dst.). Jangan bertele-tele.
+2) "transkrip": transkrip lengkap & setia (rapikan "eh/anu"), istilah medis ditulis benar. Gabungkan per paragraf ±1 menit (BUKAN per kalimat); awali tiap paragraf dengan [mm:ss]. Pisahkan paragraf dengan baris baru. Bila ada beberapa pembicara tandai "Dosen:/Residen:" atau "Pembicara 1/2".
+Jika tidak ada ucapan jelas, isi transkrip "(tidak ada ucapan yang jelas)" dan rangkuman kosong.` }],
+      { type: 'object', properties: { rangkuman: { type: 'array', items: { type: 'object', properties: { topik: { type: 'string' }, poin: { type: 'array', items: { type: 'string' } } }, required: ['topik', 'poin'] } }, transkrip: { type: 'string' } }, required: ['rangkuman', 'transkrip'] },
+      bz, isVid ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : undefined);
     const paras = String(d.transkrip || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
-    const html = `<div><b>📝 Transkrip</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${paras.map((x) => `<div>${esc(x)}</div>`).join('')}${(d.ringkasan || []).length ? `<div><b>Ringkasan</b></div><ul>${d.ringkasan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<div><br></div>`;
+    const sum = (d.rangkuman || []).map((t) => `<div><b>${esc(t.topik)}</b></div><ul>${(t.poin || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+    const html = `<div><b>📝 Rangkuman</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${sum || '<div>(tidak ada ringkasan)</div>'}<details class="txd" contenteditable="false"><summary>Teks lengkap · ${paras.length} paragraf — ketuk untuk buka/tutup</summary>${paras.map((x) => `<p>${esc(x)}</p>`).join('')}</details><div><br></div>`;
+    const fig = ed.querySelector(`figure[data-fid="${fid}"]`);
     if (fig && fig.isConnected) { const t = document.createElement('div'); t.innerHTML = html; let after = fig; [...t.childNodes].forEach((nd) => { after.after(nd); after = nd; }); }
     else { const n = Object.values(S.notes).find((x) => String(x.html || '').includes(fid)); if (n) { n.html = String(n.html).replace(new RegExp(`(<figure[^>]*data-fid="${fid}"[\\s\\S]*?</figure>)`), '$1' + html); n.updatedAt = Date.now(); await saveNote(n); } }
-    onEdit(); flushSave(); toast('📝 Transkrip selesai ✓');
+    onEdit(); flushSave(); toast('📝 Rangkuman selesai ✓');
   } catch (e) { if (e.message !== 'Dibatalkan') alertBox({ title: 'Belum bisa jadi teks', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
   finally { bz && bz.close(); }
 }
@@ -2122,12 +2134,14 @@ async function mediaMenu(el) {
   const items = [{ t: 'Tampilan Kecil', chk: cur === 0 }, { t: 'Tampilan Sedang', chk: cur === 1 }, { t: 'Tampilan Besar', chk: cur === 2 }];
   const isPic = el.tagName === 'IMG' || el.classList.contains('pic');
   items.push({ t: isPic ? 'Lihat Penuh' : 'Putar Layar Penuh' });
+  if (!isPic && el.dataset.fid) items.push({ t: '📝 Rangkum dari Suara (AI)' });
   if (!ro) items.push({ t: isPic ? 'Hapus Foto' : 'Hapus Video', des: 1 });
   const i = await sheet({ title: isPic ? 'Foto' : 'Video', items: items.map((x, k) => ({ ...x, t: (x.chk ? '✓ ' : '') + x.t })) });
   if (i < 0) return;
   const label = items[i].t;
   if (i <= 2) { if (ro) return toast('Pulihkan catatan dulu untuk mengubah'); el.classList.remove('sz-s', 'sz-m'); if (i === 0) el.classList.add('sz-s'); if (i === 1) el.classList.add('sz-m'); if (el.classList.contains('vid')) syncVideo(el); onEdit(); return; }
   if (label === 'Putar Layar Penuh') return playFull(el);
+  if (label === '📝 Rangkum dari Suara (AI)') { if (ro) return toast('Pulihkan catatan dulu'); return audTranscribe(el.dataset.fid); }
   if (label === 'Lihat Penuh') {
     const ov = overlay(`<img src="${(el.tagName === 'IMG' ? el : $('img', el)).getAttribute('src')}" style="margin:auto;max-width:100%;max-height:100%;object-fit:contain">`);
     ov.style.background = '#000'; ov.addEventListener('click', () => ov.close()); return;
@@ -2416,7 +2430,7 @@ ed.addEventListener('click', async (e) => {
     if (j === 6) { fig.nextElementSibling?.matches('div') && !fig.nextElementSibling.textContent.trim() && fig.nextElementSibling.remove(); fig.remove(); onEdit(); }
     return;
   }
-  if (/^audio\//.test(f.type || '')) { const a = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: '📝 Jadikan Teks (AI)' }, { t: 'Lainnya…' }] }); if (a === 0) return audTranscribe(f.id); if (a !== 1) return; }
+  if (/^audio\//.test(f.type || '')) { const a = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: '📝 Rangkum & Jadikan Teks (AI)' }, { t: 'Lainnya…' }] }); if (a === 0) return audTranscribe(f.id); if (a !== 1) return; }
   const i = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: 'Buka' }, { t: 'Simpan ke HP' }, ...(ed.contentEditable === 'true' ? [{ t: 'Hapus Lampiran', des: 1 }] : [])] });
   if (i === 0 && !/^(image|video|audio|text)\//.test(f.type || '') ) return openWith(f);
   if (i === 0 || i === 1) {
@@ -3993,10 +4007,10 @@ async function gemPart(blob, name, mime) {
   return { inlineData: { mimeType: mime, data: await blobB64(blob) } };
 }
 const GEMQUOTA = 'Kuota gratis Gemini untuk kunci API ini sedang habis (batas per menit/per hari dari Google).\n\nCoba lagi beberapa menit lagi atau besok. Bila sering terjadi: buat kunci API baru di aistudio.google.com/apikey (pakai akun Google lain), lalu ganti di Pengaturan › Kunci API Gemini.';
-async function gemJSON(parts, schema, bz) {
+async function gemJSON(parts, schema, bz, gcx) {
   if (!navigator.onLine) throw new Error('Tidak ada internet. Sambungkan dulu lalu coba lagi.');
   const models = await gemModels();
-  const body = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema } });
+  const body = JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema, ...(gcx || {}) } });
   let lastMsg = '', busyCount = 0, netFail = 0; const mb = (body.length / 1048576).toFixed(1); const quota = new Set();
   for (let round = 0; round < 3; round++) {
     for (const model of models) {
