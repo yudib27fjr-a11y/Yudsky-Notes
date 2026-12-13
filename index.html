@@ -651,6 +651,8 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 #ed details.txd summary{color:var(--tint);font-weight:600;cursor:pointer;list-style:none;-webkit-user-select:none;user-select:none}
 #ed details.txd summary::before{content:"▸ ";}#ed details.txd[open] summary::before{content:"▾ ";}
 #ed details.txd p{margin:8px 0 0;color:var(--ink);user-select:text;-webkit-user-select:text}
+.txd .txfs{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:8px 0 2px;font-size:12px;color:var(--sec)}
+.txd .txfs button{border:0;border-radius:8px;background:var(--cell);color:var(--tint);font:inherit;font-weight:700;font-size:14px;min-width:38px;height:30px}
 </style>
 </head>
 <body>
@@ -776,7 +778,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v136';
+const APP_VERSION = 'v137';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1707,6 +1709,7 @@ function keepCaret() {
   sn.addEventListener('touchend', (e) => { if (e.touches.length < 2) P = null; });
   sn.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); setEZ((+ed.style.zoom || 1) * (e.deltaY < 0 ? 1.08 : 0.93), e.clientY); }, { passive: false });
 }
+ed.addEventListener('click', (e) => { const b = e.target.closest('.txd [data-fs]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const d = b.closest('.txd'); const cur = parseFloat(d.style.fontSize) || 0.92; const nx = Math.min(1.6, Math.max(0.7, cur + (+b.dataset.fs) * 0.1)); d.style.fontSize = nx.toFixed(2) + 'em'; onEdit(); }, true);
 ed.addEventListener('input', keepCaret); ed.addEventListener('focus', () => setTimeout(keepCaret, 350));
 ed.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key.startsWith('Arrow')) keepCaret(); });
 document.addEventListener('selectionchange', () => { if (document.activeElement === ed) keepCaret(); });
@@ -1955,7 +1958,7 @@ Jika tidak ada ucapan jelas, isi transkrip "(tidak ada ucapan yang jelas)" dan r
       bz, isVid ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : undefined);
     const paras = String(d.transkrip || '').split(/\n+/).map((x) => x.trim()).filter(Boolean);
     const sum = (d.rangkuman || []).map((t) => `<div><b>${esc(t.topik)}</b></div><ul>${(t.poin || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
-    const html = `<div><b>📝 Rangkuman</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${sum || '<div>(tidak ada ringkasan)</div>'}<details class="txd" contenteditable="false"><summary>Teks lengkap · ${paras.length} paragraf — ketuk untuk buka/tutup</summary>${paras.map((x) => `<p>${esc(x)}</p>`).join('')}</details><div><br></div>`;
+    const html = `<div><b>📝 Rangkuman</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${sum || '<div>(tidak ada ringkasan)</div>'}<details class="txd" contenteditable="false"><summary>Teks lengkap · ${paras.length} paragraf — ketuk untuk buka/tutup</summary><div class="txfs"><span>Ukuran teks</span><button data-fs="-1">A−</button><button data-fs="1">A+</button></div>${paras.map((x) => `<p>${esc(x)}</p>`).join('')}</details><div><br></div>`;
     const fig = ed.querySelector(`figure[data-fid="${fid}"]`);
     if (fig && fig.isConnected) { const t = document.createElement('div'); t.innerHTML = html; let after = fig; [...t.childNodes].forEach((nd) => { after.after(nd); after = nd; }); }
     else { const n = Object.values(S.notes).find((x) => String(x.html || '').includes(fid)); if (n) { n.html = String(n.html).replace(new RegExp(`(<figure[^>]*data-fid="${fid}"[\\s\\S]*?</figure>)`), '$1' + html); n.updatedAt = Date.now(); await saveNote(n); } }
@@ -2423,8 +2426,10 @@ async function officeView(fid) {
   const closeAll = () => { ov.close(); try { ctl && ctl.stop(); z && setTimeout(z.free, 1000); } catch {} };
   ov.addEventListener('click', async (e) => { if (e.target.closest('[data-ai]')) {
       if (!z) return toast('Tunggu file selesai dibuka');
-      const i = await sheet({ title: '✨ Tanya AI · ' + f.name, items: [{ t: 'Ringkas isi (poin penting)' }, { t: 'Buat catatan belajar + poin ujian' }, { t: 'Buat 5 soal latihan + jawaban' }, { t: 'Tanya sendiri…' }] });
-      if (i < 0) return;
+      const i0 = await sheet({ title: '✨ AI · ' + f.name, items: [{ t: '📝 Rangkum + penjelasan lengkap → catatan' }, { t: '📝 Rangkum + penjelasan + pertanyaan latihan → catatan' }, { t: 'Ringkas isi (lihat saja)' }, { t: 'Buat catatan belajar + poin ujian' }, { t: 'Buat 5 soal latihan + jawaban' }, { t: 'Tanya sendiri…' }] });
+      if (i0 < 0) return;
+      if (i0 <= 1) { if (await officeExplain(z, kind, f, i0 === 1)) { if (ctl) try { ctl.stop(); } catch {} ov.close(); } return; }
+      const i = i0 - 2;
       let q = ['Ringkas isi file ini menjadi poin-poin penting per topik.', 'Buat catatan belajar terstruktur dari file ini untuk residen kardiologi, lengkap dengan angka/kriteria penting dan poin yang sering ditanyakan saat ujian.', 'Buat 5 soal latihan pilihan ganda (A–E) dari isi file ini beserta kunci dan penjelasan singkat.'][i];
       if (i === 3) { const r = await alertBox({ title: 'Tanya tentang ' + (kind === 'pptx' ? 'slide' : 'dokumen') + ' ini', input: '', placeholder: 'mis. kriteria stenosis ICA >70%?', area: 1, buttons: [{ t: 'Batal' }, { t: 'Tanya', b: 1 }] }); if (r.btn !== 1 || !String(r.value || '').trim()) return; q = r.value.trim(); }
       return officeAsk(z, kind, f, q);
@@ -3837,6 +3842,38 @@ async function officeAsk(z, kind, f, q) {
     else r = await claudeJSON([...C.pics.slice(0, 12).flatMap((p) => [{ type: 'text', text: '[Gambar dari slide ' + p.slide + ']' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.data } }]), { type: 'text', text: head }], OASK);
     bz.close(); officeAnswer(f, q, r);
   } catch (e) { bz.close(); if (e.message !== 'Dibatalkan') alertBox({ title: 'AI belum bisa menjawab', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
+}
+// PPT/Word -> rangkuman + penjelasan lengkap (+ pertanyaan) langsung ke catatan, di bawah kartu file
+async function officeExplain(z, kind, f, withQ) {
+  if (AIPROV === 'gemini' ? !(await ensureGemKey()) : !(await ensureClaudeKey())) return;
+  if (!S.note) return toast('Buka dari dalam catatan');
+  const bz = busy('Membaca isi ' + (kind === 'pptx' ? 'slide' : 'dokumen') + '…');
+  try {
+    const C = await officeContent(z, kind, f.id);
+    const SC = { type: 'object', properties: {
+      rangkuman: { type: 'array', items: { type: 'object', properties: { topik: { type: 'string' }, poin: { type: 'array', items: { type: 'string' } } }, required: ['topik', 'poin'] } },
+      penjelasan: { type: 'array', items: { type: 'object', properties: { slide: { type: 'integer' }, judul: { type: 'string' }, isi: { type: 'string' } }, required: ['judul', 'isi'] } },
+      pertanyaan: { type: 'array', items: { type: 'object', properties: { q: { type: 'string' }, a: { type: 'string' } }, required: ['q', 'a'] } } }, required: ['rangkuman', 'penjelasan'] };
+    const head = `Isi file "${f.name}" (${kind === 'pptx' ? 'presentasi' : 'dokumen'}) — teks per slide di bawah, gambar slide terlampir (baca juga tulisan/diagram di gambar).\n\n${C.text}\n\n---\nPembaca: residen kardiologi yang ingin cepat paham. Buat dalam Bahasa Indonesia (istilah medis boleh Inggris), tanpa markdown (#, **):
+1) "rangkuman": rangkuman per topik, poin-poin padat (definisi, angka/kriteria/cut-off, algoritma, tatalaksana, pearls).
+2) "penjelasan": penjelasan LENGKAP ${kind === 'pptx' ? 'per slide (isi "slide" = nomor slide)' : 'per bagian'} — jelaskan seperti dosen menerangkan: maksud slide, arti gambar/diagram, kenapa penting, contoh klinis singkat. Lewati slide judul/penutup kosong.
+3) "pertanyaan": ${withQ ? '8–12 pertanyaan yang mungkin ditanyakan dosen/penguji dari materi ini (campur hafalan & penalaran klinis) beserta jawaban singkat yang tepat' : 'kosongkan []'}.`;
+    bz.set((AIPROV === 'gemini' ? 'Gemini' : 'Claude') + ' sedang membaca & menjelaskan…');
+    let d;
+    if (AIPROV === 'gemini') d = await gemJSON([{ text: head }, ...C.pics.flatMap((p) => [{ text: '[Gambar dari slide ' + p.slide + ']' }, { inline_data: { mime_type: 'image/jpeg', data: p.data } }])], SC, bz);
+    else d = await claudeJSON([...C.pics.slice(0, 12).flatMap((p) => [{ type: 'text', text: '[Gambar dari slide ' + p.slide + ']' }, { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: p.data } }]), { type: 'text', text: head }], SC);
+    const sum = (d.rangkuman || []).map((t) => `<div><b>${esc(t.topik)}</b></div><ul>${(t.poin || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+    const pj = (d.penjelasan || []).map((x) => `<p><b>${x.slide ? 'Slide ' + x.slide + ' · ' : ''}${esc(x.judul)}</b><br>${esc(x.isi).replace(/\n/g, '<br>')}</p>`).join('');
+    const pq = (d.pertanyaan || []).map((x, i) => `<p><b>${i + 1}. ${esc(x.q)}</b><br><span style="color:#30d158">Jawaban:</span> ${esc(x.a)}</p>`).join('');
+    const html = `<div><b>${kind === 'pptx' ? '📊' : '📄'} Rangkuman</b> <span style="color:#8e8e93">${esc(f.name)}</span></div>${sum}`
+      + `<details class="txd" contenteditable="false"><summary>Penjelasan lengkap · ${(d.penjelasan || []).length} ${kind === 'pptx' ? 'slide' : 'bagian'} — ketuk untuk buka/tutup</summary><div class="txfs"><span>Ukuran teks</span><button data-fs="-1">A−</button><button data-fs="1">A+</button></div>${pj}</details>`
+      + (pq ? `<details class="txd" contenteditable="false"><summary>❓ Pertanyaan latihan · ${(d.pertanyaan || []).length} soal — ketuk untuk buka/tutup</summary><div class="txfs"><span>Ukuran teks</span><button data-fs="-1">A−</button><button data-fs="1">A+</button></div>${pq}</details>` : '') + '<div><br></div>';
+    const fig = ed.querySelector(`figure[data-fid="${f.id}"]`);
+    if (fig) { const t = document.createElement('div'); t.innerHTML = html; let after = fig; [...t.childNodes].forEach((nd) => { after.after(nd); after = nd; }); }
+    else { restoreSel(); insertBlocks(html); }
+    onEdit(); flushSave(); bz.close(); toast('Rangkuman masuk ke catatan ✓');
+    return true;
+  } catch (e) { bz.close(); if (e.message !== 'Dibatalkan') alertBox({ title: 'AI belum bisa menjelaskan', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
 }
 function officeAnswer(f, q, r) {
   const txt = String(r.jawaban || '').trim();
