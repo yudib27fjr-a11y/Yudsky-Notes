@@ -778,7 +778,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v137';
+const APP_VERSION = 'v138';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1843,7 +1843,9 @@ document.addEventListener('play', (e) => {
 }, true);
 document.addEventListener('pause', (e) => { const el = e.target; if (!/^(AUDIO|VIDEO)$/.test(el.tagName) || el.ended) return; clearTimeout(MED.t); MED.t = setTimeout(() => { if (el.paused) medRelease(el); }, 8000); }, true);
 document.addEventListener('ended', (e) => { const el = e.target; if (/^(AUDIO|VIDEO)$/.test(el.tagName)) setTimeout(() => medRelease(el), 300); }, true);
+const medAll = () => { for (const el of document.querySelectorAll('audio,video')) if (el.currentSrc && (!el.paused || el.currentTime > 0)) medRelease(el); if (typeof AUD !== 'undefined' && AUD.el) medRelease(AUD.el); try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch {} };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && MED.cur && MED.cur.paused) medRelease(MED.cur); });
+addEventListener('pagehide', medAll); addEventListener('freeze', medAll);
 function syncVideo(fig) { const v = $('video', fig); if (!v) return; const small = fig.classList.contains('sz-s'); v.controls = !small; if (small) { v.muted = true; v.pause(); } }
 async function hydrate() {
   for (const fig of $$('figure.att', ed)) {
