@@ -776,7 +776,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v135';
+const APP_VERSION = 'v136';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1817,6 +1817,30 @@ async function fileURL(fid) {
   const f = await DB.getFile(fid); if (!f) return null;
   const u = URL.createObjectURL(f.blob); urlCache.set(fid, u); return u;
 }
+// kontrol media di notifikasi HP: judul benar, tombol stop, dan otomatis hilang saat dijeda/selesai
+const MED = { t: null };
+function medRelease(el) {
+  if (!el) return;
+  try { el.pause(); } catch {}
+  if (el === (typeof AUD !== 'undefined' && AUD.el)) { const fg = AUD.fig; el.removeAttribute('src'); try { el.load(); } catch {} el.remove(); AUD.el = null; AUD.fig = null; fg && $('.apb', fg)?.classList.remove('on'); }
+  else if (el.tagName === 'AUDIO') { el.removeAttribute('src'); try { el.load(); } catch {} el.remove(); }
+  else if (el.isConnected && el.tagName === 'VIDEO') { const n = el.cloneNode(true); n.preload = 'metadata'; el.replaceWith(n); }
+  try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } catch {}
+}
+document.addEventListener('play', (e) => {
+  const el = e.target; if (!/^(AUDIO|VIDEO)$/.test(el.tagName)) return; clearTimeout(MED.t); MED.cur = el;
+  const fig = el.closest ? el.closest('figure') : null, nm = (fig && (fig.dataset.name || $('.fmeta b', fig)?.textContent)) || (el === AUD.el && AUD.fig && $('.fmeta b', AUD.fig)?.textContent) || (el.tagName === 'VIDEO' ? 'Video' : 'Rekaman');
+  try {
+    const ms = navigator.mediaSession; ms.metadata = new MediaMetadata({ title: nm, artist: 'Yudsky Notes', album: (S.note && S.notes[S.note]?.title) || '' });
+    ms.setActionHandler('play', () => el.play()); ms.setActionHandler('pause', () => el.pause());
+    ms.setActionHandler('stop', () => medRelease(el));
+    ms.setActionHandler('seekbackward', () => { el.currentTime = Math.max(0, el.currentTime - 15); }); ms.setActionHandler('seekforward', () => { el.currentTime += 15; });
+    ms.setActionHandler('previoustrack', null); ms.setActionHandler('nexttrack', null);
+  } catch {}
+}, true);
+document.addEventListener('pause', (e) => { const el = e.target; if (!/^(AUDIO|VIDEO)$/.test(el.tagName) || el.ended) return; clearTimeout(MED.t); MED.t = setTimeout(() => { if (el.paused) medRelease(el); }, 8000); }, true);
+document.addEventListener('ended', (e) => { const el = e.target; if (/^(AUDIO|VIDEO)$/.test(el.tagName)) setTimeout(() => medRelease(el), 300); }, true);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && MED.cur && MED.cur.paused) medRelease(MED.cur); });
 function syncVideo(fig) { const v = $('video', fig); if (!v) return; const small = fig.classList.contains('sz-s'); v.controls = !small; if (small) { v.muted = true; v.pause(); } }
 async function hydrate() {
   for (const fig of $$('figure.att', ed)) {
@@ -1944,7 +1968,7 @@ async function audTap(fig, e) {
   if (AUD.fig !== fig) {
     if (AUD.el) { AUD.el.pause(); AUD.fig && $('.apb', AUD.fig)?.classList.remove('on'); }
     const u = await fileURL(fig.dataset.fid); if (!u) return toast('Rekaman tidak ditemukan di HP ini');
-    const a = new Audio(u); AUD.el = a; AUD.fig = fig;
+    const a = new Audio(u); a.style.display = 'none'; document.body.appendChild(a); AUD.el = a; AUD.fig = fig;
     const dur = () => (isFinite(a.duration) && a.duration > 0 ? a.duration : +fig.dataset.dur || 0);
     a.ontimeupdate = () => { const d = dur(); const i = $('.apbar i', fig); if (i) i.style.width = (d ? Math.min(100, a.currentTime / d * 100) : 0) + '%'; const t = $('.apt', fig); if (t) t.textContent = fmtDur(a.currentTime) + (d ? ' / ' + fmtDur(d) : ''); };
     a.onended = () => { $('.apb', fig)?.classList.remove('on'); };
