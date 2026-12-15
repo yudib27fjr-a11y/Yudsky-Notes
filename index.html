@@ -778,7 +778,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v138';
+const APP_VERSION = 'v139';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1941,6 +1941,19 @@ for (const id of ['#fFoto', '#fVideo', '#fCam', '#fVidCam', '#fAny']) $(id).addE
 const fmtDur = (t) => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 const AUD = { el: null, fig: null };
 // rekaman -> teks (Gemini mendengar audio), hasil disisipkan di bawah kartu rekaman
+// rekaman HP (m4a/webm) diubah ke WAV 16 kHz mono — format yang pasti diterima Gemini & lebih kecil
+async function toWav16k(blob) {
+  const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC({ sampleRate: 16000 });
+  try {
+    const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+    const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate, pcm = new Int16Array(n);
+    const chs = []; for (let c = 0; c < ch; c++) chs.push(buf.getChannelData(c));
+    for (let i = 0; i < n; i++) { let v = 0; for (let c = 0; c < ch; c++) v += chs[c][i]; v /= ch; pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff; }
+    const h = new DataView(new ArrayBuffer(44)), w = (o, t) => { for (let i = 0; i < t.length; i++) h.setUint8(o + i, t.charCodeAt(i)); };
+    w(0, 'RIFF'); h.setUint32(4, 36 + pcm.byteLength, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, pcm.byteLength, true);
+    return new Blob([h, pcm], { type: 'audio/wav' });
+  } finally { try { ac.close(); } catch {} }
+}
 async function audTranscribe(fid, quiet) {
   if (!GEMKEY && !(await ensureGemKey())) return;
   const f = await DB.getFile(fid); if (!f || !f.blob) return toast('File tidak ditemukan');
@@ -1949,8 +1962,12 @@ async function audTranscribe(fid, quiet) {
   const bz = quiet ? null : busy(isVid ? 'Mengunggah video & mendengarkan suaranya…' : 'Mengubah suara jadi teks…');
   if (quiet) toast('📝 Merangkum rekaman di latar…');
   try {
-    const mime = (f.type || (isVid ? 'video/mp4' : 'audio/webm')).split(';')[0];
-    const part = await gemPart(f.blob, f.name, mime);
+    let mime = (f.type || (isVid ? 'video/mp4' : 'audio/webm')).split(';')[0], src = f.blob;
+    if (!isVid && !/^audio\/(wav|mp3|mpeg|aac|ogg|flac|aiff)$/.test(mime)) {
+      bz && bz.set('Menyiapkan audio…');
+      try { src = await toWav16k(f.blob); mime = 'audio/wav'; } catch (er) { ERRLOG.push('wav: ' + er); mime = 'video/mp4'; }
+    }
+    const part = await gemPart(src, f.name.replace(/\.\w+$/, '') + (mime === 'audio/wav' ? '.wav' : ''), mime);
     bz && bz.set('AI sedang mendengarkan & merangkum…');
     const d = await gemJSON([part, { text: `Ini ${isVid ? 'video (abaikan gambar, fokus pada SUARA/ucapan)' : 'rekaman suara'} dari residen kardiologi (kuliah, tutorial, visite, atau diskusi).
 1) "rangkuman": rangkum isinya per topik — tiap topik berisi poin-poin penting yang jelas dan berguna untuk belajar (definisi, angka/kriteria, tatalaksana, mnemonic, pertanyaan dosen & jawabannya). Bahasa Indonesia, istilah medis ditulis benar (NSTEMI, LVEF, ATN, CKD, dst.). Jangan bertele-tele.
