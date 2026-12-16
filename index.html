@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v140';
+const APP_VERSION = 'v141';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1351,6 +1351,7 @@ function closeNote() {
   const n = S.notes[S.note]; S.note = null;
   hideFmt(); ed.blur();
   if (n && !n.deletedAt && !n.text.trim() && !n.img && !n.att) dropNote(n.id); // catatan kosong dibuang, seperti di iPhone
+  else if (n && n.folderId === 'notes') setTimeout(() => autoFile(n.id), 600);
   renderAll();
   if (wide()) $('#pNote').classList.add('none');
 }
@@ -3136,6 +3137,19 @@ function tidyPlan() {
   }
   return { list: out, newF };
 }
+// catatan baru (di folder umum "Catatan") otomatis masuk folder sesuai judul: Pembacaan, MR → Morning Report, dst.
+async function autoFile(id) {
+  const n = S.notes[id]; if (!n || n.deletedAt || n.folderId !== 'notes' || FVIEW.autoFile === 0) return;
+  const t = (n.title || '').trim(); if (!t) return;
+  const fs = S.folders; let to = null, nm = '';
+  const hit = fs.filter((f) => { const x = (f.name || '').toLowerCase().trim(); return x.length >= 3 && t.toLowerCase().includes(x); }).sort((a, b) => b.name.length - a.name.length)[0];
+  if (hit) to = hit.id;
+  else for (const [tre, fre, name] of TIDY_RULES) if (tre.test(t)) { const f = fs.find((f) => fre.test(f.name || '')); if (f) to = f.id; else { const nf = { id: 'f' + uid(), name }; S.folders.push(nf); await saveMeta(); to = nf.id; } break; }
+  if (!to) return;
+  n.folderId = to; await saveNote(n); renderAll(); toast('“' + t.slice(0, 30) + '” → ' + folderName(to));
+}
+// sekali sehari: tawarkan merapikan bila banyak catatan belum di folder yang sesuai
+setTimeout(() => { try { const d = new Date().toDateString(); if (FVIEW.tidyAsk === d) return; const k = tidyPlan().list.length; if (k < 3) return; FVIEW.tidyAsk = d; DB.setMeta('fview', FVIEW); alertBox({ title: 'Rapikan catatan?', msg: k + ' catatan bisa dipindah ke folder sesuai judulnya (mis. Pembacaan, Morning Report, Tutorial).', buttons: [{ t: 'Nanti' }, { t: 'Lihat & Rapikan', b: 1 }] }).then((r) => { if (r.btn === 1) autoTidy(); }); } catch {} }, 4000);
 async function autoTidy() {
   let { list } = tidyPlan();
   const opts = () => { const ex = S.folders.map((f) => [f.id, (f.parent ? folderName(f.parent) + ' › ' : '') + f.name]); const nw = [...new Set(list.filter((x) => x.to.startsWith('new:')).map((x) => x.to))].map((k) => [k, k.slice(4) + ' (folder baru)']); return [['notes', 'Catatan'], ...ex, ...nw]; };
