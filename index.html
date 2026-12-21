@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v142';
+const APP_VERSION = 'v143';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5188,6 +5188,7 @@ function jkWords(t) { return String(t || '').toLowerCase().normalize('NFKD').rep
 // cocokkan acara kalender dengan senior jarkom saya
 // cocokkan acara dengan SEMUA senior di daftar (nama lengkap + panggilan), lalu pilih yang paling tepat
 function jkLev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const JKALIAS = { filly: ['fili', 'anni'] };  // Anni bertukar dengan Filly
 function jkWhoText(text, list) {
   const W = jkWords(String(text).replace(/\bdr\s*\./gi, ' dr ')); if (!W.length) return [];
   const idx = {}; W.forEach((w, i) => (idx[w] = idx[w] || []).push(i));
@@ -5205,6 +5206,7 @@ function jkWhoText(text, list) {
     if (dist.length && hitD === dist.length) sc += dist.length > 1 ? 3 : 1;
     const nk = String(r.nick || '').toLowerCase().normalize('NFKD').replace(/[^a-z]/g, '');
     if (nk && idx[nk]) { const add = afterDr(nk) ? 4 : nk.length >= 4 ? 2.5 : 0; if (add) { sc += add; if (!ev.includes(nk)) ev.push(nk); } }
+    for (const al of (JKALIAS[nk] || [])) if (idx[al]) { sc += 4; if (!ev.includes(al)) ev.push(al); }
     // urutan nama persis (mis. "Andi Nur", "Dwi Putra") tetap dikenali walau kata umum
     for (let i = 0; i + 1 < toks.length; i++) { const a = idx[toks[i]] || []; if (a.some((k) => W[k + 1] === toks[i + 1])) { sc += 2; ev.push(toks[i] + '_' + toks[i + 1]); break; } }
     if (sc >= 3 && ev.length) cands.push({ r, sc, ev });
