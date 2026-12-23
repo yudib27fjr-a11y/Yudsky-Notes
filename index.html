@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v146';
+const APP_VERSION = 'v147';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5451,13 +5451,16 @@ function widgetText() {
   let P = [];
   try { const all = jkUpcoming(true); const mine = all.find((e) => e.who); let list = all.slice(0, 5); if (mine && !list.includes(mine)) list = [...list.slice(0, 4), mine];
     P = list.map((e) => [e.date, cl(e.time, 5), cl((e.pres || []).map((r) => r.nick || String(r.name || '').replace(/^dr\.\s*/, '')).join(' & ') || e.title, 24), e.who ? cl(e.who.nick || e.who.name, 16) : ''].join(',')); } catch (e) {}
+  let S = [];
+  try { S = jkMine().slice(0, 8).map((r) => { const nk = String(r.nick || '').toLowerCase().normalize('NFKD').replace(/[^a-z]/g, ''); const toks = [...new Set([...normNm(r.name).filter((w) => w.length >= 3 && !JKSTOP.has(w)), ...(nk.length >= 4 ? [nk] : []), ...(JKALIAS[nk] || [])])].slice(0, 4); return cl(r.nick || r.name, 16) + ':' + toks.join(' '); }).filter((x) => /:\S/.test(x)); } catch (e) {}
   let out = '';
-  for (let n = 5; n >= 0; n--) { out = 'YN1|J:' + J.slice(0, n).join(';') + '|P:' + P.slice(0, n).join(';'); if (out.length <= 490) break; }
+  for (let n = 5; n >= 0; n--) { out = 'YN1|J:' + J.slice(0, n).join(';') + '|P:' + P.slice(0, n).join(';') + '|S:' + S.join(';'); if (out.length <= 490) break; }
+  while (out.length > 490 && S.length) { S.pop(); out = 'YN1|J:' + J.slice(0, 3).join(';') + '|P:|S:' + S.join(';'); }
   return out;
 }
 async function sendToWidget() {
   const t = widgetText();
-  if (!/J:\d|P:\d/.test(t)) { await alertBox({ title: 'Belum ada data', msg: 'Belum ada jaga atau pembacaan mendatang untuk dikirim ke widget.', buttons: [{ t: 'OK' }] }); return; }
+  if (!/J:\d|P:\d|S:\S/.test(t)) { await alertBox({ title: 'Belum ada data', msg: 'Belum ada jaga atau pembacaan mendatang untuk dikirim ke widget.', buttons: [{ t: 'OK' }] }); return; }
   let copied = false; try { await navigator.clipboard.writeText(t); copied = true; } catch (e) {}
   if (navigator.share) { try { await navigator.share({ text: t }); toast('Pilih widget Yudsky Notes di daftar bagikan'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   await alertBox({ title: copied ? 'Data disalin' : 'Salin data ini', msg: (copied ? 'Buka widget Yudsky Notes di layar HP, ketuk tombol Data, lalu tempel.' : 'Salin teks di bawah, lalu tempel di tombol Data pada widget.'), area: true, input: t, buttons: [{ t: 'OK' }] });
