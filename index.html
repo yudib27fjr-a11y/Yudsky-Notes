@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v145';
+const APP_VERSION = 'v146';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5444,6 +5444,24 @@ function bookRowHTML() {
   const n = pdfAtts().length; if (!n) return '';
   return `<button class="srow" id="openBooks">${SIC('#AF52DE', 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM11 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 12.5l2.5 2.5')}<span class="lb">Cari & Tanya Buku PDF<small>${n} buku · cari kata atau tanya AI</small></span>${I.chev}</button>`;
 }
+/* ---- data untuk widget layar HP (Yudsky Notes): 1 baris teks, dibagikan ke widget ---- */
+function widgetText() {
+  const cl = (t, n) => String(t || '').replace(/[|;,\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const J = jUpcoming().slice(0, 5).map((s) => [s.date, (s.start || DEFTIME(s.type, s.date)[0]), (s.end || DEFTIME(s.type, s.date)[1]), cl(s.type, 14)].join(','));
+  let P = [];
+  try { const all = jkUpcoming(true); const mine = all.find((e) => e.who); let list = all.slice(0, 5); if (mine && !list.includes(mine)) list = [...list.slice(0, 4), mine];
+    P = list.map((e) => [e.date, cl(e.time, 5), cl((e.pres || []).map((r) => r.nick || String(r.name || '').replace(/^dr\.\s*/, '')).join(' & ') || e.title, 24), e.who ? cl(e.who.nick || e.who.name, 16) : ''].join(',')); } catch (e) {}
+  let out = '';
+  for (let n = 5; n >= 0; n--) { out = 'YN1|J:' + J.slice(0, n).join(';') + '|P:' + P.slice(0, n).join(';'); if (out.length <= 490) break; }
+  return out;
+}
+async function sendToWidget() {
+  const t = widgetText();
+  if (!/J:\d|P:\d/.test(t)) { await alertBox({ title: 'Belum ada data', msg: 'Belum ada jaga atau pembacaan mendatang untuk dikirim ke widget.', buttons: [{ t: 'OK' }] }); return; }
+  let copied = false; try { await navigator.clipboard.writeText(t); copied = true; } catch (e) {}
+  if (navigator.share) { try { await navigator.share({ text: t }); toast('Pilih widget Yudsky Notes di daftar bagikan'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  await alertBox({ title: copied ? 'Data disalin' : 'Salin data ini', msg: (copied ? 'Buka widget Yudsky Notes di layar HP, ketuk tombol Data, lalu tempel.' : 'Salin teks di bawah, lalu tempel di tombol Data pada widget.'), area: true, input: t, buttons: [{ t: 'OK' }] });
+}
 function piRowHTML() {
   const J = JAGA.jarkom; if (!J || !(J.list || []).length) return '';
   const all = jkUpcoming(true), nx = all[0], mine = all.find((e) => e.who);
@@ -6454,6 +6472,7 @@ function renderJaga() {
    ${oTodayHTML()}
    <div class="group">
     <button class="srow" data-jk="lapor">${SIC('#25D366', 'M4 20l1.3-4A8 8 0 1 1 8 19.3zM8 10h8M8 13h5')}<span class="lb">Laporan Tim Jaga</span>${I.chev}</button>
+    <button class="srow" data-jk="widget">${SIC('#1B3D9C', 'M7 2h10v20H7zM10 18h4M9.5 6h5v5h-5z')}<span class="lb">Kirim ke Widget HP<small>Jaga + pembacaan / senior jarkom</small></span>${I.chev}</button>
     <button class="srow" data-jk="siklus">${SIC('#5856D6', 'M4 5h16M4 12h16M4 19h10M18 16l3 3-3 3')}<span class="lb">Siklus Stase / Divisi</span><span class="vl">${(() => { const m = staseOf(JAGA.name || 'Yudi Wahyudi'); return m ? esc(m.g.stase.length > 18 ? m.g.stase.slice(0, 17) + '…' : m.g.stase) : (JAGA.siklus || []).length ? 'Lihat' : 'PDF / PPT / Foto'; })()}</span>${I.chev}</button>
     <button class="srow" data-jk="ic">${SIC('#0A84FF', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5')}<span class="lb">Informed Consent & Marking</span><span class="vl">Cetak</span></button>
     <button class="srow" data-jk="tugas">${SIC('#FF9500', 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7')}<span class="lb">Tugas Saya</span><span class="vl">${TG().filter((t) => !t.arch && t.date && jkDays(t.date) >= 0).length} terjadwal</span>${I.chev}</button>
@@ -6701,6 +6720,7 @@ $('#jagaBody').addEventListener('click', async (e) => {
   }
   if (k === 'cal') jagaToCalendar();
   if (k === 'lapor') laporanTim();
+  if (k === 'widget') sendToWidget();
   if (k === 'pedi') pediMenu();
   if (k === 'jarkom') openJarkom();
   if (k === 'tugas') openTugas();
