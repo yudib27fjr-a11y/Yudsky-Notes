@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v143';
+const APP_VERSION = 'v144';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -987,7 +987,8 @@ function renderFolders() {
   const grp = (hs) => hs.length ? `<div class="group ${grid ? 'fgrid' : ''}">${grid ? tiles(hs) : hs.join('')}</div>` : '';
   const pinned = cut >= 0 ? rows.slice(0, cut + 1) : [], rest = cut >= 0 ? rows.slice(cut + 1) : rows;
   const sh = `<div class="sh fsh">${(FVIEW.top || 'group') === 'group' ? 'Folder' : 'Di Ponsel Ini'}${S.editFolders ? '' : `<span class="fvt"><button data-fv="list" class="${grid ? '' : 'on'}" aria-label="Daftar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-fv="grid" class="${grid ? 'on' : ''}" aria-label="Kotak"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button></span>`}</div>`;
-  $('#foldersPin').innerHTML = (S.editFolders ? '' : jagaCardHTML()) + sh + grp(pinned) + (pinned.length && rest.length ? `<div class="fsep ${grid ? 'g' : ''}"></div>` : '');
+  let jc = ''; if (!S.editFolders) { try { jc = jagaCardHTML(); } catch (e) { console.error(e); jc = `<div class="grem"><div class="grt">TAMPILAN HOME GAGAL DIMUAT</div><div class="grl"><span>${esc(String(e && e.message || e)).slice(0, 160)} — kirim screenshot ini ke Claude</span></div></div>`; } }
+  $('#foldersPin').innerHTML = jc + sh + grp(pinned) + (pinned.length && rest.length ? `<div class="fsep ${grid ? 'g' : ''}"></div>` : '');
   $('#folders').innerHTML = grp(rest);
   initRoll();
   $('#fBox').classList.toggle('stick', pinned.length > 0);
