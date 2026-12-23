@@ -779,7 +779,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v144';
+const APP_VERSION = 'v145';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -6896,6 +6896,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
   setTimeout(jkAuto, 4000); setInterval(() => { if (!document.hidden) jkAuto(); }, 30 * 6e4);
   try { const q = new URLSearchParams(location.search).get('jadwal'); if (q) { history.replaceState(null, '', location.pathname); setTimeout(() => importJadwalLink(q), 400); } } catch {}
   try { if (new URLSearchParams(location.search).has('jarkom')) { history.replaceState(null, '', location.pathname); setTimeout(() => { openJaga(); setTimeout(openJarkom, 300); }, 200); } } catch {}
+  try { const P = new URLSearchParams(location.search), go = { baru: () => newNote(), ic: () => openIC(), ai: () => openAI(), buku: () => openBooks(), link: () => openLinks(), tugas: () => openTugas(), pembacaan: () => openJarkom(true) }; const k = Object.keys(go).find((x) => P.has(x)); if (k) { history.replaceState(null, '', location.pathname); setTimeout(() => { try { go[k](); } catch (e) { console.error(e); } }, 350); } } catch {}
   try { if (new URLSearchParams(location.search).has('jaga')) { history.replaceState(null, '', location.pathname); setTimeout(openJaga, 200); } } catch {}
   setTimeout(() => receiveShared().catch((e) => ERRLOG.push('bagikan: ' + e.message)), 300);
   setTimeout(async () => { try { const e = await navigator.storage.estimate(); if (e.quota && e.usage / e.quota > 0.92) storageFullWarn(); } catch {} }, 2500);
