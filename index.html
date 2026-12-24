@@ -601,6 +601,14 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .camv .cflip{justify-self:end}
 .camv .ctime{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#FF3B30;padding:4px 12px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;display:none}
 .camv.recording .ctime{display:block}
+.camv .cmodes{position:absolute;left:0;right:0;bottom:calc(124px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+.camv .cmodes button{border:0;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:14px;font-weight:700;letter-spacing:.6px;padding:8px 18px;border-radius:99px;opacity:.75}
+.camv .cmodes button.on{background:#fff;color:#000;opacity:1}
+.camv .cshut.vid{background:transparent}
+.camv .cshut.vid::after{content:"";display:block;width:56px;height:56px;margin:6px auto;border-radius:50%;background:#FF3B30;transition:all .15s}
+.camv .cshut.vid.rec::after{width:30px;height:30px;margin:19px auto;border-radius:8px}
+.camv .cshut.vid.rec{transform:none;background:transparent}
+.camv .ctop .cmid{display:flex;gap:10px}
 .camv .cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 16px 0}
 .gt,.gc,.gm{position:relative;border:0;font:inherit;text-align:left;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
@@ -836,7 +844,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v152';
+const APP_VERSION = 'v153';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -2118,9 +2126,10 @@ async function openCamera() {
   let facing = 'environment', stream = null, rec = null, chunks = [], t0 = 0, tick = null, holdT = null, closed = false;
   const v = document.createElement('div'); v.className = 'camv';
   v.innerHTML = `<video playsinline muted autoplay></video><div class="cflash"></div>
-   <div class="ctop"><button class="cb" data-x aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cb cdone" data-ok style="display:none">Selesai</button></div>
-   <div class="ctime">0:00</div><div class="chint">Ketuk = foto · Tahan = video</div>
-   <div class="cbot"><button class="cgal" data-g aria-label="Galeri"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/></svg></button><button class="cshut" aria-label="Foto / video"></button><button class="cb cflip" data-f aria-label="Ganti kamera"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h11a4 4 0 0 1 4 4v1M20 15H9a4 4 0 0 1-4-4v-1M16 6l3 3-3 3M8 18l-3-3 3-3"/></svg></button></div>`;
+   <div class="ctop"><button class="cb" data-x aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="cmid"><button class="cb" data-f aria-label="Ganti kamera depan/belakang"><svg class="ic" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.6 3.5v3.3h-3.3M6.4 20.5v-3.3h3.3"/></svg></button></span><button class="cb cdone" data-ok style="display:none">Selesai</button></div>
+   <div class="ctime">0:00</div>
+   <div class="cmodes"><button data-mode="v">VIDEO</button><button data-mode="p" class="on">FOTO</button></div>
+   <div class="cbot"><button class="cgal" data-g aria-label="Galeri"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/></svg></button><button class="cshut" aria-label="Ambil foto"></button><span></span></div>`;
   document.body.append(v);
   const vid = $('video', v), sh = $('.cshut', v), gal = $('.cgal', v), ok = $('[data-ok]', v);
   const start = async () => {
@@ -2148,15 +2157,14 @@ async function openCamera() {
     chunks = []; const th = thumbOf();
     rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
     rec.onstop = () => { const type = (rec.mimeType || mt || 'video/webm').split(';')[0], b = new Blob(chunks, { type }); rec = null; if (b.size > 1000) { shots.push({ file: new File([b], 'VID_' + stamp() + (type.includes('mp4') ? '.mp4' : '.webm'), { type }), thumb: th, dur: (Date.now() - t0) / 1000 }); upd(); } };
-    rec.start(1000); t0 = Date.now(); v.classList.add('recording'); sh.classList.add('rec');
+    rec.start(1000); t0 = Date.now(); v.classList.add('recording'); sh.classList.add('rec'); $('.cmodes', v).style.visibility = 'hidden';
     tick = setInterval(() => { const s2 = Math.floor((Date.now() - t0) / 1000); $('.ctime', v).textContent = Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0'); }, 250);
     try { navigator.vibrate && navigator.vibrate(30); } catch {}
   };
-  const recStop = () => { clearInterval(tick); v.classList.remove('recording'); sh.classList.remove('rec'); $('.ctime', v).textContent = '0:00'; if (rec && rec.state !== 'inactive') rec.stop(); };
-  let holding = false;
-  sh.addEventListener('pointerdown', (e) => { e.preventDefault(); holding = false; clearTimeout(holdT); if (rec) { recStop(); holding = true; return; } holdT = setTimeout(() => { holding = true; recStart(); }, 380); });
-  const up = () => { clearTimeout(holdT); if (holding) { if (rec) recStop(); holding = false; return; } photo(); };
-  sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', () => { clearTimeout(holdT); if (rec) recStop(); holding = false; });
+  const recStop = () => { clearInterval(tick); v.classList.remove('recording'); sh.classList.remove('rec'); try { $('.cmodes', v).style.visibility = ''; } catch {} $('.ctime', v).textContent = '0:00'; if (rec && rec.state !== 'inactive') rec.stop(); };
+  let mode = 'p';
+  $('.cmodes', v).addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (!b || rec) return; mode = b.dataset.mode; $$('.cmodes button', v).forEach((x) => x.classList.toggle('on', x === b)); sh.classList.toggle('vid', mode === 'v'); sh.setAttribute('aria-label', mode === 'v' ? 'Mulai/berhenti rekam video' : 'Ambil foto'); });
+  sh.addEventListener('click', (e) => { e.preventDefault(); if (mode === 'p') photo(); else if (rec) recStop(); else recStart(); });
   sh.addEventListener('contextmenu', (e) => e.preventDefault());
   const finish = async () => { const fs = shots.map((x) => x.file); close(); if (fs.length) { toast('Menyimpan ' + fs.length + ' lampiran…'); try { restoreSel(); await addFiles(fs); } catch (e) { toast('Gagal menyimpan: ' + (e.message || e)); } } };
   function close() { if (closed) return; closed = true; recStop(); stream && stream.getTracks().forEach((t) => t.stop()); v.remove(); removeEventListener('popstate', onPop); }
@@ -2185,7 +2193,7 @@ $('#bAttach').onclick = async () => {
   };
   popMenu(() => ({ items: [
     { icon: SIC('#34C759', P.foto), label: 'Galeri', sub: 'Foto & video', fn: () => go('#fGal') },
-    { icon: SIC('#007AFF', P.cam), label: 'Kamera', sub: 'Ketuk = foto · tahan = video', fn: () => openCamera() },
+    { icon: SIC('#007AFF', P.cam), label: 'Kamera', sub: 'Foto & video', fn: () => openCamera() },
     { icon: SIC('#FF2D55', P.mic), label: 'Rekam Suara', sub: 'Kuliah, tutorial, catatan suara', fn: () => recAudio() },
     { icon: SIC('#FF9500', P.file), label: 'Pilih File', sub: 'PDF, Word, Excel, dll', fn: () => go('#fAny') },
   ] }), $('#bAttach'));
