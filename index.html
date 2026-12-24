@@ -585,6 +585,23 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .frh{font-size:32px;font-weight:800;margin:4px 0 14px}
 .fremp{display:flex;flex-direction:column;align-items:center;gap:10px;padding:70px 20px;color:var(--sec);text-align:center;font-size:15px}
 .fremp .ic{width:46px;height:46px;opacity:.6}
+.camv{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column;color:#fff;touch-action:none}
+.camv video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
+.camv .ctop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.camv .cb{border:0;background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:16px;font-weight:600;border-radius:99px;min-width:44px;height:44px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.camv .cb .ic{width:22px;height:22px;stroke:#fff}
+.camv .cdone{background:#FFC107;color:#1a1200}
+.camv .cbot{position:absolute;left:0;right:0;bottom:0;padding:14px 26px calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.camv .chint{position:absolute;left:0;right:0;bottom:calc(118px + env(safe-area-inset-bottom));text-align:center;font-size:13.5px;opacity:.9;text-shadow:0 1px 3px #000}
+.camv .cshut{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);transition:transform .15s,background .15s;justify-self:center}
+.camv .cshut.rec{background:#FF3B30;transform:scale(1.15)}
+.camv .cgal{justify-self:start;width:52px;height:52px;border-radius:12px;border:2px solid #fff;background:rgba(255,255,255,.15) center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative}
+.camv .cgal .ic{width:24px;height:24px;stroke:#fff}
+.camv .cgal b{position:absolute;top:-8px;right:-8px;background:#FFC107;color:#1a1200;font-size:12px;border-radius:99px;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.camv .cflip{justify-self:end}
+.camv .ctime{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#FF3B30;padding:4px 12px;border-radius:99px;font-weight:700;font-variant-numeric:tabular-nums;display:none}
+.camv.recording .ctime{display:block}
+.camv .cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 16px 0}
 .gt,.gc,.gm{position:relative;border:0;font:inherit;text-align:left;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .gt:active,.gc:active,.gm:active{transform:scale(.97)}
@@ -813,13 +830,13 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 </section>
 </div>
 <div class="toast" id="toast"></div>
-<div class="pickers" aria-hidden="true"><input type="file" id="fFoto" accept="image/*" multiple><input type="file" id="fVideo" accept="video/*" multiple><input type="file" id="fCam" accept="image/*" capture="environment"><input type="file" id="fVidCam" accept="video/*" capture="environment"><input type="file" id="fAny" multiple><input type="file" id="fJagaImg" accept="image/*" multiple><input type="file" id="fJagaCam" accept="image/*" capture="environment"><input type="file" id="fJagaPdf" accept="application/pdf,image/*" multiple></div>
+<div class="pickers" aria-hidden="true"><input type="file" id="fFoto" accept="image/*" multiple><input type="file" id="fGal" accept="image/*,video/*" multiple><input type="file" id="fVideo" accept="video/*" multiple><input type="file" id="fCam" accept="image/*" capture="environment"><input type="file" id="fVidCam" accept="video/*" capture="environment"><input type="file" id="fAny" multiple><input type="file" id="fJagaImg" accept="image/*" multiple><input type="file" id="fJagaCam" accept="image/*" capture="environment"><input type="file" id="fJagaPdf" accept="application/pdf,image/*" multiple></div>
 <input type="file" id="fImport" accept="application/json,.json" multiple hidden>
 
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v151';
+const APP_VERSION = 'v152';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1257,7 +1274,7 @@ function back(fromPop) {
   if (!fromPop) { ignorePop = true; try { history.back(); } catch { ignorePop = false; } setTimeout(() => ignorePop = false, 600); }
 }
 let ignorePop = false;
-addEventListener('popstate', () => { if (document.querySelector('.viewer, .aic')) return; if (ignorePop) { ignorePop = false; return; } if (S.stack.length > 1) back(true); });
+addEventListener('popstate', () => { if (document.querySelector('.viewer, .aic, .camv')) return; if (ignorePop) { ignorePop = false; return; } if (S.stack.length > 1) back(true); });
 $$('[data-back]').forEach((b) => b.addEventListener('click', () => back()));
 
 // geser dari tepi kiri untuk kembali
@@ -2094,6 +2111,65 @@ async function addFiles(files) {
   } finally { nextSize = ''; }
   await hydrate(); onEdit(); flushSave(); toast(media.length >= 2 ? media.length + ' lampiran ditambahkan (tampilan kecil)' : 'Lampiran tersimpan');
 }
+/* ---- Kamera di dalam aplikasi: ketuk = foto, tahan = video, galeri di pojok ---- */
+async function openCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) { $('#fCam').click(); return; }
+  const shots = [];
+  let facing = 'environment', stream = null, rec = null, chunks = [], t0 = 0, tick = null, holdT = null, closed = false;
+  const v = document.createElement('div'); v.className = 'camv';
+  v.innerHTML = `<video playsinline muted autoplay></video><div class="cflash"></div>
+   <div class="ctop"><button class="cb" data-x aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="cb cdone" data-ok style="display:none">Selesai</button></div>
+   <div class="ctime">0:00</div><div class="chint">Ketuk = foto · Tahan = video</div>
+   <div class="cbot"><button class="cgal" data-g aria-label="Galeri"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/></svg></button><button class="cshut" aria-label="Foto / video"></button><button class="cb cflip" data-f aria-label="Ganti kamera"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h11a4 4 0 0 1 4 4v1M20 15H9a4 4 0 0 1-4-4v-1M16 6l3 3-3 3M8 18l-3-3 3-3"/></svg></button></div>`;
+  document.body.append(v);
+  const vid = $('video', v), sh = $('.cshut', v), gal = $('.cgal', v), ok = $('[data-ok]', v);
+  const start = async () => {
+    stream && stream.getTracks().forEach((t) => t.stop());
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: true }); }
+    catch (e) { try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } }); } catch (e2) { close(); toast('Kamera tidak bisa dibuka — memakai kamera HP'); $('#fCam').click(); return; } }
+    vid.srcObject = stream; vid.style.transform = facing === 'user' ? 'scaleX(-1)' : '';
+  };
+  const upd = () => { ok.style.display = shots.length ? '' : 'none'; ok.textContent = 'Selesai (' + shots.length + ')'; const last = shots[shots.length - 1]; gal.innerHTML = last ? `<b>${shots.length}</b>` : `<svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/></svg>`; if (last) gal.style.backgroundImage = `url(${last.thumb})`; };
+  const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); };
+  const thumbOf = () => { const c = document.createElement('canvas'), w = 120, h = Math.round(120 * (vid.videoHeight || 1) / (vid.videoWidth || 1)); c.width = w; c.height = h; c.getContext('2d').drawImage(vid, 0, 0, w, h); return c.toDataURL('image/jpeg', .6); };
+  const photo = () => {
+    if (!vid.videoWidth) return;
+    const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; const g = c.getContext('2d');
+    if (facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); }
+    g.drawImage(vid, 0, 0); const th = thumbOf();
+    const fl = $('.cflash', v); fl.style.opacity = '.8'; setTimeout(() => (fl.style.opacity = '0'), 90);
+    c.toBlob((b) => { if (!b) return; shots.push({ file: new File([b], 'IMG_' + stamp() + '.jpg', { type: 'image/jpeg' }), thumb: th }); upd(); }, 'image/jpeg', .92);
+  };
+  const recStart = () => {
+    if (!stream || rec) return;
+    const types = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    const mt = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    try { rec = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: 5e6 } : undefined); } catch (e) { toast('Rekam video tidak didukung di HP ini'); return; }
+    chunks = []; const th = thumbOf();
+    rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+    rec.onstop = () => { const type = (rec.mimeType || mt || 'video/webm').split(';')[0], b = new Blob(chunks, { type }); rec = null; if (b.size > 1000) { shots.push({ file: new File([b], 'VID_' + stamp() + (type.includes('mp4') ? '.mp4' : '.webm'), { type }), thumb: th, dur: (Date.now() - t0) / 1000 }); upd(); } };
+    rec.start(1000); t0 = Date.now(); v.classList.add('recording'); sh.classList.add('rec');
+    tick = setInterval(() => { const s2 = Math.floor((Date.now() - t0) / 1000); $('.ctime', v).textContent = Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0'); }, 250);
+    try { navigator.vibrate && navigator.vibrate(30); } catch {}
+  };
+  const recStop = () => { clearInterval(tick); v.classList.remove('recording'); sh.classList.remove('rec'); $('.ctime', v).textContent = '0:00'; if (rec && rec.state !== 'inactive') rec.stop(); };
+  let holding = false;
+  sh.addEventListener('pointerdown', (e) => { e.preventDefault(); holding = false; clearTimeout(holdT); if (rec) { recStop(); holding = true; return; } holdT = setTimeout(() => { holding = true; recStart(); }, 380); });
+  const up = () => { clearTimeout(holdT); if (holding) { if (rec) recStop(); holding = false; return; } photo(); };
+  sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', () => { clearTimeout(holdT); if (rec) recStop(); holding = false; });
+  sh.addEventListener('contextmenu', (e) => e.preventDefault());
+  const finish = async () => { const fs = shots.map((x) => x.file); close(); if (fs.length) { toast('Menyimpan ' + fs.length + ' lampiran…'); try { restoreSel(); await addFiles(fs); } catch (e) { toast('Gagal menyimpan: ' + (e.message || e)); } } };
+  function close() { if (closed) return; closed = true; recStop(); stream && stream.getTracks().forEach((t) => t.stop()); v.remove(); removeEventListener('popstate', onPop); }
+  let after = null;
+  const onPop = async () => { if (closed) return; if (after) { const f = after; after = null; return f(); } if (shots.length) { const r = await alertBox({ title: 'Simpan ' + shots.length + ' hasil kamera?', buttons: [{ t: 'Buang' }, { t: 'Simpan', b: 1 }] }); if (r.btn === 1) return finish(); } close(); };
+  try { history.pushState({ cam: 1 }, ''); } catch {}
+  addEventListener('popstate', onPop);
+  $('[data-x]', v).onclick = () => history.back();
+  ok.onclick = () => { after = finish; history.back(); };
+  $('[data-f]', v).onclick = () => { if (rec) return; facing = facing === 'environment' ? 'user' : 'environment'; start(); };
+  gal.onclick = async () => { if (rec) return; if (shots.length) { const i = await sheet({ title: shots.length + ' hasil kamera', items: [{ t: 'Simpan ke catatan sekarang' }, { t: 'Buka galeri HP' }, { t: 'Hapus hasil terakhir' }] }); if (i === 0) return ok.onclick(); if (i === 2) { shots.pop(); gal.style.backgroundImage = ''; upd(); return; } if (i !== 1) return; } after = async () => { const fs = shots.map((x) => x.file); close(); $('#fGal').click(); if (fs.length) { try { restoreSel(); await addFiles(fs); } catch (e) {} } }; history.back(); };
+  await start();
+}
 $('#bAttach').addEventListener('pointerdown', (e) => e.preventDefault());
 $('#bAttach').onclick = async () => {
   if (!S.note || S.notes[S.note]?.deletedAt) return;
@@ -2108,15 +2184,13 @@ $('#bAttach').onclick = async () => {
     mic: 'M12 3.5a2.8 2.8 0 0 0-2.8 2.8v5.4a2.8 2.8 0 0 0 5.6 0V6.3A2.8 2.8 0 0 0 12 3.5zM6.5 11.2a5.5 5.5 0 0 0 11 0M12 16.8v3.7M9 20.5h6',
   };
   popMenu(() => ({ items: [
-    { icon: SIC('#34C759', P.foto), label: 'Galeri Foto', fn: () => go('#fFoto') },
-    { icon: SIC('#AF52DE', P.video), label: 'Galeri Video', fn: () => go('#fVideo') },
-    { icon: SIC('#007AFF', P.cam), label: 'Ambil Foto', fn: () => go('#fCam') },
-    { icon: SIC('#FF3B30', P.rec), label: 'Rekam Video', fn: () => go('#fVidCam') },
+    { icon: SIC('#34C759', P.foto), label: 'Galeri', sub: 'Foto & video', fn: () => go('#fGal') },
+    { icon: SIC('#007AFF', P.cam), label: 'Kamera', sub: 'Ketuk = foto · tahan = video', fn: () => openCamera() },
     { icon: SIC('#FF2D55', P.mic), label: 'Rekam Suara', sub: 'Kuliah, tutorial, catatan suara', fn: () => recAudio() },
     { icon: SIC('#FF9500', P.file), label: 'Pilih File', sub: 'PDF, Word, Excel, dll', fn: () => go('#fAny') },
   ] }), $('#bAttach'));
 };
-for (const id of ['#fFoto', '#fVideo', '#fCam', '#fVidCam', '#fAny']) $(id).addEventListener('change', async (e) => {
+for (const id of ['#fFoto', '#fGal', '#fVideo', '#fCam', '#fVidCam', '#fAny']) $(id).addEventListener('change', async (e) => {
   try { sessionStorage.removeItem('yn-open'); } catch {}
   const fs = [...(e.target.files || [])]; e.target.value = '';
   if (!fs.length) return toast('Tidak ada file yang dipilih');
