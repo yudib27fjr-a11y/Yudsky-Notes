@@ -546,6 +546,23 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .hmini.odd>:last-child{grid-column:1/-1}
 .hmini .srow::after,.hmini .srow .vl{display:none}
 .hsh2{font-size:13px;font-weight:600;color:var(--sec);text-transform:uppercase;letter-spacing:.05em;margin:14px 22px 6px}
+.room{margin:8px 16px 2px;background:var(--cell);border-radius:18px;padding:10px 10px 6px;box-shadow:0 6px 18px -12px rgba(0,0,0,.6)}
+.rtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--fill,rgba(127,127,127,.16));border-radius:12px;padding:3px}
+.rtabs button{border:0;background:transparent;color:var(--sec);font:inherit;font-size:13.5px;font-weight:600;padding:7px 4px;border-radius:9px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.rtabs button small{font-size:11px;font-weight:500;opacity:.8}
+.rtabs button.on{color:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.5)}
+.rtabs button.on[data-rt=n]{background:linear-gradient(135deg,#FFB340,#F08A00)}.rtabs button.on[data-rt=a]{background:linear-gradient(135deg,#5E9BFF,#2F5BD8)}.rtabs button.on[data-rt=m]{background:linear-gradient(135deg,#3FD0B0,#139E86)}
+.rlist{display:flex;flex-direction:column;margin-top:6px}
+.ritem{display:flex;align-items:center;gap:10px;padding:7px 4px 7px 6px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;width:100%;border-radius:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ritem:active{background:var(--fill,rgba(127,127,127,.15))}
+.ritem .fslot{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}
+.ritem .rn{flex:1;min-width:0;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem .rc{color:var(--sec);font-size:14px}
+.ritem .rk{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--sec);font-size:18px;line-height:1}
+.rfoot{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 2px}
+.rfoot button{border:0;background:transparent;color:var(--tint);font:inherit;font-size:13.5px;font-weight:600;padding:6px 4px}
+.rempty{color:var(--sec);font-size:13.5px;padding:12px 6px}
+.ritem.moving{outline:2px dashed var(--tint)}
 .gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 16px 0}
 .gt,.gc,.gm{position:relative;border:0;font:inherit;text-align:left;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .gt:active,.gc:active,.gm:active{transform:scale(.97)}
@@ -779,7 +796,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v147';
+const APP_VERSION = 'v148';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -969,6 +986,62 @@ function orderedIds() {
   for (const id of valid) if (!out.includes(id)) out.push(id);
   return out;
 }
+/* ================= RUANG: Notes · Administrasi · Materi (paling depan) ================= */
+const RGRP = { n: 'Notes', a: 'Administrasi', m: 'Materi' };
+const RADM = /jadwal|jaga|admin|surat|cuti|izin|absen|presensi|\bsk\b|form|berkas|laporan|operan|\bstr\b|\bsip\b|bpjs|keuangan|bayar|iuran|tagihan|kontrak|\bic\b|informed|marking|logbook|log book|rekap|rapat|notulen|undangan|sertifikat|dokumen|pasien|visite|konsul|daftar/i;
+const RMAT = /materi|pembacaan|morning report|^mr\b|\bmr\b|tutorial|kuliah|lecture|\biht\b|ekg|ecg|echo|semester|\bbcc\b|basic cardio|ujian|journal|jurnal|referat|buku|pdf|slide|ppt|guideline|kamus|cardio|kardio|tinjauan|kasus|ilmiah|belajar|bab\b|ebm|proposal|penelitian|anatomi|fisiologi|farmako|atlas/i;
+const roomAuto = (name) => RADM.test(name) ? 'a' : RMAT.test(name) ? 'm' : 'n';
+let ROOMOPEN = false;
+function roomItems() {
+  const R = FVIEW.room || (FVIEW.room = { g: {}, o: [], tab: 'n' });
+  const out = [];
+  out.push({ id: 'F:notes', kind: 'F', fid: 'notes', name: FIXED.notes, icon: folderIconHTML(notesIcon), count: notesIn('notes').length });
+  for (const f of S.folders) if (!isChild(f)) out.push({ id: 'F:' + f.id, kind: 'F', fid: f.id, name: f.name, icon: folderIconHTML(f.icon), count: notesIn(f.id).length + subFolders(f.id).reduce((k, x) => k + notesIn(x.id).length, 0) });
+  for (const n of live()) if (n.folderId === 'notes' && n.pinned) out.push({ id: 'N:' + n.id, kind: 'N', nid: n.id, name: n.title || 'Catatan Baru', icon: '<svg class="ic fi" viewBox="0 0 24 24" style="color:#FF9F0A"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></svg>', count: '' });
+  for (const it of out) it.g = R.g[it.id] || roomAuto(it.name);
+  const ix = (id) => { const k = R.o.indexOf(id); return k < 0 ? 1e6 : k; };
+  out.sort((x, y) => ix(x.id) - ix(y.id) || (x.kind === y.kind ? 0 : x.kind === 'N' ? 1 : -1));
+  return out;
+}
+function roomHTML() {
+  const R = FVIEW.room || {}, tab = R.tab || 'n', all = roomItems(), list = all.filter((x) => x.g === tab), MAX = 6;
+  const shown = ROOMOPEN ? list : list.slice(0, MAX);
+  const tabs = Object.keys(RGRP).map((k) => `<button data-rt="${k}" class="${k === tab ? 'on' : ''}">${RGRP[k]}<small>${all.filter((x) => x.g === k).length} isi</small></button>`).join('');
+  const rows = shown.map((x) => `<div class="ritem" role="button" tabindex="0" data-ri="${esc(x.id)}"><span class="fslot">${x.icon}</span><span class="rn">${esc(x.name)}</span><span class="rc">${x.count === '' ? '' : x.count}</span><span class="rk" data-rm="${esc(x.id)}" aria-label="Pindah">⋮</span></div>`).join('');
+  return `<div class="room" id="room"><div class="rtabs">${tabs}</div><div class="rlist">${rows || `<div class="rempty">Kosong — pindahkan folder ke sini lewat ⋮ di tab lain.</div>`}</div><div class="rfoot">${list.length > MAX ? `<button data-rmore="1">${ROOMOPEN ? 'Tutup' : 'Lihat semua (' + list.length + ')'}</button>` : '<span></span>'}<button data-rset="1">Atur</button></div></div>`;
+}
+async function roomSave() { await DB.setMeta('fview', FVIEW); renderFolders(); }
+async function roomMenu(id) {
+  const R = FVIEW.room, all = roomItems(), it = all.find((x) => x.id === id); if (!it) return;
+  const others = Object.keys(RGRP).filter((k) => k !== it.g);
+  const items = [...others.map((k) => ({ t: '→ Pindah ke ' + RGRP[k] })), { t: '⇡ Paling atas' }, { t: '↑ Naik satu' }, { t: '↓ Turun satu' }, { t: '⇣ Paling bawah' }];
+  const i = await sheet({ title: it.name + ' · ' + RGRP[it.g], items }); if (i < 0) return;
+  const order = all.map((x) => x.id);
+  if (i < others.length) { R.g[id] = others[i]; const grp = all.filter((x) => x.g === others[i]).map((x) => x.id); R.o = order.filter((x) => x !== id); const last = grp.length ? R.o.indexOf(grp[grp.length - 1]) : -1; R.o.splice(last + 1, 0, id); toast(it.name + ' → ' + RGRP[others[i]]); await roomSave(); return; }
+  const grp = all.filter((x) => x.g === it.g).map((x) => x.id), k = grp.indexOf(id), j = i - others.length;
+  const to = j === 0 ? 0 : j === 1 ? Math.max(0, k - 1) : j === 2 ? Math.min(grp.length - 1, k + 1) : grp.length - 1;
+  if (to === k) return;
+  grp.splice(k, 1); grp.splice(to, 0, id);
+  const rest = order.filter((x) => !grp.includes(x)); R.o = [...grp, ...rest];
+  await roomSave();
+}
+async function roomSettings() {
+  const i = await sheet({ title: 'Atur ruang Notes · Administrasi · Materi', items: [{ t: '↻ Susun ulang otomatis sesuai judul' }, { t: FVIEW.roomOff ? 'Tampilkan ruang di Home' : 'Sembunyikan ruang dari Home' }] });
+  if (i === 0) { const r = await alertBox({ title: 'Susun ulang?', msg: 'Semua folder dikembalikan ke grup sesuai judulnya. Urutan dan pindahan manual akan direset.', buttons: [{ t: 'Batal' }, { t: 'Susun ulang', b: 1 }] }); if (r.btn === 1) { FVIEW.room = { g: {}, o: [], tab: (FVIEW.room || {}).tab || 'n' }; await roomSave(); toast('Disusun ulang sesuai judul'); } }
+  if (i === 1) { FVIEW.roomOff = !FVIEW.roomOff; await roomSave(); if (FVIEW.roomOff) toast('Ruang disembunyikan — tampilkan lagi di Pengaturan › Ruang'); }
+}
+$('#fBox').addEventListener('click', async (e) => {
+  if (!e.target.closest('#room')) return;
+  e.stopPropagation();
+  const t = e.target.closest('[data-rt]'); if (t) { FVIEW.room.tab = t.dataset.rt; ROOMOPEN = false; await roomSave(); return; }
+  if (e.target.closest('[data-rmore]')) { ROOMOPEN = !ROOMOPEN; renderFolders(); return; }
+  if (e.target.closest('[data-rset]')) { roomSettings(); return; }
+  const m = e.target.closest('[data-rm]'); if (m) { roomMenu(m.dataset.rm); return; }
+  const r = e.target.closest('[data-ri]'); if (!r) return;
+  if (r.dataset.held) { delete r.dataset.held; return; }
+  const id = r.dataset.ri; if (id.startsWith('F:')) openFolder(id.slice(2)); else openNote(id.slice(2));
+}, true);
+{ let lp = null; $('#fBox').addEventListener('pointerdown', (e) => { const r = e.target.closest('#room [data-ri]'); if (!r || e.target.closest('[data-rm]')) return; clearTimeout(lp); lp = setTimeout(() => { r.dataset.held = '1'; try { navigator.vibrate && navigator.vibrate(15); } catch {} roomMenu(r.dataset.ri); }, 520); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('#fBox').addEventListener(ev, () => clearTimeout(lp)); $('#fBox').addEventListener('pointermove', (e) => { if (e.movementY * e.movementY + e.movementX * e.movementX > 16) clearTimeout(lp); }); $('#fBox').addEventListener('contextmenu', (e) => { if (e.target.closest('#room')) e.preventDefault(); }); }
 function renderFolders() {
   const ids = orderedIds();
   const rows = [];
@@ -988,7 +1061,8 @@ function renderFolders() {
   const pinned = cut >= 0 ? rows.slice(0, cut + 1) : [], rest = cut >= 0 ? rows.slice(cut + 1) : rows;
   const sh = `<div class="sh fsh">${(FVIEW.top || 'group') === 'group' ? 'Folder' : 'Di Ponsel Ini'}${S.editFolders ? '' : `<span class="fvt"><button data-fv="list" class="${grid ? '' : 'on'}" aria-label="Daftar"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button data-fv="grid" class="${grid ? 'on' : ''}" aria-label="Kotak"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button></span>`}</div>`;
   let jc = ''; if (!S.editFolders) { try { jc = jagaCardHTML(); } catch (e) { console.error(e); jc = `<div class="grem"><div class="grt">TAMPILAN HOME GAGAL DIMUAT</div><div class="grl"><span>${esc(String(e && e.message || e)).slice(0, 160)} — kirim screenshot ini ke Claude</span></div></div>`; } }
-  $('#foldersPin').innerHTML = jc + sh + grp(pinned) + (pinned.length && rest.length ? `<div class="fsep ${grid ? 'g' : ''}"></div>` : '');
+  let rm = ''; if (!S.editFolders && !FVIEW.roomOff) { try { rm = roomHTML(); } catch (e) { console.error(e); } }
+  $('#foldersPin').innerHTML = rm + jc + sh + grp(pinned) + (pinned.length && rest.length ? `<div class="fsep ${grid ? 'g' : ''}"></div>` : '');
   $('#folders').innerHTML = grp(rest);
   initRoll();
   $('#fBox').classList.toggle('stick', pinned.length > 0);
@@ -3278,6 +3352,7 @@ async function renderSettings() {
     ${row('folders', SIC('#FF9500', FICONS.folder), 'Ikon, Nama & Urutan Folder', chev)}
     ${row('edfs', SIC('#8E8E93', 'M4 18L9 6l5 12M5.8 14h6.4M15 18l3-7 3 7M15.9 16h4.2'), 'Ukuran Teks Catatan', vl(EDFSN[FVIEW.edfs || 'iphone']) + chev)}
     ${row('fview', SIC('#5AC8FA', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), 'Tampilan Folder', vl(FVIEW.mode === 'grid' ? 'Kotak' : 'Daftar') + chev)}
+    ${row('room', SIC('#F08A00', 'M4 5h16v14H4zM4 9h16M10 9v10'), 'Ruang Notes · Admin · Materi', vl(FVIEW.roomOff ? 'Sembunyi' : 'Tampil') + chev)}
     ${row('aicons', '<img class="fimg" src="' + iconImg('cardio') + '" alt="" style="width:29px;height:29px;border-radius:7px">', 'Ikon Gambar Folder', chev)}
     ${row('froll', SIC('#34C759', 'M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5'), 'Menu Atas Berputar Otomatis', vl((FVIEW.roll === undefined ? 5 : +FVIEW.roll) ? 'Tiap ' + (FVIEW.roll === undefined ? 5 : +FVIEW.roll) + ' detik' : 'Mati') + chev)}
     ${row('ftop', SIC('#FF9500', 'M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z'), 'Tampilan Menu Atas', vl({ group: 'Kelompok', one: 'Satu Menu (Berputar)', scroll: 'Geser ke Samping', auto: 'Ikuti Folder', list: 'Daftar', grid: 'Kotak' }[FVIEW.top || 'group']) + chev)}
@@ -3319,6 +3394,7 @@ $('#setBody').addEventListener('click', async (e) => {
     case 'fview': { const i = await sheet({ title: 'Tampilan Folder', items: [{ t: (FVIEW.mode !== 'grid' ? '✓ ' : '') + 'Daftar' }, { t: (FVIEW.mode === 'grid' ? '✓ ' : '') + 'Kotak' }] }); if (i >= 0) { FVIEW.mode = i ? 'grid' : 'list'; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'edfs': { const ks = Object.keys(EDFS), cur = FVIEW.edfs || 'iphone'; const i = await sheet({ title: 'Ukuran teks di dalam catatan', items: ks.map((k) => ({ t: (k === cur ? '✓ ' : '') + EDFSN[k] + ' (' + EDFS[k] + ')' })) }); if (i >= 0) { FVIEW.edfs = ks[i]; await DB.setMeta('fview', FVIEW); applyEdfs(); renderSettings && renderSettings(); } break; }
     case 'aicons': { const i = await sheet({ title: 'Ikon gambar sesuai nama folder (Semester, Kardio, Penyakit, Obat, Buku, Dokumen, Jurnal, EKG, Echo, Ujian…)', items: [{ t: 'Pasang ke folder yang belum bergambar' }, { t: 'Pasang ulang ke SEMUA folder' }, { t: 'Kembalikan ikon sebelumnya' }] }); if (i === 0 || i === 1) toast((await applyAutoIcons(i === 1)) + ' ikon dipasang'); if (i === 2) restoreIcons(); break; }
+    case 'room': { await roomSettings(); renderSettings(); break; }
     case 'froll': { const o = [0, 3, 5, 10], cur = FVIEW.roll === undefined ? 5 : +FVIEW.roll; const i = await sheet({ title: 'Menu atas berputar otomatis? (geser manual tetap bisa)', items: o.map((x) => ({ t: (x === cur ? '✓ ' : '') + (x ? 'Ya, tiap ' + x + ' detik' : 'Mati — hanya geser manual') })) }); if (i >= 0) { FVIEW.roll = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); renderSettings(); } break; }
     case 'ftop': { const o = ['group', 'one', 'scroll', 'auto', 'list', 'grid'], cur = FVIEW.top || 'group'; const i = await sheet({ title: 'Tampilan Menu Atas (Jadwal Jaga, Tugas, Pembacaan, Link, Buku)', items: ['Kelompok: Jadwal & IC di atas, lalu Akademik & Akses Cepat', 'Satu menu, geser atas/bawah & berputar otomatis', 'Geser ke samping', 'Ikuti tombol Daftar/Kotak folder', 'Selalu Daftar', 'Selalu Kotak'].map((t, k) => ({ t: (o[k] === cur ? '✓ ' : '') + t })) }); if (i >= 0) { FVIEW.top = o[i]; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
     case 'fpin': { const ids = ['all', ...orderedIds()]; const i = await sheet({ title: 'Folder sampai mana yang dikunci (tidak ikut tergulir)?', items: [{ t: (!FVIEW.pin ? '✓ ' : '') + 'Mati — semua ikut tergulir' }, ...ids.map((id) => ({ t: (FVIEW.pin === id ? '✓ ' : '') + 'Sampai ' + folderName(id) }))] }); if (i >= 0) { FVIEW.pin = i ? ids[i - 1] : null; FVIEW.pinSet = true; await DB.setMeta('fview', FVIEW); renderFolders(); } break; }
