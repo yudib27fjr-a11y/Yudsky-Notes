@@ -651,7 +651,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .opc{font-size:12.5px;font-weight:700}.opc.ok{color:#34C759}.opc.warn{color:#FF9F0A}.opc.bad{color:#FF453A}
 .opq{margin-top:8px;font-size:14px;line-height:1.35}.opq small{display:block;color:var(--sec);margin-top:2px}
 .opq div{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.opq button{border:0;border-radius:99px;padding:7px 12px;background:var(--fill,rgba(127,127,127,.2));color:var(--ink);font:inherit;font-size:13.5px;font-weight:600}
-.opprev{width:100%;border-radius:10px;margin-top:14px;display:block}
+.ophint{display:block;color:var(--sec);font-size:12.5px;margin:5px 4px 0}.opprev{width:100%;border-radius:10px;margin-top:14px;display:block}
 .opbig.edu{background:linear-gradient(135deg,#2F6FDE,#123F8C)}
 .edk{display:grid;grid-template-columns:52px 1fr;gap:6px;background:var(--cell);border-radius:12px;padding:8px;margin-bottom:8px}.edk textarea{grid-column:1/-1}.edk .ede{text-align:center;font-size:20px;padding:6px}
 .edo{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.edo b{font-size:14px;margin-left:4px}
@@ -922,7 +922,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v156';
+const APP_VERSION = 'v157';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1207,7 +1207,7 @@ let OP = null;
 async function opSmall(blob, max = 1280) {
   const bm = await createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(blob));
   const k = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
-  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); try { bm.close(); } catch {}
   return new Promise((r) => c.toBlob(r, 'image/jpeg', .82));
 }
 function opIssues() {
@@ -1240,8 +1240,9 @@ function opRender() {
      <div class="opsh">Obat (${r.obat.filter((o) => !o.skip && o.ans !== 'hapus').length})</div>${rows}${extra}
      <div class="opsh">Catatan di bawah kolase</div><textarea data-opcat rows="3">${esc(OP.cat ?? opCatatan())}</textarea>
      <div class="opsh">Pesan WhatsApp</div><textarea data-opmsg rows="2">${esc(OP.msg ?? opMsg())}</textarea>
+     <div class="opsh">Kirim kolase ke (link grup WA / nomor)</div><input data-opto placeholder="https://chat.whatsapp.com/… atau 08xx" value="${esc(FVIEW.opTo || '')}"><small class="ophint">Gambar + pesan dikirim lewat menu bagikan → pilih WhatsApp → pilih grup ini. Tersimpan untuk pasien berikutnya.</small>
      <div class="opbtns"><button class="opbig" data-opmake>🖼 Buat Kolase</button></div>
-     ${OP.png ? `<img class="opprev" src="${OP.pngUrl}" alt="Kolase"><div class="opbtns"><button class="opbig wa" data-opwa>Kirim ke WhatsApp</button><button class="opsm" data-opsave>Simpan ke catatan</button><button class="opsm" data-opdl>Unduh gambar</button></div>` : ''}`;
+     ${OP.png ? `<img class="opprev" src="${OP.pngUrl}" alt="Kolase"><div class="opbtns"><button class="opbig wa" data-opwa>Kirim kolase ke WhatsApp</button><button class="opsm" data-opsave>Simpan ke catatan</button><button class="opsm" data-opdl>Unduh gambar</button></div>` : ''}`;
   }
   v.querySelector('.opbody').innerHTML = `<div class="opsh">1. Tempel SOAP pasien</div><textarea data-opsoap rows="6" placeholder="Tempel SOAP / resep pulang di sini…">${esc(OP.soap || '')}</textarea><button class="opsm" data-oppaste>📋 Tempel dari clipboard</button>
     <div class="opsh">2. Foto obat riil (${OP.photos.length})</div><div class="opths">${thumbs}<button class="opadd" data-opaddf>＋<small>Foto</small></button><button class="opadd" data-opcam>📷<small>Kamera</small></button></div>
@@ -1282,9 +1283,9 @@ async function opCollage() {
   g.font = `19px ${F}`; g.globalAlpha = .92; g.fillText([P.ruangan, P.penjamin, P.tgl_resep ? 'Resep ' + P.tgl_resep : ''].filter(Boolean).join('  |  '), 16, 116); g.globalAlpha = 1;
   for (let i = 0; i < items.length; i++) {
     const o = items[i], x = M + (i % cols) * (cw + M), y = HH + M + Math.floor(i / cols) * (ph + capH + M);
-    const bm = await createImageBitmap(OP.photos[o.foto - 1].blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(OP.photos[o.foto - 1].blob));
+    const pp = OP.photos[o.foto - 1]; if (!pp.small) pp.small = await opSmall(pp.blob); const bm = await createImageBitmap(pp.small);
     const k = Math.max(cw / bm.width, ph / bm.height), sw = cw / k, sh = ph / k;
-    g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, y, cw, ph);
+    g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, y, cw, ph); try { bm.close(); } catch {}
     g.fillStyle = '#F3F3F3'; g.fillRect(x, y + ph, cw, capH);
     g.fillStyle = '#B0122A'; g.beginPath(); g.arc(x + 31, y + 31, 22, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#fff'; g.font = `700 24px ${F}`; g.textAlign = 'center'; g.fillText(String(i + 1), x + 31, y + 40); g.textAlign = 'left';
@@ -1301,9 +1302,11 @@ async function opWA() {
   const msg = OP.el.querySelector('[data-opmsg]').value; OP.msg = msg;
   const file = new File([OP.png], opFileName(), { type: 'image/jpeg' });
   try { await navigator.clipboard.writeText(msg); } catch {}
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const to = (FVIEW.opTo || '').trim();
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { if (to) toast('Pilih WhatsApp › ' + (/chat\.whatsapp|wa\.me/i.test(to) ? 'grup tujuan' : to), 3500); try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = OP.pngUrl; a.download = file.name; document.body.append(a); a.click(); a.remove();
-  location.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  const isLink = /chat\.whatsapp\.com|wa\.me/i.test(to), num = to.replace(/\D/g, '').replace(/^0/, '62');
+  location.href = to ? (isLink ? (/^https?:/i.test(to) ? to : 'https://' + to) : 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg)) : 'https://wa.me/?text=' + encodeURIComponent(msg);
 }
 async function opSave(edu) {
   const r = OP.res || { pasien: {}, obat: [] }, name = (r.pasien || {}).nama || 'Pasien', kind = edu ? 'Edukasi pulang ' : 'Obat pulang ';
@@ -1358,7 +1361,7 @@ function eduHTML() {
    <div class="opsh">Segera ke IGD bila (pisahkan dengan ;)</div><textarea data-edigd rows="2">${esc(E.igd.join('; '))}</textarea>
    <div class="opsh">Kontrol</div><textarea data-edkon rows="2">${esc(E.kontrol)}</textarea>
    <div class="opbtns"><button class="opbig edu" data-edumake>🖼 Buat Lembar Edukasi</button></div>
-   ${OP.eduPng ? `<img class="opprev" src="${OP.eduUrl}" alt="Edukasi"><div class="opsh">No. WA keluarga (opsional)</div><input data-edhp inputmode="tel" placeholder="08xx…" value="${esc(OP.hp || '')}"><div class="opsh">Pesan untuk keluarga</div><textarea data-edmsg rows="3">${esc(OP.eduMsg ?? E.pesan_keluarga ?? '')}</textarea><div class="opbtns"><button class="opbig wa" data-eduwa>Kirim ke keluarga</button><button class="opsm" data-edudl>Unduh</button><button class="opsm" data-edusave>Simpan ke catatan</button></div>` : ''}</div>`;
+   ${OP.eduPng ? `<img class="opprev" src="${OP.eduUrl}" alt="Edukasi"><div class="opsh">No. WA keluarga pasien (beda dari grup kolase)</div><input data-edhp inputmode="tel" placeholder="08xx…" value="${esc(OP.hp || '')}"><div class="opsh">Pesan untuk keluarga</div><textarea data-edmsg rows="3">${esc(OP.eduMsg ?? E.pesan_keluarga ?? '')}</textarea><div class="opbtns"><button class="opbig wa" data-eduwa>Kirim ke keluarga</button><button class="opsm" data-edudl>Unduh</button><button class="opsm" data-edusave>Simpan ke catatan</button></div>` : ''}</div>`;
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 async function eduCollage() {
@@ -1397,8 +1400,8 @@ async function eduCollage() {
   for (let i = 0; i < pics.length; i++) {
     const o = pics[i], x = M + (i % cols) * (cw + gap), yy = y + Math.floor(i / cols) * (ph + cap + gap);
     g.save(); rr(g, x, yy, cw, ph + cap, 12); g.clip(); g.fillStyle = '#F4F6FA'; g.fillRect(x, yy, cw, ph + cap);
-    const bm = await createImageBitmap(o.ph.blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(o.ph.blob));
-    const k = Math.max(cw / bm.width, ph / bm.height), sw = cw / k, sh = ph / k; g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, yy, cw, ph); g.restore();
+    if (!o.ph.small) o.ph.small = await opSmall(o.ph.blob); const bm = await createImageBitmap(o.ph.small);
+    const k = Math.max(cw / bm.width, ph / bm.height), sw = cw / k, sh = ph / k; g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, yy, cw, ph); try { bm.close(); } catch {} g.restore();
     g.strokeStyle = '#D7DCE6'; g.lineWidth = 1.5; rr(g, x, yy, cw, ph + cap, 12); g.stroke();
     g.fillStyle = '#E2342E'; g.beginPath(); g.arc(x + 24, yy + 24, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 19px ${F}`; g.textAlign = 'center'; g.fillText(String(i + 1), x + 24, yy + 25); 
     const fit = (t, f0, f1, wt) => { let s = f0; g.font = `${wt} ${s}px ${F}`; while (g.measureText(t).width > cw - 16 && s > f1) { s--; g.font = `${wt} ${s}px ${F}`; } };
@@ -1423,14 +1426,9 @@ async function eduSend() {
   const msg = OP.el.querySelector('[data-edmsg]').value; OP.eduMsg = msg; const hp = (OP.el.querySelector('[data-edhp]').value || '').replace(/\D/g, ''); OP.hp = hp;
   const name = 'Edukasi pulang ' + String((OP.res && OP.res.pasien && OP.res.pasien.nama) || 'pasien').replace(/[\\/:*?"<>|]/g, '') + '.jpg', file = new File([OP.eduPng], name, { type: 'image/jpeg' });
   try { await navigator.clipboard.writeText(msg); } catch {}
-  if (hp) {
-    const num = hp.replace(/^0/, '62');
-    const a = document.createElement('a'); a.href = OP.eduUrl; a.download = name; document.body.append(a); a.click(); a.remove();
-    await alertBox({ title: 'Kirim ke ' + hp, msg: 'Gambar edukasi sudah diunduh ke galeri & pesan tersalin. WhatsApp akan membuka chat keluarga — ketuk 📎 › Galeri untuk melampirkan gambarnya.', buttons: [{ t: 'Buka WhatsApp', b: 1 }] });
-    location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg); return;
-  }
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { if (hp) toast('Pilih WhatsApp › cari kontak ' + hp + ' (nomor sudah tersalin)', 4000); try { if (hp) await navigator.clipboard.writeText(hp); } catch {} try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = OP.eduUrl; a.download = name; document.body.append(a); a.click(); a.remove();
+  if (hp) location.href = 'https://wa.me/' + hp.replace(/^0/, '62') + '?text=' + encodeURIComponent(msg);
 }
 function openObatPulang() {
   OP = { soap: '', photos: [], res: null, png: null, el: null };
@@ -1450,6 +1448,7 @@ function openObatPulang() {
     if (d.opr) OP.res.obat[+d.opr].aturan = t.value;
     if (d.opcat !== undefined) OP.cat = t.value;
     if (d.opmsg !== undefined) OP.msg = t.value;
+    if (d.opto !== undefined) { FVIEW.opTo = t.value.trim(); clearTimeout(OP.toT); OP.toT = setTimeout(() => DB.setMeta('fview', FVIEW), 600); }
   });
   v.addEventListener('click', async (e) => {
     const b = e.target.closest('button,[data-opa]'); if (!b) return; const d = b.dataset;
@@ -1469,7 +1468,7 @@ function openObatPulang() {
     if (d.opx) { const [j, a] = d.opx.split(':'), list = (OP.res.foto_lebih || []).filter((x) => !x.ans), x = list[+j]; if (a === 'tambah') { OP.res.obat.push({ nama_tampil: x.isi_label, aturan: '', foto: x.foto, status: 'sesuai', ans: 'ditambahkan' }); } x.ans = a; OP.png = null; opRender(); return; }
     if (d.opmake !== undefined) {
       const iss = opIssues(); if (iss.length) { const r2 = await alertBox({ title: 'Masih ada ' + iss.length + ' yang belum dijawab', msg: iss.map((x) => '• ' + x.t).join('\n'), buttons: [{ t: 'Cek dulu' }, { t: 'Tetap buat', b: 1 }] }); if (r2.btn !== 1) return; }
-      const bz = busy('Membuat kolase…'); try { OP.png = await opCollage(); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); OP.pngUrl = URL.createObjectURL(OP.png); opRender(); setTimeout(() => v.querySelector('.opprev')?.scrollIntoView({ behavior: 'smooth' }), 80); } finally { bz.close(); } return;
+      const bz = busy('Membuat kolase…'); try { OP.png = await opCollage(); if (!OP.png) throw new Error('Gambar gagal dibuat (memori HP penuh?)'); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); OP.pngUrl = URL.createObjectURL(OP.png); opRender(); setTimeout(() => v.querySelector('.opprev')?.scrollIntoView({ behavior: 'smooth' }), 80); } catch (e) { ERRLOG.push('kolase: ' + (e && e.message)); alertBox({ title: 'Kolase gagal dibuat', msg: String((e && e.message) || e) + '\n\nKirim screenshot ini ke Claude bila terus terjadi.', buttons: [{ t: 'OK', b: 1 }] }); } finally { bz.close(); } return;
     }
     if (d.eduai !== undefined) return eduAI();
     if (d.edumake !== undefined) { const bz = busy('Membuat lembar edukasi…'); try { OP.eduPng = await eduCollage(); if (OP.eduUrl) URL.revokeObjectURL(OP.eduUrl); OP.eduUrl = URL.createObjectURL(OP.eduPng); opRender(); setTimeout(() => v.querySelectorAll('.opprev')[v.querySelectorAll('.opprev').length - 1]?.scrollIntoView({ behavior: 'smooth' }), 80); } catch (e) { alertBox({ title: 'Gagal', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); } finally { bz.close(); } return; }
