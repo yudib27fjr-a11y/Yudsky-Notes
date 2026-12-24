@@ -626,6 +626,33 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .mrow .mtx small{font-size:12.5px;color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .mk{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--sec);font-size:20px}
 .msh{font-size:13px;font-weight:700;color:var(--sec);letter-spacing:.6px;margin:2px 4px 8px;text-transform:uppercase}
+.opv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;color:var(--ink)}
+.ophd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;border-bottom:.5px solid var(--sep)}.ophd b{font-size:17px}
+.opbody{flex:1;overflow-y:auto;padding:8px 16px 60px}
+.opsh{font-size:13px;font-weight:700;color:var(--sec);letter-spacing:.5px;text-transform:uppercase;margin:18px 4px 8px}
+.opv textarea,.opv input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:inherit;font-size:15px;padding:10px 12px;outline:0}
+.opsm{border:0;background:var(--cell);color:var(--tint);font:inherit;font-size:14.5px;font-weight:600;border-radius:10px;padding:9px 12px;margin-top:8px}
+.opths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opth{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#222}.opth img{width:100%;height:100%;object-fit:cover}
+.opth b{position:absolute;top:4px;left:4px;background:#B0122A;color:#fff;border-radius:99px;min-width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center}
+.opth button{position:absolute;top:3px;right:3px;border:0;background:rgba(0,0,0,.55);color:#fff;width:24px;height:24px;border-radius:50%;font-size:12px}
+.opadd{aspect-ratio:3/4;border:1.5px dashed var(--sep);background:transparent;color:var(--tint);border-radius:10px;font:inherit;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.opadd small{font-size:12px}
+.opbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.opbig{flex:1;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:700;background:linear-gradient(135deg,#C8243C,#8E0F22);color:#fff}.opbig:disabled{opacity:.4}
+.opbig.wa{background:linear-gradient(135deg,#2BD366,#128C4A)}
+.opwarn{background:rgba(255,159,10,.15);color:#FF9F0A;border-radius:12px;padding:10px 12px;font-weight:600;margin-top:14px}
+.opgood{background:rgba(52,199,89,.15);color:#34C759;border-radius:12px;padding:10px 12px;font-weight:600;margin-top:14px}
+.opid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opf{display:flex;flex-direction:column;gap:3px}.opf span{font-size:12px;color:var(--sec);margin-left:4px}.opf:first-child,.opf:nth-child(5){grid-column:1/-1}
+.opo{background:var(--cell);border-radius:14px;padding:10px;margin-bottom:10px;border-left:4px solid #34C759}
+.opo.tidak_sesuai{border-left-color:#FF9F0A}.opo.tidak_ada_foto{border-left-color:#FF3B30}.opo.done{border-left-color:#34C759}
+.opot{display:flex;gap:10px}.opot img,.opnf{width:64px;height:84px;flex:none;border-radius:8px;object-fit:cover}.opnf{background:var(--fill,#333);color:var(--sec);font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center}
+.opoi{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.opoi input{padding:7px 9px;font-weight:600}.opoi .opr{color:#E5354F;font-weight:500}
+.opoi small{color:var(--sec);font-size:13px}
+.opc{font-size:12.5px;font-weight:700}.opc.ok{color:#34C759}.opc.warn{color:#FF9F0A}.opc.bad{color:#FF453A}
+.opq{margin-top:8px;font-size:14px;line-height:1.35}.opq small{display:block;color:var(--sec);margin-top:2px}
+.opq div{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.opq button{border:0;border-radius:99px;padding:7px 12px;background:var(--fill,rgba(127,127,127,.2));color:var(--ink);font:inherit;font-size:13.5px;font-weight:600}
+.opprev{width:100%;border-radius:10px;margin-top:14px;display:block}
+.adm .ai.c5,.adm.list .ai.c5 .aic2{background:linear-gradient(135deg,#E0324B,#8E0F22)}
 .frnew{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#FFD35C,#FF9F0A);box-shadow:0 10px 24px -8px rgba(255,159,10,.6)}
 .frnew .ic{width:22px;height:22px;stroke:#1a1200;stroke-width:2.4}
 #front.off .frnew{display:none}
@@ -892,7 +919,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v154';
+const APP_VERSION = 'v155';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1144,12 +1171,187 @@ let frontPushed = false;
 function frontSub(k) {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   try {
-    if (k === 'a') return ['Jadwal Jaga · Pembacaan Ilmiah · Tugas Saya · IC & Marking', ''];
+    if (k === 'a') return ['Jadwal Jaga · Pembacaan Ilmiah · Tugas Saya · IC & Marking · Obat Pulang', ''];
     if (k === 'm') { const d = docAtts(); return ['Buku PDF · folder PDF, PPT, Word, Excel', d.length + ' file']; }
     if (k === 'a') { const nx = jUpcoming()[0]; const j = nx ? 'Jaga ' + (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)) : (JAGA.shifts.length ? 'Tidak ada jaga mendatang' : 'Unggah jadwal jaga'); return [j + ' · IC & Marking · Pengingat', '']; }
     if (k === 'm') { const t = strip(tRowHTML()).replace(/^Tugas Saya/, ''), pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); return [['Tugas: ' + (t || 'tidak ada'), 'Pembacaan: ' + (pi || 'tidak ada jadwal')].join(' · '), ''];}
     const n = live().length, f = S.folders.filter((x) => !isChild(x)).length; return [f + ' folder · Semua catatan, Link, Buku PDF', n + ' catatan'];
   } catch (e) { return ['', '']; }
+}
+/* ================= OBAT PULANG: SOAP + foto obat -> cocokkan (AI) -> kolase -> kirim WA ================= */
+const OPSCHEMA = { type: 'object', properties: {
+  pasien: { type: 'object', properties: { nama: { type: 'string' }, tgl_lahir: { type: 'string' }, umur: { type: 'string' }, rm: { type: 'string' }, ruangan: { type: 'string' }, penjamin: { type: 'string' }, tgl_resep: { type: 'string' } }, required: ['nama'] },
+  obat: { type: 'array', items: { type: 'object', properties: { nama_tampil: { type: 'string' }, aturan: { type: 'string' }, foto: { type: 'integer' }, status: { type: 'string', enum: ['sesuai', 'tidak_sesuai', 'tidak_ada_foto'] }, beda: { type: 'string' }, label: { type: 'string' }, ket_soap: { type: 'string' } }, required: ['nama_tampil', 'aturan', 'foto', 'status'] } },
+  foto_lebih: { type: 'array', items: { type: 'object', properties: { foto: { type: 'integer' }, isi_label: { type: 'string' } }, required: ['foto', 'isi_label'] } },
+}, required: ['pasien', 'obat'] };
+const OPPROMPT = (n) => `Kamu asisten apoteker klinis di bangsal kardiologi. Diberikan TEKS SOAP / rencana pulang pasien (di bawah) dan ${n} FOTO obat pulang (Foto 1 sampai Foto ${n}), tiap foto berisi etiket/label apotek RS (nama obat, kekuatan, aturan pakai, identitas pasien).
+Tugas:
+1. pasien: ambil dari SOAP, lengkapi dari label foto bila perlu. nama dengan sapaan (Tn./Ny./An.), tgl_lahir format dd-mm-yyyy, umur "64 th", rm hanya angka, ruangan (mis. "PJT Perawatan Lt. 5 (Ventrikel)"), penjamin (mis. "BPJS/JKN"), tgl_resep dd/mm/yyyy dari label.
+2. obat: SEMUA obat terapi pulang di SOAP, urut sesuai SOAP. Jangan mengarang obat yang tidak ada di SOAP.
+ - nama_tampil: nama obat + kekuatan per sekali minum, mis "Clopidogrel 75 mg". Bila SOAP menulis merek, tulis "Merek/Generik" bila membantu. Bila dosis butuh pecahan/kelipatan sediaan di label, tambahkan mis "Candesartan 4 mg (1/4 tab @16 mg)" atau "Atorvastatin 40 mg (2 tab @20 mg)". Racikan tulis "Racikan A + B".
+ - aturan: singkat bahasa Indonesia, mis "1x1 tab sesudah makan", "2x1 kap (pagi & malam)", "1x1/2 tab (malam)", "1x1 tab (max 5 hari, H3-H5)".
+ - foto: nomor foto yang labelnya berisi obat itu, 0 bila tidak ada.
+ - status: "sesuai" bila ada foto dan nama, kekuatan total, frekuensi cocok dengan SOAP; "tidak_sesuai" bila ada foto tetapi obat/kekuatan/frekuensi berbeda; "tidak_ada_foto" bila tidak ada foto.
+ - beda: bila tidak_sesuai, jelaskan singkat perbedaannya (mis "Label: Atorvastatin 20 mg 1x2; SOAP: 40 mg 1x1 — total sama" atau "Label 2x1, SOAP 1x1").
+ - label: isi etiket foto yang dipakai (nama, kekuatan, aturan) singkat.
+ - ket_soap: keterangan khusus di SOAP untuk obat itu bila ada (mis "TAO", "beli di luar", "ada", "stop").
+3. foto_lebih: foto yang tidak cocok dengan obat mana pun di SOAP, beserta isi labelnya.
+Jawab dalam JSON sesuai skema.
+
+TEKS SOAP:
+`;
+let OP = null;
+async function opSmall(blob, max = 1280) {
+  const bm = await createImageBitmap(blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(blob));
+  const k = Math.min(1, max / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  return new Promise((r) => c.toBlob(r, 'image/jpeg', .82));
+}
+function opIssues() {
+  const r = OP.res; if (!r) return [];
+  const out = [];
+  r.obat.forEach((o, i) => { if (o.skip) return; if (o.status === 'tidak_ada_foto' && !o.ans) out.push({ i, t: o.nama_tampil + ' — belum ada fotonya' }); if (o.status === 'tidak_sesuai' && !o.ans) out.push({ i, t: o.nama_tampil + ' — tidak sesuai' + (o.beda ? ': ' + o.beda : '') }); });
+  (r.foto_lebih || []).forEach((x) => { if (!x.ans) out.push({ f: x.foto, t: 'Foto ' + x.foto + ' (' + x.isi_label + ') tidak ada di SOAP' }); });
+  return out;
+}
+function opCatatan() {
+  const r = OP.res; if (!r) return '';
+  return r.obat.filter((o) => !o.skip && (!o.foto || o.status === 'tidak_ada_foto') && o.ans !== 'hapus').map((o) => o.nama_tampil + ' (' + o.aturan + ')' + (o.ans && o.ans !== 'ada' ? ' — ' + o.ans : o.ket_soap ? ' — ' + o.ket_soap : '')).join(';  ');
+}
+function opRender() {
+  const v = OP.el, r = OP.res;
+  const thumbs = OP.photos.map((p, i) => `<div class="opth"><img src="${p.url}" alt=""><b>${i + 1}</b><button data-opdelf="${i}" aria-label="Hapus foto">✕</button></div>`).join('');
+  let res = '';
+  if (r) {
+    const P = r.pasien || {};
+    const fld = (k, t) => `<label class="opf"><span>${t}</span><input data-opp="${k}" value="${esc(P[k] || '')}"></label>`;
+    const chip = (o) => o.ans ? `<span class="opc ok">✓ ${esc(o.ans === 'ikut_soap' ? 'ikuti SOAP' : o.ans === 'ikut_label' ? 'ikuti label' : o.ans)}</span>` : o.status === 'sesuai' ? '<span class="opc ok">✓ sesuai</span>' : o.status === 'tidak_sesuai' ? '<span class="opc warn">⚠ tidak sesuai</span>' : '<span class="opc bad">✕ tidak ada foto</span>';
+    const q = (o, i) => o.ans || o.status === 'sesuai' ? '' : o.status === 'tidak_sesuai'
+      ? `<div class="opq">${esc(o.beda || 'Label berbeda dengan SOAP')}${o.label ? `<small>Label: ${esc(o.label)}</small>` : ''}<div><button data-opa="${i}:ikut_soap">Ikuti SOAP</button><button data-opa="${i}:ikut_label">Ikuti label</button><button data-opa="${i}:pilih">Ganti foto</button></div></div>`
+      : `<div class="opq">Obat ini tidak ada fotonya. Bagaimana?<div><button data-opa="${i}:pilih">Pilih foto</button><button data-opa="${i}:TAO">TAO</button><button data-opa="${i}:beli di luar">Beli di luar</button><button data-opa="${i}:ada">Ada</button><button data-opa="${i}:hapus">Hapus</button></div></div>`;
+    const rows = r.obat.map((o, i) => o.skip ? '' : `<div class="opo ${o.status}${o.ans ? ' done' : ''}"><div class="opot">${o.foto && OP.photos[o.foto - 1] ? `<img src="${OP.photos[o.foto - 1].url}" data-opa="${i}:pilih">` : `<span class="opnf" data-opa="${i}:pilih">tanpa<br>foto</span>`}<div class="opoi"><input data-opn="${i}" value="${esc(o.nama_tampil)}"><input data-opr="${i}" class="opr" value="${esc(o.aturan)}">${chip(o)}</div></div>${q(o, i)}</div>`).join('');
+    const extra = (r.foto_lebih || []).filter((x) => !x.ans).map((x, j) => `<div class="opo tidak_sesuai"><div class="opot">${OP.photos[x.foto - 1] ? `<img src="${OP.photos[x.foto - 1].url}">` : ''}<div class="opoi"><b>Foto ${x.foto} tidak ada di SOAP</b><small>${esc(x.isi_label)}</small></div></div><div class="opq"><div><button data-opx="${j}:tambah">Tambahkan ke daftar</button><button data-opx="${j}:abaikan">Abaikan</button></div></div></div>`).join('');
+    const iss = opIssues();
+    res = `<div class="opsec">${iss.length ? `<div class="opwarn">⚠️ ${iss.length} hal perlu dicek sebelum kolase dibuat</div>` : '<div class="opgood">✅ Semua obat sudah dicek</div>'}</div>
+     <div class="opsh">Identitas</div><div class="opid">${fld('nama', 'Nama')}${fld('tgl_lahir', 'Tgl lahir')}${fld('umur', 'Umur')}${fld('rm', 'RM')}${fld('ruangan', 'Ruangan')}${fld('penjamin', 'Penjamin')}${fld('tgl_resep', 'Tgl resep')}</div>
+     <div class="opsh">Obat (${r.obat.filter((o) => !o.skip && o.ans !== 'hapus').length})</div>${rows}${extra}
+     <div class="opsh">Catatan di bawah kolase</div><textarea data-opcat rows="3">${esc(OP.cat ?? opCatatan())}</textarea>
+     <div class="opsh">Pesan WhatsApp</div><textarea data-opmsg rows="2">${esc(OP.msg ?? opMsg())}</textarea>
+     <div class="opbtns"><button class="opbig" data-opmake>🖼 Buat Kolase</button></div>
+     ${OP.png ? `<img class="opprev" src="${OP.pngUrl}" alt="Kolase"><div class="opbtns"><button class="opbig wa" data-opwa>Kirim ke WhatsApp</button><button class="opsm" data-opsave>Simpan ke catatan</button><button class="opsm" data-opdl>Unduh gambar</button></div>` : ''}`;
+  }
+  v.querySelector('.opbody').innerHTML = `<div class="opsh">1. Tempel SOAP pasien</div><textarea data-opsoap rows="6" placeholder="Tempel SOAP / resep pulang di sini…">${esc(OP.soap || '')}</textarea><button class="opsm" data-oppaste>📋 Tempel dari clipboard</button>
+    <div class="opsh">2. Foto obat riil (${OP.photos.length})</div><div class="opths">${thumbs}<button class="opadd" data-opaddf>＋<small>Foto</small></button><button class="opadd" data-opcam>📷<small>Kamera</small></button></div>
+    <div class="opbtns"><button class="opbig" data-opai ${OP.photos.length && (OP.soap || '').trim() ? '' : 'disabled'}>✨ Cocokkan SOAP dengan foto</button></div>${res}`;
+}
+const opMsg = () => '*Tabe dok, izin mengirimkan obat pulang pasien ' + ((OP.res && OP.res.pasien && OP.res.pasien.nama) || '') + '*';
+async function opAI() {
+  OP.soap = OP.el.querySelector('[data-opsoap]').value;
+  if (AIPROV === 'gemini' ? !(await ensureGemKey()) : !(await ensureClaudeKey())) return;
+  const bz = busy('Membaca label foto & SOAP…');
+  try {
+    const sm = await Promise.all(OP.photos.map(async (p) => p.small || (p.small = await opSmall(p.blob))));
+    let d;
+    if (AIPROV === 'gemini') { const parts = []; for (let i = 0; i < sm.length; i++) { parts.push({ text: 'Foto ' + (i + 1) + ':' }); parts.push({ inlineData: { mimeType: 'image/jpeg', data: await blobB64(sm[i]) } }); } parts.push({ text: OPPROMPT(sm.length) + OP.soap }); d = await gemJSON(parts, OPSCHEMA, bz); }
+    else { const c = []; for (let i = 0; i < sm.length; i++) { c.push({ type: 'text', text: 'Foto ' + (i + 1) + ':' }); c.push({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: await blobB64(sm[i]) } }); } c.push({ type: 'text', text: OPPROMPT(sm.length) + OP.soap }); d = await claudeJSON(c, OPSCHEMA); }
+    d.obat = (d.obat || []).map((o) => ({ ...o, foto: o.foto > 0 && o.foto <= OP.photos.length ? o.foto : 0, status: o.foto > 0 ? o.status : 'tidak_ada_foto' }));
+    d.foto_lebih = (d.foto_lebih || []).filter((x) => x.foto > 0 && x.foto <= OP.photos.length && !d.obat.some((o) => o.foto === x.foto));
+    OP.res = d; OP.cat = null; OP.msg = null; OP.png = null; opRender();
+    const iss = opIssues();
+    if (iss.length) { try { navigator.vibrate && navigator.vibrate([60, 60, 60]); } catch {} await alertBox({ title: '⚠️ ' + iss.length + ' hal perlu dicek', msg: iss.map((x) => '• ' + x.t).join('\n') + '\n\nJawab pertanyaan di tiap obat yang ditandai, lalu buat kolase.', buttons: [{ t: 'OK', b: 1 }] }); }
+    else toast('✅ Semua obat cocok dengan fotonya');
+  } catch (e) { if (!/Dibatalkan/.test(e.message)) alertBox({ title: 'Gagal membaca', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
+  finally { bz.close(); }
+}
+function opWrap(g, text, maxW) { const words = String(text).split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+async function opCollage() {
+  const r = OP.res, P = r.pasien || {}, items = r.obat.filter((o) => !o.skip && o.ans !== 'hapus' && o.foto && OP.photos[o.foto - 1]);
+  const W = 1140, M = 10, cols = 3, cw = (W - M * (cols + 1)) / cols, ph = Math.round(cw * 1.333), capH = 88, rows = Math.ceil(items.length / cols);
+  const F = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif', cat = OP.cat ?? opCatatan();
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = `16px ${F}`; const catLines = cat ? opWrap(mc, 'Catatan: ' + cat, W - 32) : [];
+  const HH = 134, H = HH + M + rows * (ph + capH + M) + (catLines.length ? catLines.length * 24 + 24 : 6);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#B0122A'; g.fillRect(0, 0, W, HH); g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+  g.font = `800 38px ${F}`; g.fillText('OBAT PULANG', 16, 50);
+  g.font = `21px ${F}`; g.fillText([P.nama, [P.tgl_lahir, P.umur].filter(Boolean).join(' / '), P.rm ? 'RM ' + P.rm : ''].filter(Boolean).join('  |  '), 16, 85);
+  g.font = `19px ${F}`; g.globalAlpha = .92; g.fillText([P.ruangan, P.penjamin, P.tgl_resep ? 'Resep ' + P.tgl_resep : ''].filter(Boolean).join('  |  '), 16, 116); g.globalAlpha = 1;
+  for (let i = 0; i < items.length; i++) {
+    const o = items[i], x = M + (i % cols) * (cw + M), y = HH + M + Math.floor(i / cols) * (ph + capH + M);
+    const bm = await createImageBitmap(OP.photos[o.foto - 1].blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(OP.photos[o.foto - 1].blob));
+    const k = Math.max(cw / bm.width, ph / bm.height), sw = cw / k, sh = ph / k;
+    g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, y, cw, ph);
+    g.fillStyle = '#F3F3F3'; g.fillRect(x, y + ph, cw, capH);
+    g.fillStyle = '#B0122A'; g.beginPath(); g.arc(x + 31, y + 31, 22, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.font = `700 24px ${F}`; g.textAlign = 'center'; g.fillText(String(i + 1), x + 31, y + 40); g.textAlign = 'left';
+    let fs = 19; g.font = `700 ${fs}px ${F}`; while (g.measureText(o.nama_tampil).width > cw - 18 && fs > 13) { fs--; g.font = `700 ${fs}px ${F}`; }
+    g.fillStyle = '#111'; g.fillText(o.nama_tampil, x + 9, y + ph + 33);
+    fs = 18; g.font = `${fs}px ${F}`; while (g.measureText(o.aturan).width > cw - 18 && fs > 12) { fs--; g.font = `${fs}px ${F}`; }
+    g.fillStyle = '#B0122A'; g.fillText(o.aturan, x + 9, y + ph + 68);
+  }
+  if (catLines.length) { g.fillStyle = '#444'; g.font = `16px ${F}`; catLines.forEach((l, j) => g.fillText(l, 16, HH + M + rows * (ph + capH + M) + 22 + j * 24)); }
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', .9));
+}
+function opFileName() { return 'Obat pulang ' + String((OP.res.pasien || {}).nama || 'pasien').replace(/[\\/:*?"<>|]/g, '') + '.jpg'; }
+async function opWA() {
+  const msg = OP.el.querySelector('[data-opmsg]').value; OP.msg = msg;
+  const file = new File([OP.png], opFileName(), { type: 'image/jpeg' });
+  try { await navigator.clipboard.writeText(msg); } catch {}
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = OP.pngUrl; a.download = file.name; document.body.append(a); a.click(); a.remove();
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+}
+async function opSave() {
+  const r = OP.res, name = (r.pasien || {}).nama || 'Pasien';
+  let fid = S.folders.find((f) => f.name === 'Obat Pulang'); if (!fid) { fid = { id: 'f' + uid(), name: 'Obat Pulang', icon: { sym: 'folder', color: '#B0122A' } }; S.folders.push(fid); await saveMeta(); }
+  const now = Date.now(), id = 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+  const blob = OP.png, rec = { id: 'a' + uid(), name: opFileName(), type: 'image/jpeg', size: blob.size, blob, at: now, pic: true }; await DB.putFile(rec);
+  const html = `<h1>Obat pulang ${esc(name)}</h1><div>${esc([r.pasien.rm ? 'RM ' + r.pasien.rm : '', r.pasien.ruangan, r.pasien.tgl_resep].filter(Boolean).join(' · '))}</div><figure class="att pic" contenteditable="false" data-fid="${esc(rec.id)}" data-name="${esc(rec.name)}" data-size="${rec.size}" data-type="image/jpeg"><img alt=""></figure><div><br></div>` + r.obat.filter((o) => !o.skip && o.ans !== 'hapus').map((o, i) => `<div>${i + 1}. ${esc(o.nama_tampil)} — ${esc(o.aturan)}</div>`).join('') + (OP.cat ?? opCatatan() ? `<div><br></div><div>Catatan: ${esc(OP.cat ?? opCatatan())}</div>` : '') + `<div><br></div><div>SOAP:</div><div>${esc(OP.soap).replace(/\n/g, '</div><div>')}</div>`;
+  const n = { id, title: 'Obat pulang ' + name, folderId: fid.id, html, text: 'Obat pulang ' + name, createdAt: now, updatedAt: now, files: [rec.id] };
+  S.notes[id] = n; await saveNote(n); toast('Tersimpan di folder Obat Pulang'); try { renderFolders(); } catch {}
+}
+function openObatPulang() {
+  OP = { soap: '', photos: [], res: null, png: null, el: null };
+  const v = document.createElement('div'); v.className = 'opv';
+  v.innerHTML = `<div class="ophd"><button class="frback" data-opx2><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button><b>Obat Pulang</b><span></span></div><div class="opbody"></div>`;
+  document.body.append(v); OP.el = v; opRender();
+  let gone = false; const close = () => { if (gone) return; gone = true; v.remove(); removeEventListener('popstate', onPop); OP.photos.forEach((p) => URL.revokeObjectURL(p.url)); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); };
+  const onPop = () => close();
+  try { history.pushState({ op: 1 }, ''); } catch {} addEventListener('popstate', onPop);
+  const pick = (cap) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = !cap; if (cap) inp.capture = 'environment'; inp.onchange = () => { for (const f of inp.files) OP.photos.push({ blob: f, url: URL.createObjectURL(f) }); OP.png = null; opRender(); }; inp.click(); };
+  v.addEventListener('input', (e) => {
+    const t = e.target, d = t.dataset;
+    if (d.opsoap !== undefined) { OP.soap = t.value; const b = v.querySelector('[data-opai]'); if (b) b.disabled = !(OP.photos.length && t.value.trim()); }
+    if (d.opp) OP.res.pasien[d.opp] = t.value;
+    if (d.opn) OP.res.obat[+d.opn].nama_tampil = t.value;
+    if (d.opr) OP.res.obat[+d.opr].aturan = t.value;
+    if (d.opcat !== undefined) OP.cat = t.value;
+    if (d.opmsg !== undefined) OP.msg = t.value;
+  });
+  v.addEventListener('click', async (e) => {
+    const b = e.target.closest('button,[data-opa]'); if (!b) return; const d = b.dataset;
+    if (d.opx2 !== undefined) return history.back();
+    if (d.oppaste !== undefined) { try { const t = await navigator.clipboard.readText(); if (t) { OP.soap = t; opRender(); } } catch { toast('Tekan lama kotak teks lalu Tempel'); } return; }
+    if (d.opaddf !== undefined) return pick(false);
+    if (d.opcam !== undefined) return pick(true);
+    if (d.opdelf !== undefined) { const i = +d.opdelf; URL.revokeObjectURL(OP.photos[i].url); OP.photos.splice(i, 1); if (OP.res) { OP.res.obat.forEach((o) => { if (o.foto === i + 1) { o.foto = 0; o.status = 'tidak_ada_foto'; o.ans = null; } else if (o.foto > i + 1) o.foto--; }); (OP.res.foto_lebih || []).forEach((x) => { if (x.foto > i + 1) x.foto--; }); OP.res.foto_lebih = (OP.res.foto_lebih || []).filter((x) => x.foto !== i + 1); } OP.png = null; opRender(); return; }
+    if (d.opai !== undefined) return opAI();
+    if (d.opa) {
+      const [i, a] = d.opa.split(':'), o = OP.res.obat[+i];
+      if (a === 'pilih') { if (!OP.photos.length) return; const j = await sheet({ title: 'Foto untuk ' + o.nama_tampil, items: OP.photos.map((_, k) => ({ t: 'Foto ' + (k + 1) + (OP.res.obat.some((q) => q !== o && q.foto === k + 1) ? ' (dipakai obat lain)' : '') })) }); if (j < 0) return; o.foto = j + 1; if (o.status === 'tidak_ada_foto') o.ans = 'foto dipilih'; OP.res.foto_lebih = (OP.res.foto_lebih || []).filter((x) => x.foto !== j + 1); }
+      else if (a === 'ikut_label') { o.ans = 'ikut_label'; const m = String(o.label || '').trim(); if (m) { const r2 = await alertBox({ title: 'Ikuti label', msg: 'Ubah nama/aturan sesuai label?', input: o.aturan, buttons: [{ t: 'Batal' }, { t: 'Simpan', b: 1 }] }); if (r2.btn !== 1) { o.ans = null; return; } o.aturan = r2.value || o.aturan; } }
+      else o.ans = a;
+      OP.cat = null; OP.png = null; opRender(); return;
+    }
+    if (d.opx) { const [j, a] = d.opx.split(':'), list = (OP.res.foto_lebih || []).filter((x) => !x.ans), x = list[+j]; if (a === 'tambah') { OP.res.obat.push({ nama_tampil: x.isi_label, aturan: '', foto: x.foto, status: 'sesuai', ans: 'ditambahkan' }); } x.ans = a; OP.png = null; opRender(); return; }
+    if (d.opmake !== undefined) {
+      const iss = opIssues(); if (iss.length) { const r2 = await alertBox({ title: 'Masih ada ' + iss.length + ' yang belum dijawab', msg: iss.map((x) => '• ' + x.t).join('\n'), buttons: [{ t: 'Cek dulu' }, { t: 'Tetap buat', b: 1 }] }); if (r2.btn !== 1) return; }
+      const bz = busy('Membuat kolase…'); try { OP.png = await opCollage(); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); OP.pngUrl = URL.createObjectURL(OP.png); opRender(); setTimeout(() => v.querySelector('.opprev')?.scrollIntoView({ behavior: 'smooth' }), 80); } finally { bz.close(); } return;
+    }
+    if (d.opwa !== undefined) return opWA();
+    if (d.opsave !== undefined) return opSave();
+    if (d.opdl !== undefined) { const a = document.createElement('a'); a.href = OP.pngUrl; a.download = opFileName(); document.body.append(a); a.click(); a.remove(); return; }
+  });
 }
 /* ---- isi ruang Administrasi & Materi ---- */
 let FRCAT = 'all';
@@ -1176,12 +1378,12 @@ function remHTML() {
   try { const keep = FVIEW.top; FVIEW.top = 'group'; const tmp = document.createElement('div'); tmp.innerHTML = jagaCardHTML(); FVIEW.top = keep; const g = tmp.querySelector('.grem'); if (g) h = g.innerHTML; } catch (e) {}
   return `<button class="frrem" data-frrem>${h || '<div class="grt">PENGINGAT</div><div class="frnone">Tidak ada pengingat saat ini.</div>'}</button>`;
 }
-const AICO = { jaga: FICONS.calendar, pi: 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', tugas: 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7', ic: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5' };
+const AICO = { op: 'M8.5 3.5h7v4h-7zM7 7.5h10l1 2v10.5H6V9.5zM12 11.5v6M9 14.5h6', jaga: FICONS.calendar, pi: 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', tugas: 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7', ic: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5' };
 function admHTML() {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   let jg = 'Unggah jadwal jaga'; try { const nx = jUpcoming()[0]; if (nx) jg = (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)); else if (JAGA.shifts.length) jg = 'Tidak ada jaga mendatang'; } catch (e) {}
   let pi = '', tg = ''; try { pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); } catch (e) {} try { tg = strip(tRowHTML()).replace(/^Tugas Saya/, ''); } catch (e) {}
-  const it = [['jaga', 'c1', 'Jadwal Jaga', jg], ['pi', 'c2', 'Pembacaan Ilmiah', pi || 'Jadwal pembacaan & jarkom'], ['tugas', 'c3', 'Tugas Saya', tg || 'Daftar tugas'], ['ic', 'c4', 'IC & Marking Site', 'Buat lembar persetujuan & marking']];
+  const it = [['jaga', 'c1', 'Jadwal Jaga', jg], ['pi', 'c2', 'Pembacaan Ilmiah', pi || 'Jadwal pembacaan & jarkom'], ['tugas', 'c3', 'Tugas Saya', tg || 'Daftar tugas'], ['ic', 'c4', 'IC & Marking Site', 'Buat lembar persetujuan & marking'], ['op', 'c5', 'Obat Pulang', 'SOAP + foto obat → kolase → WA']];
   const mode = FVIEW.admView || 'grid';
   const ic = (d) => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
   const vt = [['grid', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'Kotak'], ['long', 'M4 4h16v7H4zM4 13h16v7H4z', 'Panjang'], ['list', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 'Daftar']].map(([k, d, t]) => `<button data-av="${k}" class="${mode === k ? 'on' : ''}" aria-label="${t}">${ic(d)}</button>`).join('');
@@ -1234,7 +1436,7 @@ $('#front').addEventListener('click', (e) => {
   if (e.target.closest('[data-frback]')) { history.back(); return; }
   if (e.target.closest('[data-frrem]')) { FRVIEW = 'a'; try { history.pushState({ frview: 1 }, ''); } catch {} renderFront(); $('#front').scrollTop = 0; return; }
   { const b = e.target.closest('[data-av]'); if (b) { FVIEW.admView = b.dataset.av; DB.setMeta('fview', FVIEW); renderFront(); return; } }
-  { const b = e.target.closest('[data-ao]'); if (b) { const k = b.dataset.ao; if (k === 'jaga') openJaga(); else if (k === 'pi') openJarkom(true); else if (k === 'tugas') openTugas(); else openIC(); return; } }
+  { const b = e.target.closest('[data-ao]'); if (b) { const k = b.dataset.ao; if (k === 'jaga') openJaga(); else if (k === 'pi') openJarkom(true); else if (k === 'tugas') openTugas(); else if (k === 'op') openObatPulang(); else openIC(); return; } }
   if (e.target.closest('[data-mbook]')) { openBooks(); return; }
   { const b = e.target.closest('[data-mc]'); if (b) { FRCAT = b.dataset.mc; renderFront(); return; } }
   { const k = e.target.closest('[data-mfk]'), r = e.target.closest('[data-mf]'); if (k || r) { const x = docAtts().find((q) => q.fid === (k || r).dataset[k ? 'mfk' : 'mf']); if (x) matOpen(x, !!k); return; } }
@@ -7299,7 +7501,7 @@ setTimeout(() => { if (!booted) alertBox({ title: 'Memuat catatan terlalu lama',
   setTimeout(jkAuto, 4000); setInterval(() => { if (!document.hidden) jkAuto(); }, 30 * 6e4);
   try { const q = new URLSearchParams(location.search).get('jadwal'); if (q) { history.replaceState(null, '', location.pathname); setTimeout(() => importJadwalLink(q), 400); } } catch {}
   try { if (new URLSearchParams(location.search).has('jarkom')) { history.replaceState(null, '', location.pathname); setTimeout(() => { openJaga(); setTimeout(openJarkom, 300); }, 200); } } catch {}
-  try { const P = new URLSearchParams(location.search), go = { baru: () => newNote(), ic: () => openIC(), ai: () => openAI(), buku: () => openBooks(), link: () => openLinks(), tugas: () => openTugas(), pembacaan: () => openJarkom(true) }; const k = Object.keys(go).find((x) => P.has(x)); if (!k && !P.has('jaga') && !P.has('jarkom') && !FVIEW.frontOff) showFront(); if (k) { history.replaceState(null, '', location.pathname); setTimeout(() => { try { go[k](); } catch (e) { console.error(e); } }, 350); } } catch {}
+  try { const P = new URLSearchParams(location.search), go = { baru: () => newNote(), ic: () => openIC(), ai: () => openAI(), buku: () => openBooks(), link: () => openLinks(), tugas: () => openTugas(), pembacaan: () => openJarkom(true), obat: () => openObatPulang() }; const k = Object.keys(go).find((x) => P.has(x)); if (!k && !P.has('jaga') && !P.has('jarkom') && !FVIEW.frontOff) showFront(); if (k) { history.replaceState(null, '', location.pathname); setTimeout(() => { try { go[k](); } catch (e) { console.error(e); } }, 350); } } catch {}
   try { if (new URLSearchParams(location.search).has('jaga')) { history.replaceState(null, '', location.pathname); setTimeout(openJaga, 200); } } catch {}
   setTimeout(() => receiveShared().catch((e) => ERRLOG.push('bagikan: ' + e.message)), 300);
   setTimeout(async () => { try { const e = await navigator.storage.estimate(); if (e.quota && e.usage / e.quota > 0.92) storageFullWarn(); } catch {} }, 2500);
