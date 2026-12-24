@@ -578,6 +578,13 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .fr.fn{background:linear-gradient(140deg,#5E9BFF 0%,#2F5BD8 60%,#1A2F8A 120%)}
 .fr::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)}
 #pFolders .navbrand{pointer-events:auto;cursor:pointer}
+.frnew{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#FFD35C,#FF9F0A);box-shadow:0 10px 24px -8px rgba(255,159,10,.6)}
+.frnew .ic{width:22px;height:22px;stroke:#1a1200;stroke-width:2.4}
+#front.off .frnew{display:none}
+.frback{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:var(--tint);font:inherit;font-size:17px;padding:8px 0 4px}
+.frh{font-size:32px;font-weight:800;margin:4px 0 14px}
+.fremp{display:flex;flex-direction:column;align-items:center;gap:10px;padding:70px 20px;color:var(--sec);text-align:center;font-size:15px}
+.fremp .ic{width:46px;height:46px;opacity:.6}
 .gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 16px 0}
 .gt,.gc,.gm{position:relative;border:0;font:inherit;text-align:left;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 .gt:active,.gc:active,.gm:active{transform:scale(.97)}
@@ -812,7 +819,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v149';
+const APP_VERSION = 'v150';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1064,17 +1071,21 @@ let frontPushed = false;
 function frontSub(k) {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   try {
+    if (k === 'a' || k === 'm') return ['Kosong — segera diisi', ''];
     if (k === 'a') { const nx = jUpcoming()[0]; const j = nx ? 'Jaga ' + (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)) : (JAGA.shifts.length ? 'Tidak ada jaga mendatang' : 'Unggah jadwal jaga'); return [j + ' · IC & Marking · Pengingat', '']; }
     if (k === 'm') { const t = strip(tRowHTML()).replace(/^Tugas Saya/, ''), pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); return [['Tugas: ' + (t || 'tidak ada'), 'Pembacaan: ' + (pi || 'tidak ada jadwal')].join(' · '), ''];}
     const n = live().length, f = S.folders.filter((x) => !isChild(x)).length; return [f + ' folder · Semua catatan, Link, Buku PDF', n + ' catatan'];
   } catch (e) { return ['', '']; }
 }
+let FRVIEW = null;
+const NEWBTN = `<button class="frnew" data-frnew><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catatan Baru</button>`;
 function renderFront() {
   const el = $('#front'); if (!el) return;
+  if (FRVIEW) { const c = FRONT[FRVIEW]; el.innerHTML = `<button class="frback" data-frback><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button><div class="frh">${c.t}</div><div class="fremp"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg>Belum ada isi.<br>Ruang ${c.t} akan diisi nanti.</div>` + NEWBTN; return; }
   const ord = (Array.isArray(FVIEW.frontOrder) && FVIEW.frontOrder.length === 3) ? FVIEW.frontOrder : ['a', 'm', 'n'];
-  el.innerHTML = `<label class="search" data-fq><svg class="ic" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input placeholder="Cari" readonly></label>` + ord.map((k) => { const c = FRONT[k], [sb, cnt] = frontSub(k); return `<button class="fr ${c.cls}" data-fr="${k}"><span class="fri"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg></span>${cnt ? `<span class="frc">${esc(cnt)}</span>` : ''}<b>${c.t}</b><small>${esc(sb)}</small></button>`; }).join('');
+  el.innerHTML = `<label class="search" data-fq><svg class="ic" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input placeholder="Cari" readonly></label>` + ord.map((k) => { const c = FRONT[k], [sb, cnt] = frontSub(k); return `<button class="fr ${c.cls}" data-fr="${k}"><span class="fri"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg></span>${cnt ? `<span class="frc">${esc(cnt)}</span>` : ''}<b>${c.t}</b><small>${esc(sb)}</small></button>`; }).join('') + NEWBTN;
 }
-function showFront() { const el = $('#front'); try { el.style.top = $('#pFolders .nav').offsetHeight + 'px'; } catch {} renderFront(); el.classList.remove('off'); frontPushed = false; }
+function showFront() { FRVIEW = null; const el = $('#front'); try { el.style.top = $('#pFolders .nav').offsetHeight + 'px'; } catch {} renderFront(); el.classList.remove('off'); frontPushed = false; }
 function leaveFront(k) {
   $('#front').classList.add('off');
   try { history.pushState({ front: 1 }, ''); frontPushed = true; } catch {}
@@ -1087,9 +1098,12 @@ function leaveFront(k) {
     sc.scrollTop = t ? Math.max(0, t.offsetTop - 70) : 0;
   });
 }
-addEventListener('popstate', () => { if (frontPushed && S.stack.length <= 1 && $('#front').classList.contains('off') && !document.querySelector('.viewer, .aic, .ov')) { showFront(); } });
+addEventListener('popstate', () => { if (FRVIEW && !$('#front').classList.contains('off')) { FRVIEW = null; renderFront(); return; } if (frontPushed && S.stack.length <= 1 && $('#front').classList.contains('off') && !document.querySelector('.viewer, .aic, .ov')) { showFront(); } });
 $('#front').addEventListener('click', (e) => {
+  if (e.target.closest('[data-frnew]')) { $('#front').classList.add('off'); FRVIEW = null; try { history.pushState({ front: 1 }, ''); frontPushed = true; } catch {} newNote(); return; }
+  if (e.target.closest('[data-frback]')) { history.back(); return; }
   if (e.target.closest('[data-fq]')) { leaveFront('q'); return; }
+  { const c0 = e.target.closest('[data-fr]'); if (c0 && !c0.dataset.held && c0.dataset.fr !== 'n') { FRVIEW = c0.dataset.fr; try { history.pushState({ frview: 1 }, ''); } catch {} renderFront(); $('#front').scrollTop = 0; return; } }
   const c = e.target.closest('[data-fr]'); if (!c) return;
   if (c.dataset.held) { delete c.dataset.held; return; }
   leaveFront(c.dataset.fr);
