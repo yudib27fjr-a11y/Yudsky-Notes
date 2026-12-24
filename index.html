@@ -578,6 +578,54 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .fr.fn{background:linear-gradient(140deg,#5E9BFF 0%,#2F5BD8 60%,#1A2F8A 120%)}
 .fr::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.10)}
 #pFolders .navbrand{pointer-events:auto;cursor:pointer}
+.frrem{background:linear-gradient(135deg,#B030C8,#7B2FF7);border-radius:22px;padding:14px 16px;margin:0 0 14px;color:#fff;box-shadow:0 10px 24px -14px rgba(0,0,0,.8);border:0;width:100%;text-align:left;font:inherit;display:block}
+.frrem .grt{font-size:13px;font-weight:800;letter-spacing:1px;opacity:.9;margin-bottom:6px}
+.frrem .grl{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:15px;line-height:1.35}
+.frrem .grl .ic{width:20px;height:20px;flex:none;stroke:#fff;margin-top:1px}
+.frrem .grl.hot span{font-weight:700}
+.frrem .frnone{font-size:14.5px;opacity:.85}
+.frvt{display:flex;gap:4px;background:var(--fill,rgba(127,127,127,.18));border-radius:10px;padding:3px}
+.frvt button{border:0;background:transparent;color:var(--sec);width:38px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.frvt button.on{background:var(--cell2);color:var(--tint)}
+.frvt .ic{width:20px;height:20px}
+.frhr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}.frhr .frh{margin:0}
+.adm{display:grid;gap:12px}
+.adm.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.adm .ai{position:relative;border:0;font:inherit;color:#fff;text-align:left;border-radius:20px;padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:4px;min-width:0;box-shadow:0 8px 20px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+.adm .ai .aic2{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.adm .ai .aic2 .ic{width:22px;height:22px;stroke:#fff}
+.adm .ai b{font-size:17px;font-weight:800;line-height:1.2}
+.adm .ai small{font-size:13px;opacity:.92;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.adm.grid .ai{min-height:130px}
+.adm.long .ai{min-height:110px;padding:16px 18px}.adm.long .ai b{font-size:22px}.adm.long .ai small{font-size:14.5px}
+.adm.list{gap:0;background:var(--cell);border-radius:16px;overflow:hidden}
+.adm.list .ai{flex-direction:row;align-items:center;gap:12px;border-radius:0;background:transparent!important;color:var(--ink);box-shadow:none;padding:10px 14px;min-height:0}
+.adm.list .ai+.ai{border-top:.5px solid var(--sep)}
+.adm.list .ai .aic2{margin:0;width:34px;height:34px;border-radius:10px}
+.adm.list .ai .atx{display:flex;flex-direction:column;min-width:0;flex:1}.adm.list .ai b{font-size:16px;font-weight:600}.adm.list .ai small{color:var(--sec);opacity:1;-webkit-line-clamp:1}
+.adm.list .ai::after{content:"›";color:var(--sec);font-size:24px}
+.adm .ai .atx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.adm .ai.c1,.adm.list .ai.c1 .aic2{background:linear-gradient(135deg,#FF6B6B,#C81E3A)}
+.adm .ai.c2,.adm.list .ai.c2 .aic2{background:linear-gradient(135deg,#3FD0B0,#139E86)}
+.adm .ai.c3,.adm.list .ai.c3 .aic2{background:linear-gradient(135deg,#FFB340,#E57A00)}
+.adm .ai.c4,.adm.list .ai.c4 .aic2{background:linear-gradient(135deg,#5E9BFF,#2F5BD8)}
+.mfold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.mfold button{border:0;font:inherit;background:var(--cell);color:var(--ink);border-radius:16px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.mfold button.on{outline:2px solid var(--tint)}
+.mfold .mfi{width:46px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;letter-spacing:.3px}
+.mfold b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mfold small{font-size:12px;color:var(--sec);margin-top:-4px}
+.mbook{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;color:#fff;text-align:left;border-radius:18px;padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,#BF5AF2,#7B2FF7)}
+.mbook .ic{width:28px;height:28px;stroke:#fff}.mbook span{display:flex;flex-direction:column}.mbook b{font-size:18px;font-weight:800}.mbook small{font-size:13px;opacity:.9}
+.mlist{background:var(--cell);border-radius:16px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;font:inherit;color:var(--ink);text-align:left;padding:10px 6px 10px 12px}
+.mrow+.mrow{border-top:.5px solid var(--sep)}
+.mrow .mfi{width:40px;height:34px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}
+.mrow .mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mrow .mtx b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mtx small{font-size:12.5px;color:var(--sec);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .mk{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--sec);font-size:20px}
+.msh{font-size:13px;font-weight:700;color:var(--sec);letter-spacing:.6px;margin:2px 4px 8px;text-transform:uppercase}
 .frnew{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#FFD35C,#FF9F0A);box-shadow:0 10px 24px -8px rgba(255,159,10,.6)}
 .frnew .ic{width:22px;height:22px;stroke:#1a1200;stroke-width:2.4}
 #front.off .frnew{display:none}
@@ -844,7 +892,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v153';
+const APP_VERSION = 'v154';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1096,19 +1144,76 @@ let frontPushed = false;
 function frontSub(k) {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   try {
-    if (k === 'a' || k === 'm') return ['Kosong — segera diisi', ''];
+    if (k === 'a') return ['Jadwal Jaga · Pembacaan Ilmiah · Tugas Saya · IC & Marking', ''];
+    if (k === 'm') { const d = docAtts(); return ['Buku PDF · folder PDF, PPT, Word, Excel', d.length + ' file']; }
     if (k === 'a') { const nx = jUpcoming()[0]; const j = nx ? 'Jaga ' + (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)) : (JAGA.shifts.length ? 'Tidak ada jaga mendatang' : 'Unggah jadwal jaga'); return [j + ' · IC & Marking · Pengingat', '']; }
     if (k === 'm') { const t = strip(tRowHTML()).replace(/^Tugas Saya/, ''), pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); return [['Tugas: ' + (t || 'tidak ada'), 'Pembacaan: ' + (pi || 'tidak ada jadwal')].join(' · '), ''];}
     const n = live().length, f = S.folders.filter((x) => !isChild(x)).length; return [f + ' folder · Semua catatan, Link, Buku PDF', n + ' catatan'];
   } catch (e) { return ['', '']; }
 }
+/* ---- isi ruang Administrasi & Materi ---- */
+let FRCAT = 'all';
+const FCATS = [
+  { k: 'all', t: 'Semua', col: '#8E8E93', test: () => true },
+  { k: 'pdf', t: 'PDF', col: '#E5352B', test: (x) => /pdf$/i.test(x.type) || /\.pdf$/i.test(x.name) },
+  { k: 'ppt', t: 'PPT', col: '#E46A1E', test: (x) => /presentation|powerpoint/i.test(x.type) || /\.(pptx?|ppsx?|key)$/i.test(x.name) },
+  { k: 'doc', t: 'Word / Docs', col: '#2B66E5', test: (x) => /wordprocessing|msword|opendocument\.text|rtf/i.test(x.type) || /\.(docx?|odt|rtf|pages)$/i.test(x.name) },
+  { k: 'xls', t: 'Excel', col: '#1E9E5A', test: (x) => /spreadsheet|ms-excel|csv/i.test(x.type) || /\.(xlsx?|ods|csv|numbers)$/i.test(x.name) },
+  { k: 'etc', t: 'Lainnya', col: '#6E6E73', test: () => true },
+];
+function catOf(x) { for (const c of FCATS.slice(1, 5)) if (c.test(x)) return c.k; return 'etc'; }
+function docAtts() {
+  const out = [], seen = new Set();
+  for (const n of live()) for (const m of String(n.html || '').matchAll(/<figure[^>]*class="att file"[^>]*>/g)) {
+    const t = m[0], g = (k) => ((t.match(new RegExp('data-' + k + '="([^"]*)"')) || [])[1] || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+    const x = { fid: g('fid'), name: g('name') || 'File', type: g('type'), size: +g('size') || 0, nid: n.id, note: n.title || 'Catatan', at: n.updatedAt || 0 };
+    if (!x.fid || seen.has(x.fid) || /^audio\//.test(x.type)) continue; seen.add(x.fid); x.cat = catOf(x); out.push(x);
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+function remHTML() {
+  let h = '';
+  try { const keep = FVIEW.top; FVIEW.top = 'group'; const tmp = document.createElement('div'); tmp.innerHTML = jagaCardHTML(); FVIEW.top = keep; const g = tmp.querySelector('.grem'); if (g) h = g.innerHTML; } catch (e) {}
+  return `<button class="frrem" data-frrem>${h || '<div class="grt">PENGINGAT</div><div class="frnone">Tidak ada pengingat saat ini.</div>'}</button>`;
+}
+const AICO = { jaga: FICONS.calendar, pi: 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', tugas: 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7', ic: 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5' };
+function admHTML() {
+  const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  let jg = 'Unggah jadwal jaga'; try { const nx = jUpcoming()[0]; if (nx) jg = (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)); else if (JAGA.shifts.length) jg = 'Tidak ada jaga mendatang'; } catch (e) {}
+  let pi = '', tg = ''; try { pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); } catch (e) {} try { tg = strip(tRowHTML()).replace(/^Tugas Saya/, ''); } catch (e) {}
+  const it = [['jaga', 'c1', 'Jadwal Jaga', jg], ['pi', 'c2', 'Pembacaan Ilmiah', pi || 'Jadwal pembacaan & jarkom'], ['tugas', 'c3', 'Tugas Saya', tg || 'Daftar tugas'], ['ic', 'c4', 'IC & Marking Site', 'Buat lembar persetujuan & marking']];
+  const mode = FVIEW.admView || 'grid';
+  const ic = (d) => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  const vt = [['grid', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'Kotak'], ['long', 'M4 4h16v7H4zM4 13h16v7H4z', 'Panjang'], ['list', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 'Daftar']].map(([k, d, t]) => `<button data-av="${k}" class="${mode === k ? 'on' : ''}" aria-label="${t}">${ic(d)}</button>`).join('');
+  return `<div class="frhr"><div class="frh">Administrasi</div><div class="frvt">${vt}</div></div><div class="adm ${mode}">${it.map(([k, c, t, sb]) => `<button class="ai ${c}" data-ao="${k}"><span class="aic2">${ic(AICO[k])}</span><span class="atx"><b>${t}</b><small>${esc(sb)}</small></span></button>`).join('')}</div>`;
+}
+function matHTML() {
+  const all = docAtts(), n = (k) => k === 'all' ? all.length : all.filter((x) => x.cat === k).length;
+  const lbl = { all: 'ALL', pdf: 'PDF', ppt: 'PPT', doc: 'DOC', xls: 'XLS', etc: '•••' };
+  const folds = FCATS.map((c) => `<button data-mc="${c.k}" class="${FRCAT === c.k ? 'on' : ''}"><span class="mfi" style="background:${c.col}">${lbl[c.k]}</span><b>${c.t}</b><small>${n(c.k)} file</small></button>`).join('');
+  const list = FRCAT === 'all' ? all : all.filter((x) => x.cat === FRCAT), cat = FCATS.find((c) => c.k === FRCAT);
+  const rows = list.slice(0, 300).map((x) => { const c = FCATS.find((q) => q.k === x.cat); return `<button class="mrow" data-mf="${esc(x.fid)}"><span class="mfi" style="background:${c.col}">${esc((extOf(x.name) || lbl[x.cat]).toUpperCase())}</span><span class="mtx"><b>${esc(x.name)}</b><small>${esc(x.note)}${x.size ? ' · ' + esc(fmtSize(x.size)) : ''}</small></span><span class="mk" data-mfk="${esc(x.fid)}">⋮</span></button>`; }).join('');
+  return `<div class="frh">Materi</div><button class="mbook" data-mbook><svg class="ic" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM11 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 12.5l2.5 2.5"/></svg><span><b>Buku PDF</b><small>${pdfAtts().length} buku · cari, baca & tanya isi buku</small></span></button><div class="msh">Folder</div><div class="mfold">${folds}</div><div class="msh">${esc(cat.t)} · ${list.length} file</div>${rows ? `<div class="mlist">${rows}</div>` : `<div class="fremp" style="padding:30px 10px">Belum ada file ${FRCAT === 'all' ? '' : esc(cat.t)} di catatan.<br>Lampirkan lewat 📎 di catatan mana pun — otomatis muncul di sini.</div>`}`;
+}
+async function matOpen(x, menu) {
+  const f = await DB.getFile(x.fid); if (!f) return toast('File tidak ditemukan di HP ini');
+  if (menu) {
+    const i = await sheet({ title: f.name + ' · ' + fmtSize(f.size), items: [{ t: 'Buka file' }, { t: 'Buka catatan asal: ' + x.note }, { t: 'Simpan / bagikan' }] });
+    if (i === 1) { $('#front').classList.add('off'); try { history.pushState({ front: 1 }, ''); frontPushed = true; } catch {} return openNote(x.nid); }
+    if (i === 2) return openWith(f);
+    if (i !== 0) return;
+  }
+  if (officeKind(f)) return officeView(f.id);
+  if (isPdfRec(f)) return bookView(f.id, 1);
+  return openWith(f);
+}
 let FRVIEW = null;
 const NEWBTN = `<button class="frnew" data-frnew><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Catatan Baru</button>`;
 function renderFront() {
   const el = $('#front'); if (!el) return;
-  if (FRVIEW) { const c = FRONT[FRVIEW]; el.innerHTML = `<button class="frback" data-frback><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button><div class="frh">${c.t}</div><div class="fremp"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg>Belum ada isi.<br>Ruang ${c.t} akan diisi nanti.</div>` + NEWBTN; return; }
+  if (FRVIEW) { el.innerHTML = `<button class="frback" data-frback><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button>` + (FRVIEW === 'a' ? admHTML() : matHTML()) + NEWBTN; return; }
   const ord = (Array.isArray(FVIEW.frontOrder) && FVIEW.frontOrder.length === 3) ? FVIEW.frontOrder : ['a', 'm', 'n'];
-  el.innerHTML = `<label class="search" data-fq><svg class="ic" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input placeholder="Cari" readonly></label>` + ord.map((k) => { const c = FRONT[k], [sb, cnt] = frontSub(k); return `<button class="fr ${c.cls}" data-fr="${k}"><span class="fri"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg></span>${cnt ? `<span class="frc">${esc(cnt)}</span>` : ''}<b>${c.t}</b><small>${esc(sb)}</small></button>`; }).join('') + NEWBTN;
+  el.innerHTML = `<label class="search" data-fq><svg class="ic" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input placeholder="Cari" readonly></label>` + remHTML() + ord.map((k) => { const c = FRONT[k], [sb, cnt] = frontSub(k); return `<button class="fr ${c.cls}" data-fr="${k}"><span class="fri"><svg class="ic" viewBox="0 0 24 24"><path d="${c.d}"/></svg></span>${cnt ? `<span class="frc">${esc(cnt)}</span>` : ''}<b>${c.t}</b><small>${esc(sb)}</small></button>`; }).join('') + NEWBTN;
 }
 function showFront() { FRVIEW = null; const el = $('#front'); try { el.style.top = $('#pFolders .nav').offsetHeight + 'px'; } catch {} renderFront(); el.classList.remove('off'); frontPushed = false; }
 function leaveFront(k) {
@@ -1123,10 +1228,16 @@ function leaveFront(k) {
     sc.scrollTop = t ? Math.max(0, t.offsetTop - 70) : 0;
   });
 }
-addEventListener('popstate', () => { if (FRVIEW && !$('#front').classList.contains('off')) { FRVIEW = null; renderFront(); return; } if (frontPushed && S.stack.length <= 1 && $('#front').classList.contains('off') && !document.querySelector('.viewer, .aic, .ov')) { showFront(); } });
+addEventListener('popstate', (e) => { if (e.state && (e.state.frview || e.state.d > 1)) return; if (FRVIEW && !$('#front').classList.contains('off') && S.stack.length <= 1) { FRVIEW = null; FRCAT = 'all'; renderFront(); return; } if (e.state && e.state.front) return; if (frontPushed && S.stack.length <= 1 && $('#front').classList.contains('off') && !document.querySelector('.viewer, .aic, .ov')) { showFront(); } });
 $('#front').addEventListener('click', (e) => {
   if (e.target.closest('[data-frnew]')) { $('#front').classList.add('off'); FRVIEW = null; try { history.pushState({ front: 1 }, ''); frontPushed = true; } catch {} newNote(); return; }
   if (e.target.closest('[data-frback]')) { history.back(); return; }
+  if (e.target.closest('[data-frrem]')) { FRVIEW = 'a'; try { history.pushState({ frview: 1 }, ''); } catch {} renderFront(); $('#front').scrollTop = 0; return; }
+  { const b = e.target.closest('[data-av]'); if (b) { FVIEW.admView = b.dataset.av; DB.setMeta('fview', FVIEW); renderFront(); return; } }
+  { const b = e.target.closest('[data-ao]'); if (b) { const k = b.dataset.ao; if (k === 'jaga') openJaga(); else if (k === 'pi') openJarkom(true); else if (k === 'tugas') openTugas(); else openIC(); return; } }
+  if (e.target.closest('[data-mbook]')) { openBooks(); return; }
+  { const b = e.target.closest('[data-mc]'); if (b) { FRCAT = b.dataset.mc; renderFront(); return; } }
+  { const k = e.target.closest('[data-mfk]'), r = e.target.closest('[data-mf]'); if (k || r) { const x = docAtts().find((q) => q.fid === (k || r).dataset[k ? 'mfk' : 'mf']); if (x) matOpen(x, !!k); return; } }
   if (e.target.closest('[data-fq]')) { leaveFront('q'); return; }
   { const c0 = e.target.closest('[data-fr]'); if (c0 && !c0.dataset.held && c0.dataset.fr !== 'n') { FRVIEW = c0.dataset.fr; try { history.pushState({ frview: 1 }, ''); } catch {} renderFront(); $('#front').scrollTop = 0; return; } }
   const c = e.target.closest('[data-fr]'); if (!c) return;
