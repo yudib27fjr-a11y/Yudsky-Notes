@@ -652,6 +652,9 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 .opq{margin-top:8px;font-size:14px;line-height:1.35}.opq small{display:block;color:var(--sec);margin-top:2px}
 .opq div{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.opq button{border:0;border-radius:99px;padding:7px 12px;background:var(--fill,rgba(127,127,127,.2));color:var(--ink);font:inherit;font-size:13.5px;font-weight:600}
 .opprev{width:100%;border-radius:10px;margin-top:14px;display:block}
+.opbig.edu{background:linear-gradient(135deg,#2F6FDE,#123F8C)}
+.edk{display:grid;grid-template-columns:52px 1fr;gap:6px;background:var(--cell);border-radius:12px;padding:8px;margin-bottom:8px}.edk textarea{grid-column:1/-1}.edk .ede{text-align:center;font-size:20px;padding:6px}
+.edo{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.edo b{font-size:14px;margin-left:4px}
 .adm .ai.c5,.adm.list .ai.c5 .aic2{background:linear-gradient(135deg,#E0324B,#8E0F22)}
 .frnew{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#FFD35C,#FF9F0A);box-shadow:0 10px 24px -8px rgba(255,159,10,.6)}
 .frnew .ic{width:22px;height:22px;stroke:#1a1200;stroke-width:2.4}
@@ -919,7 +922,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v155';
+const APP_VERSION = 'v156';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -1171,7 +1174,7 @@ let frontPushed = false;
 function frontSub(k) {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   try {
-    if (k === 'a') return ['Jadwal Jaga · Pembacaan Ilmiah · Tugas Saya · IC & Marking · Obat Pulang', ''];
+    if (k === 'a') return ['Jadwal Jaga · Pembacaan Ilmiah · Tugas Saya · IC & Marking · Obat & Edukasi Pulang', ''];
     if (k === 'm') { const d = docAtts(); return ['Buku PDF · folder PDF, PPT, Word, Excel', d.length + ' file']; }
     if (k === 'a') { const nx = jUpcoming()[0]; const j = nx ? 'Jaga ' + (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)) : (JAGA.shifts.length ? 'Tidak ada jaga mendatang' : 'Unggah jadwal jaga'); return [j + ' · IC & Marking · Pengingat', '']; }
     if (k === 'm') { const t = strip(tRowHTML()).replace(/^Tugas Saya/, ''), pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); return [['Tugas: ' + (t || 'tidak ada'), 'Pembacaan: ' + (pi || 'tidak ada jadwal')].join(' · '), ''];}
@@ -1242,7 +1245,8 @@ function opRender() {
   }
   v.querySelector('.opbody').innerHTML = `<div class="opsh">1. Tempel SOAP pasien</div><textarea data-opsoap rows="6" placeholder="Tempel SOAP / resep pulang di sini…">${esc(OP.soap || '')}</textarea><button class="opsm" data-oppaste>📋 Tempel dari clipboard</button>
     <div class="opsh">2. Foto obat riil (${OP.photos.length})</div><div class="opths">${thumbs}<button class="opadd" data-opaddf>＋<small>Foto</small></button><button class="opadd" data-opcam>📷<small>Kamera</small></button></div>
-    <div class="opbtns"><button class="opbig" data-opai ${OP.photos.length && (OP.soap || '').trim() ? '' : 'disabled'}>✨ Cocokkan SOAP dengan foto</button></div>${res}`;
+    <div class="opbtns"><button class="opbig" data-opai ${OP.photos.length && (OP.soap || '').trim() ? '' : 'disabled'}>✨ Cocokkan SOAP dengan foto</button></div>${res}
+    <div class="opsh">3. Edukasi pulang untuk keluarga</div><div class="opbtns" style="margin-top:0"><button class="opbig edu" data-eduai ${(OP.soap || '').trim() ? '' : 'disabled'}>✨ ${OP.edu ? 'Buat ulang' : 'Buat'} edukasi sesuai diagnosis</button></div>${eduHTML()}`;
 }
 const opMsg = () => '*Tabe dok, izin mengirimkan obat pulang pasien ' + ((OP.res && OP.res.pasien && OP.res.pasien.nama) || '') + '*';
 async function opAI() {
@@ -1292,7 +1296,7 @@ async function opCollage() {
   if (catLines.length) { g.fillStyle = '#444'; g.font = `16px ${F}`; catLines.forEach((l, j) => g.fillText(l, 16, HH + M + rows * (ph + capH + M) + 22 + j * 24)); }
   return new Promise((res) => c.toBlob(res, 'image/jpeg', .9));
 }
-function opFileName() { return 'Obat pulang ' + String((OP.res.pasien || {}).nama || 'pasien').replace(/[\\/:*?"<>|]/g, '') + '.jpg'; }
+function opFileName() { return 'Obat pulang ' + String(((OP.res && OP.res.pasien) || {}).nama || 'pasien').replace(/[\\/:*?"<>|]/g, '') + '.jpg'; }
 async function opWA() {
   const msg = OP.el.querySelector('[data-opmsg]').value; OP.msg = msg;
   const file = new File([OP.png], opFileName(), { type: 'image/jpeg' });
@@ -1301,19 +1305,137 @@ async function opWA() {
   const a = document.createElement('a'); a.href = OP.pngUrl; a.download = file.name; document.body.append(a); a.click(); a.remove();
   location.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
 }
-async function opSave() {
-  const r = OP.res, name = (r.pasien || {}).nama || 'Pasien';
+async function opSave(edu) {
+  const r = OP.res || { pasien: {}, obat: [] }, name = (r.pasien || {}).nama || 'Pasien', kind = edu ? 'Edukasi pulang ' : 'Obat pulang ';
   let fid = S.folders.find((f) => f.name === 'Obat Pulang'); if (!fid) { fid = { id: 'f' + uid(), name: 'Obat Pulang', icon: { sym: 'folder', color: '#B0122A' } }; S.folders.push(fid); await saveMeta(); }
   const now = Date.now(), id = 'n' + now.toString(36) + Math.random().toString(36).slice(2, 6);
   const blob = OP.png, rec = { id: 'a' + uid(), name: opFileName(), type: 'image/jpeg', size: blob.size, blob, at: now, pic: true }; await DB.putFile(rec);
-  const html = `<h1>Obat pulang ${esc(name)}</h1><div>${esc([r.pasien.rm ? 'RM ' + r.pasien.rm : '', r.pasien.ruangan, r.pasien.tgl_resep].filter(Boolean).join(' · '))}</div><figure class="att pic" contenteditable="false" data-fid="${esc(rec.id)}" data-name="${esc(rec.name)}" data-size="${rec.size}" data-type="image/jpeg"><img alt=""></figure><div><br></div>` + r.obat.filter((o) => !o.skip && o.ans !== 'hapus').map((o, i) => `<div>${i + 1}. ${esc(o.nama_tampil)} — ${esc(o.aturan)}</div>`).join('') + (OP.cat ?? opCatatan() ? `<div><br></div><div>Catatan: ${esc(OP.cat ?? opCatatan())}</div>` : '') + `<div><br></div><div>SOAP:</div><div>${esc(OP.soap).replace(/\n/g, '</div><div>')}</div>`;
-  const n = { id, title: 'Obat pulang ' + name, folderId: fid.id, html, text: 'Obat pulang ' + name, createdAt: now, updatedAt: now, files: [rec.id] };
+  const html = `<h1>${kind}${esc(name)}</h1><div>${esc([r.pasien.rm ? 'RM ' + r.pasien.rm : '', r.pasien.ruangan, r.pasien.tgl_resep].filter(Boolean).join(' · '))}</div><figure class="att pic" contenteditable="false" data-fid="${esc(rec.id)}" data-name="${esc(rec.name)}" data-size="${rec.size}" data-type="image/jpeg"><img alt=""></figure><div><br></div>` + r.obat.filter((o) => !o.skip && o.ans !== 'hapus').map((o, i) => `<div>${i + 1}. ${esc(o.nama_tampil)} — ${esc(o.aturan)}</div>`).join('') + (OP.cat ?? opCatatan() ? `<div><br></div><div>Catatan: ${esc(OP.cat ?? opCatatan())}</div>` : '') + `<div><br></div><div>SOAP:</div><div>${esc(OP.soap).replace(/\n/g, '</div><div>')}</div>`;
+  const n = { id, title: kind + name, folderId: fid.id, html, text: kind + name, createdAt: now, updatedAt: now, files: [rec.id] };
   S.notes[id] = n; await saveNote(n); toast('Tersimpan di folder Obat Pulang'); try { renderFolders(); } catch {}
+}
+/* ---- EDUKASI PULANG sesuai diagnosis (untuk pasien & keluarga, bahasa awam) ---- */
+const EDUSCHEMA = { type: 'object', properties: {
+  diagnosis: { type: 'string' }, tgl_pulang: { type: 'string' },
+  obat: { type: 'array', items: { type: 'object', properties: { nama: { type: 'string' }, aturan: { type: 'string' }, fungsi: { type: 'string' } }, required: ['nama', 'aturan', 'fungsi'] } },
+  kartu: { type: 'array', items: { type: 'object', properties: { emoji: { type: 'string' }, judul: { type: 'string' }, isi: { type: 'string' } }, required: ['emoji', 'judul', 'isi'] } },
+  igd: { type: 'array', items: { type: 'string' } }, kontrol: { type: 'string' }, pesan_keluarga: { type: 'string' },
+}, required: ['diagnosis', 'obat', 'kartu', 'igd', 'kontrol'] };
+const EDUPROMPT = (obat) => `Kamu dokter jantung yang membuat LEMBAR EDUKASI PULANG untuk pasien & keluarga (orang awam, bahasa Indonesia sederhana, kalimat pendek, tanpa istilah medis rumit; bila perlu istilah, jelaskan singkat).
+Dari SOAP di bawah, tentukan:
+- diagnosis: diagnosis utama dalam bahasa awam singkat (mis "Jantung Koroner", "Gagal Jantung", "Serangan Jantung (STEMI)", "Gangguan Irama Jantung (AF)"), maks 4 kata.
+- tgl_pulang: dd/mm/yyyy bila ada.
+- obat: daftar obat pulang ${obat ? '(PAKAI PERSIS urutan & nama ini: ' + obat + ')' : 'dari SOAP'}; fungsi = kegunaan dalam 2–5 kata awam (mis "pengencer darah", "buang cairan / kurangi bengkak", "turunkan kolesterol", "lindungi jantung, turunkan tensi").
+- kartu: TEPAT 4 kartu "Yang harus dilakukan di rumah" khusus untuk diagnosis & kondisi pasien ini (mis bila nyeri dada + cara pakai ISDN bila diresepkan, jaga cairan & timbang BB untuk gagal jantung, diet rendah garam/lemak, aktivitas & bekas tusukan bila habis kateterisasi, minum obat teratur, berhenti merokok). Tiap kartu: emoji 1 buah, judul ≤ 4 kata, isi 1–2 kalimat praktis (≤ 30 kata).
+- igd: 4–6 tanda bahaya singkat (≤ 6 kata tiap butir) kapan harus segera ke IGD.
+- kontrol: satu kalimat jadwal/tujuan kontrol (poli apa, rencana tindakan bila ada di SOAP), tambah "Bawa semua obat."
+- pesan_keluarga: 2 kalimat sopan untuk keluarga pasien yang mengantar lembar ini (sapaan "Bapak/Ibu keluarga ...").
+Jangan mengarang data yang tidak ada di SOAP (obat, dosis, tindakan).
+
+SOAP:
+`;
+async function eduAI() {
+  OP.soap = OP.el.querySelector('[data-opsoap]').value;
+  if (!(OP.soap || '').trim()) return toast('Tempel SOAP dulu');
+  if (AIPROV === 'gemini' ? !(await ensureGemKey()) : !(await ensureClaudeKey())) return;
+  const bz = busy('Menyusun edukasi sesuai diagnosis…');
+  try {
+    const ob = OP.res ? OP.res.obat.filter((o) => !o.skip && o.ans !== 'hapus').map((o) => o.nama_tampil + ' (' + o.aturan + ')').join('; ') : '';
+    const txt = EDUPROMPT(ob) + OP.soap;
+    const d = AIPROV === 'gemini' ? await gemJSON([{ text: txt }], EDUSCHEMA, bz) : await claudeJSON([{ type: 'text', text: txt }], EDUSCHEMA);
+    d.kartu = (d.kartu || []).slice(0, 4); OP.edu = d; OP.eduPng = null; opRender();
+    setTimeout(() => OP.el.querySelector('[data-edusec]')?.scrollIntoView({ behavior: 'smooth' }), 80);
+  } catch (e) { if (!/Dibatalkan/.test(e.message)) alertBox({ title: 'Gagal membuat edukasi', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); }
+  finally { bz.close(); }
+}
+function eduHTML() {
+  const E = OP.edu; if (!E) return '';
+  const k = E.kartu.map((c, i) => `<div class="edk"><input data-edk="${i}:emoji" value="${esc(c.emoji)}" class="ede"><input data-edk="${i}:judul" value="${esc(c.judul)}"><textarea data-edk="${i}:isi" rows="2">${esc(c.isi)}</textarea></div>`).join('');
+  const ob = E.obat.map((o, i) => `<div class="edo"><b>${i + 1}. ${esc(o.nama)}</b><input data-edf="${i}" value="${esc(o.fungsi)}" placeholder="kegunaan"></div>`).join('');
+  return `<div data-edusec><div class="opsh">Diagnosis (judul edukasi)</div><input data-edd value="${esc(E.diagnosis)}">
+   <div class="opsh">Kegunaan obat (bahasa awam)</div>${ob}
+   <div class="opsh">Yang harus dilakukan di rumah</div>${k}
+   <div class="opsh">Segera ke IGD bila (pisahkan dengan ;)</div><textarea data-edigd rows="2">${esc(E.igd.join('; '))}</textarea>
+   <div class="opsh">Kontrol</div><textarea data-edkon rows="2">${esc(E.kontrol)}</textarea>
+   <div class="opbtns"><button class="opbig edu" data-edumake>🖼 Buat Lembar Edukasi</button></div>
+   ${OP.eduPng ? `<img class="opprev" src="${OP.eduUrl}" alt="Edukasi"><div class="opsh">No. WA keluarga (opsional)</div><input data-edhp inputmode="tel" placeholder="08xx…" value="${esc(OP.hp || '')}"><div class="opsh">Pesan untuk keluarga</div><textarea data-edmsg rows="3">${esc(OP.eduMsg ?? E.pesan_keluarga ?? '')}</textarea><div class="opbtns"><button class="opbig wa" data-eduwa>Kirim ke keluarga</button><button class="opsm" data-edudl>Unduh</button><button class="opsm" data-edusave>Simpan ke catatan</button></div>` : ''}</div>`;
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+async function eduCollage() {
+  const E = OP.edu, P = (OP.res && OP.res.pasien) || {}, W = 1140, M = 36, F = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  const meas = document.createElement('canvas').getContext('2d');
+  const pics = [], nopic = [];
+  E.obat.forEach((o, i) => { const m = OP.res && OP.res.obat.filter((q) => !q.skip && q.ans !== 'hapus')[i]; const ph = m && m.foto && OP.photos[m.foto - 1]; (ph ? pics : nopic).push({ ...o, ph, aturan: (m && m.aturan) || o.aturan, nama: (m && m.nama_tampil) || o.nama }); });
+  const cols = 3, gap = 14, cw = (W - 2 * M - gap * (cols - 1)) / cols, ph = Math.round(cw * .78), cap = 92, prow = Math.ceil(pics.length / cols);
+  const kw = (W - 2 * M - 18) / 2; meas.font = `21px ${F}`;
+  const kl = E.kartu.map((c) => opWrap(meas, c.isi, kw - 50));
+  const kh = [0, 1].map((r) => Math.max(...[0, 1].map((cc) => kl[r * 2 + cc] ? 70 + kl[r * 2 + cc].length * 30 + 20 : 0)));
+  meas.font = `700 20px ${F}`; const igdL = opWrap(meas, E.igd.join(' · '), W - 2 * M - 40);
+  meas.font = `700 21px ${F}`; const konL = opWrap(meas, '📅 ' + E.kontrol, W - 2 * M - 40);
+  meas.font = `700 18px ${F}`; const npL = nopic.length ? opWrap(meas, '📝 ' + nopic.map((o) => o.nama + ' (' + o.aturan + ')' + (o.fungsi ? ' — ' + o.fungsi : '')).join('; '), W - 2 * M - 30) : [];
+  let H = 28 + 110 + 30 + 40 + (prow ? prow * (ph + cap + gap) : 0) + (npL.length ? npL.length * 26 + 26 : 0) + 20 + 44 + kh[0] + 16 + kh[1] + 24 + 56 + igdL.length * 28 + 24 + konL.length * 30 + 36 + 30;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  let y = 28;
+  // header
+  const info1 = [P.nama, P.umur, P.rm ? 'RM ' + P.rm : ''].filter(Boolean).join(' · '), info2 = [P.ruangan && P.ruangan.replace(/Perawatan\s*/i, ''), E.tgl_pulang ? 'Pulang ' + E.tgl_pulang : ''].filter(Boolean).join(' · ');
+  g.font = `700 19px ${F}`; let rw = g.measureText(info1).width; g.font = `18px ${F}`; rw = Math.max(rw, g.measureText(info2).width);
+  g.font = `800 36px ${F}`; const t1 = '❤️ Edukasi Pulang – ', tw = g.measureText(t1).width;
+  let ds = 36; g.font = `800 ${ds}px ${F}`; const avail = W - 2 * M - 48 - tw - rw - 24; while (g.measureText(E.diagnosis).width > avail && ds > 28) { ds--; g.font = `800 ${ds}px ${F}`; }
+  const side = g.measureText(E.diagnosis).width <= avail;
+  g.fillStyle = '#123F8C'; rr(g, M, y, W - 2 * M, 110, 18); g.fill(); g.textBaseline = 'middle';
+  if (side) {
+    g.fillStyle = '#fff'; g.font = `800 36px ${F}`; g.fillText(t1, M + 24, y + 55); g.fillStyle = '#FFC531'; g.font = `800 ${ds}px ${F}`; g.fillText(E.diagnosis, M + 24 + tw, y + 55);
+    g.fillStyle = '#fff'; g.textAlign = 'right'; g.font = `700 19px ${F}`; g.fillText(info1, W - M - 22, y + 40); g.font = `18px ${F}`; g.fillText(info2, W - M - 22, y + 70); g.textAlign = 'left';
+  } else {
+    g.font = `800 34px ${F}`; const tw2 = g.measureText(t1).width; ds = 34; g.font = `800 ${ds}px ${F}`; while (g.measureText(E.diagnosis).width > W - 2 * M - 48 - tw2 && ds > 18) { ds--; g.font = `800 ${ds}px ${F}`; }
+    g.fillStyle = '#fff'; g.font = `800 34px ${F}`; g.fillText(t1, M + 24, y + 40); g.fillStyle = '#FFC531'; g.font = `800 ${ds}px ${F}`; g.fillText(E.diagnosis, M + 24 + tw2, y + 40);
+    g.fillStyle = '#fff'; g.font = `18px ${F}`; let i3 = info1 + (info2 ? '  |  ' + info2 : ''); while (g.measureText(i3).width > W - 2 * M - 48 && i3.length > 10) i3 = i3.slice(0, -2); g.fillText(i3, M + 24, y + 80);
+  }
+  y += 110 + 30;
+  g.fillStyle = '#123F8C'; g.font = `800 25px ${F}`; g.fillText('💊 Obat Pulang (minum teratur, jangan berhenti sendiri)', M, y + 10); y += 40;
+  for (let i = 0; i < pics.length; i++) {
+    const o = pics[i], x = M + (i % cols) * (cw + gap), yy = y + Math.floor(i / cols) * (ph + cap + gap);
+    g.save(); rr(g, x, yy, cw, ph + cap, 12); g.clip(); g.fillStyle = '#F4F6FA'; g.fillRect(x, yy, cw, ph + cap);
+    const bm = await createImageBitmap(o.ph.blob, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(o.ph.blob));
+    const k = Math.max(cw / bm.width, ph / bm.height), sw = cw / k, sh = ph / k; g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, x, yy, cw, ph); g.restore();
+    g.strokeStyle = '#D7DCE6'; g.lineWidth = 1.5; rr(g, x, yy, cw, ph + cap, 12); g.stroke();
+    g.fillStyle = '#E2342E'; g.beginPath(); g.arc(x + 24, yy + 24, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 19px ${F}`; g.textAlign = 'center'; g.fillText(String(i + 1), x + 24, yy + 25); 
+    const fit = (t, f0, f1, wt) => { let s = f0; g.font = `${wt} ${s}px ${F}`; while (g.measureText(t).width > cw - 16 && s > f1) { s--; g.font = `${wt} ${s}px ${F}`; } };
+    g.fillStyle = '#111'; fit(o.nama, 21, 13, 800); g.fillText(o.nama, x + cw / 2, yy + ph + 24);
+    g.fillStyle = '#D2202A'; fit(o.aturan, 19, 12, 700); g.fillText(o.aturan, x + cw / 2, yy + ph + 50);
+    g.fillStyle = '#4A5568'; fit(o.fungsi || '', 17, 11, 500); g.fillText(o.fungsi || '', x + cw / 2, yy + ph + 75); g.textAlign = 'left';
+  }
+  y += prow * (ph + cap + gap);
+  if (npL.length) { g.fillStyle = '#FFF4C2'; rr(g, M, y, W - 2 * M, npL.length * 26 + 18, 10); g.fill(); g.fillStyle = '#7A5A00'; g.font = `700 18px ${F}`; npL.forEach((l, j) => g.fillText(l, M + 15, y + 22 + j * 26)); y += npL.length * 26 + 26; }
+  y += 20; g.fillStyle = '#123F8C'; g.font = `800 25px ${F}`; g.fillText('📋 Yang Harus Dilakukan di Rumah', M, y + 10); y += 44;
+  const pal = [['#FDECEC', '#D32F2F'], ['#F1EDFC', '#6A4BC4'], ['#EAF7EC', '#2E8B3E'], ['#FFF3E6', '#E07B12']];
+  for (let r = 0; r < 2; r++) { for (let cc = 0; cc < 2; cc++) { const i = r * 2 + cc, kc = E.kartu[i]; if (!kc) continue; const x = M + cc * (kw + 18), [bg, ac] = pal[i];
+      g.fillStyle = bg; rr(g, x, y, kw, kh[r], 12); g.fill(); g.fillStyle = ac; g.fillRect(x, y + 6, 6, kh[r] - 12);
+      g.font = `800 23px ${F}`; g.fillText((kc.emoji || '•') + ' ' + kc.judul, x + 24, y + 34);
+      g.fillStyle = '#2D3748'; g.font = `21px ${F}`; kl[i].forEach((l, j) => g.fillText(l, x + 24, y + 72 + j * 30)); }
+    y += kh[r] + 16; }
+  y += 8; const ih = 56 + igdL.length * 28; g.fillStyle = '#D7262B'; rr(g, M, y, W - 2 * M, ih, 14); g.fill(); g.fillStyle = '#fff'; g.font = `800 24px ${F}`; g.fillText('🚑 Segera ke IGD bila:', M + 20, y + 28); g.font = `700 20px ${F}`; igdL.forEach((l, j) => g.fillText(l, M + 20, y + 60 + j * 28)); y += ih + 24;
+  const kh2 = konL.length * 30 + 26; g.fillStyle = '#FFD93B'; rr(g, M, y, W - 2 * M, kh2, 14); g.fill(); g.fillStyle = '#3B2F00'; g.font = `700 21px ${F}`; g.textAlign = 'center'; konL.forEach((l, j) => g.fillText(l, W / 2, y + 28 + j * 30)); g.textAlign = 'left';
+  return new Promise((res) => c.toBlob(res, 'image/jpeg', .92));
+}
+async function eduSend() {
+  const msg = OP.el.querySelector('[data-edmsg]').value; OP.eduMsg = msg; const hp = (OP.el.querySelector('[data-edhp]').value || '').replace(/\D/g, ''); OP.hp = hp;
+  const name = 'Edukasi pulang ' + String((OP.res && OP.res.pasien && OP.res.pasien.nama) || 'pasien').replace(/[\\/:*?"<>|]/g, '') + '.jpg', file = new File([OP.eduPng], name, { type: 'image/jpeg' });
+  try { await navigator.clipboard.writeText(msg); } catch {}
+  if (hp) {
+    const num = hp.replace(/^0/, '62');
+    const a = document.createElement('a'); a.href = OP.eduUrl; a.download = name; document.body.append(a); a.click(); a.remove();
+    await alertBox({ title: 'Kirim ke ' + hp, msg: 'Gambar edukasi sudah diunduh ke galeri & pesan tersalin. WhatsApp akan membuka chat keluarga — ketuk 📎 › Galeri untuk melampirkan gambarnya.', buttons: [{ t: 'Buka WhatsApp', b: 1 }] });
+    location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg); return;
+  }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: msg }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = OP.eduUrl; a.download = name; document.body.append(a); a.click(); a.remove();
 }
 function openObatPulang() {
   OP = { soap: '', photos: [], res: null, png: null, el: null };
   const v = document.createElement('div'); v.className = 'opv';
-  v.innerHTML = `<div class="ophd"><button class="frback" data-opx2><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button><b>Obat Pulang</b><span></span></div><div class="opbody"></div>`;
+  v.innerHTML = `<div class="ophd"><button class="frback" data-opx2><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Kembali</button><b>Obat & Edukasi Pulang</b><span></span></div><div class="opbody"></div>`;
   document.body.append(v); OP.el = v; opRender();
   let gone = false; const close = () => { if (gone) return; gone = true; v.remove(); removeEventListener('popstate', onPop); OP.photos.forEach((p) => URL.revokeObjectURL(p.url)); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); };
   const onPop = () => close();
@@ -1321,7 +1443,8 @@ function openObatPulang() {
   const pick = (cap) => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = !cap; if (cap) inp.capture = 'environment'; inp.onchange = () => { for (const f of inp.files) OP.photos.push({ blob: f, url: URL.createObjectURL(f) }); OP.png = null; opRender(); }; inp.click(); };
   v.addEventListener('input', (e) => {
     const t = e.target, d = t.dataset;
-    if (d.opsoap !== undefined) { OP.soap = t.value; const b = v.querySelector('[data-opai]'); if (b) b.disabled = !(OP.photos.length && t.value.trim()); }
+    if (d.opsoap !== undefined) { OP.soap = t.value; const b = v.querySelector('[data-opai]'); if (b) b.disabled = !(OP.photos.length && t.value.trim()); const b2 = v.querySelector('[data-eduai]'); if (b2) b2.disabled = !t.value.trim(); }
+    if (OP.edu) { if (d.edd !== undefined) OP.edu.diagnosis = t.value; if (d.edf) OP.edu.obat[+d.edf].fungsi = t.value; if (d.edk) { const [i, k] = d.edk.split(':'); OP.edu.kartu[+i][k] = t.value; } if (d.edigd !== undefined) OP.edu.igd = t.value.split(';').map((x) => x.trim()).filter(Boolean); if (d.edkon !== undefined) OP.edu.kontrol = t.value; if (d.edmsg !== undefined) OP.eduMsg = t.value; if (d.edhp !== undefined) OP.hp = t.value; }
     if (d.opp) OP.res.pasien[d.opp] = t.value;
     if (d.opn) OP.res.obat[+d.opn].nama_tampil = t.value;
     if (d.opr) OP.res.obat[+d.opr].aturan = t.value;
@@ -1348,6 +1471,11 @@ function openObatPulang() {
       const iss = opIssues(); if (iss.length) { const r2 = await alertBox({ title: 'Masih ada ' + iss.length + ' yang belum dijawab', msg: iss.map((x) => '• ' + x.t).join('\n'), buttons: [{ t: 'Cek dulu' }, { t: 'Tetap buat', b: 1 }] }); if (r2.btn !== 1) return; }
       const bz = busy('Membuat kolase…'); try { OP.png = await opCollage(); if (OP.pngUrl) URL.revokeObjectURL(OP.pngUrl); OP.pngUrl = URL.createObjectURL(OP.png); opRender(); setTimeout(() => v.querySelector('.opprev')?.scrollIntoView({ behavior: 'smooth' }), 80); } finally { bz.close(); } return;
     }
+    if (d.eduai !== undefined) return eduAI();
+    if (d.edumake !== undefined) { const bz = busy('Membuat lembar edukasi…'); try { OP.eduPng = await eduCollage(); if (OP.eduUrl) URL.revokeObjectURL(OP.eduUrl); OP.eduUrl = URL.createObjectURL(OP.eduPng); opRender(); setTimeout(() => v.querySelectorAll('.opprev')[v.querySelectorAll('.opprev').length - 1]?.scrollIntoView({ behavior: 'smooth' }), 80); } catch (e) { alertBox({ title: 'Gagal', msg: String(e.message || e), buttons: [{ t: 'OK', b: 1 }] }); } finally { bz.close(); } return; }
+    if (d.eduwa !== undefined) return eduSend();
+    if (d.edudl !== undefined) { const a = document.createElement('a'); a.href = OP.eduUrl; a.download = 'Edukasi pulang.jpg'; document.body.append(a); a.click(); a.remove(); return; }
+    if (d.edusave !== undefined) { const keep = OP.png; OP.png = OP.eduPng; try { await opSave(true); } finally { OP.png = keep; } return; }
     if (d.opwa !== undefined) return opWA();
     if (d.opsave !== undefined) return opSave();
     if (d.opdl !== undefined) { const a = document.createElement('a'); a.href = OP.pngUrl; a.download = opFileName(); document.body.append(a); a.click(); a.remove(); return; }
@@ -1383,7 +1511,7 @@ function admHTML() {
   const strip = (h) => String(h || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   let jg = 'Unggah jadwal jaga'; try { const nx = jUpcoming()[0]; if (nx) jg = (jWhen(nx) || jDate(nx, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + nx.type + ' ' + strip(jTime(nx)); else if (JAGA.shifts.length) jg = 'Tidak ada jaga mendatang'; } catch (e) {}
   let pi = '', tg = ''; try { pi = strip(piRowHTML()).replace(/^Pembacaan Ilmiah/, ''); } catch (e) {} try { tg = strip(tRowHTML()).replace(/^Tugas Saya/, ''); } catch (e) {}
-  const it = [['jaga', 'c1', 'Jadwal Jaga', jg], ['pi', 'c2', 'Pembacaan Ilmiah', pi || 'Jadwal pembacaan & jarkom'], ['tugas', 'c3', 'Tugas Saya', tg || 'Daftar tugas'], ['ic', 'c4', 'IC & Marking Site', 'Buat lembar persetujuan & marking'], ['op', 'c5', 'Obat Pulang', 'SOAP + foto obat → kolase → WA']];
+  const it = [['jaga', 'c1', 'Jadwal Jaga', jg], ['pi', 'c2', 'Pembacaan Ilmiah', pi || 'Jadwal pembacaan & jarkom'], ['tugas', 'c3', 'Tugas Saya', tg || 'Daftar tugas'], ['ic', 'c4', 'IC & Marking Site', 'Buat lembar persetujuan & marking'], ['op', 'c5', 'Obat & Edukasi Pulang', 'SOAP + foto obat → kolase & edukasi → WA']];
   const mode = FVIEW.admView || 'grid';
   const ic = (d) => `<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
   const vt = [['grid', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', 'Kotak'], ['long', 'M4 4h16v7H4zM4 13h16v7H4z', 'Panjang'], ['list', 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', 'Daftar']].map(([k, d, t]) => `<button data-av="${k}" class="${mode === k ? 'on' : ''}" aria-label="${t}">${ic(d)}</button>`).join('');
@@ -5737,6 +5865,7 @@ function jagaCardHTML() {
     const ak = [tg && card('g-org', tg, 'M9 4h6v3H9zM7 5.5H5.5v15h13v-15H17M8.5 12l2 2 4-4M8.5 17h7', 'Tugas Saya'), pi && card('g-teal', pi, 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM8 7h6', 'Pembacaan Ilmiah')].filter(Boolean);
     const qn = Object.keys(S.notes).filter((k) => S.notes[k] && S.notes[k].folderId !== 'trash').length;
     const mini = (attr, col, d, t, n) => `<button class="gm" ${attr}><span class="gmi" style="background:${col}">${ico(d)}</span><b>${t}</b>${n !== '' ? `<small>${n}</small>` : ''}</button>`;
+    if (!FVIEW.frontOff) return `<div class="hsh2">Akses Cepat</div><div class="gmini">${mini('data-f="all"', '#FF9F0A', 'M7 3h10v18H7zM10 7h4M10 11h4M10 15h3', 'Catatan', qn)}${mini('id="openLinks"', '#0A84FF', 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2', 'Link', lk || '')}${mini('id="openBooks"', '#BF5AF2', 'M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM11 8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM13 12.5l2.5 2.5', 'Buku PDF', bk || '')}</div>`;
     return `<div class="gtop">${big('g-red', 'id="openJaga"', FICONS.calendar, 'Jadwal Jaga', esc(nx ? strip(sub) : 'Unggah jadwal'))}${big('g-blue', 'data-icopen', 'M7 3h7l4 4v14H7zM14 3v4h4M9.5 13l2 2 3.5-4M9.5 18h5', 'IC & Marking', 'Buat lembar')}</div>`
       + (rem.length ? `<div class="grem"><div class="grt">PENGINGAT</div>${rem.map(([d, t, h]) => `<div class="grl${h ? ' hot' : ''}">${ico(d)}<span>${esc(t)}</span></div>`).join('')}</div>` : '')
       + (ak.length ? `<div class="hsh2">Akademik</div><div class="gak${ak.length === 1 ? ' one' : ''}">${ak.join('')}</div>` : '')
