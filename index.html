@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v160';
+const APP_VERSION = 'v161';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5133,7 +5133,7 @@ function parseJadwal(items, names) {
   const tableRight = noHdr ? noHdr.x - 2 : Infinity;
   const hcols = band.filter((i) => i.x < tableRight).sort((a, b) => a.x - b.x);
   const cols = [];
-  for (const it of hcols) { const c = cols.find((c) => Math.abs(c.x - it.x) < 5); if (c) c.parts.push(it); else cols.push({ x: it.x, parts: [it] }); }
+  for (const it of hcols) { const c = cols.find((c) => Math.abs(c.x - it.x) < 5 || c.parts.some((q) => Math.abs(q.y - it.y) > 2 && Math.max(q.x, it.x) < Math.min(q.x + q.w, it.x + it.w) - 2)); if (c) { c.parts.push(it); c.x = Math.min(c.x, it.x); } else cols.push({ x: it.x, parts: [it] }); }
   cols.sort((a, b) => a.x - b.x);
   const titleCase = (s) => s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(Pjt|Igd|Cvcu|Iccu|Icu|Rsws|Rsuh|Pcc|Uh|Lb|Ok|Hcu)\b/g, (m) => m.toUpperCase());
   cols.forEach((c) => { c.name = titleCase(c.parts.sort((a, b) => a.y - b.y || a.x - b.x).map((p) => p.t).join(' ')); });
@@ -5717,12 +5717,39 @@ function parsePeriode(t) {
   return { from: (m1 > m2 ? y - 1 : y) + '-' + pad2(m1 + 1) + '-' + pad2(+m[1]), to: y + '-' + pad2(m2 + 1) + '-' + pad2(+m[3]) };
 }
 // PDF teks: tabel "Stase | Peserta", "Nama | Lokasi penempatan", "Bidang / DPJP | Periode | Peserta"
+// format daftar berpoin: kolom "Chief | Madya | Junior", • stase, • dr. peserta
+function siklusBullets(items, label, per) {
+  const hdr = items.filter((i) => /^(chief|madya|junior|senior)$/i.test(i.t));
+  const row = hdr.filter((h) => hdr.filter((o) => Math.abs(o.y - h.y) < 3 && o.p === h.p).length >= 2);
+  if (row.length < 2) return null;
+  const cols = row.sort((a, b) => a.x - b.x), hy = cols[0].y, groups = [];
+  cols.forEach((c, ci) => {
+    const x1 = ci + 1 < cols.length ? cols[ci + 1].x - 6 : 1e9;
+    const its = items.filter((i) => i.p === c.p && i.y > hy + 3 && i.x >= c.x - 6 && i.x < x1);
+    const lines = []; for (const it of its.sort((a, b) => a.y - b.y || a.x - b.x)) { const l = lines.find((q) => Math.abs(q.y - it.y) < 3); if (l) l.parts.push(it); else lines.push({ y: it.y, parts: [it] }); }
+    let g = null, last = null;
+    for (const l of lines) {
+      l.parts.sort((a, b) => a.x - b.x);
+      const bul = l.parts[0] && /^[•·▪●◦-]$/.test(l.parts[0].t) ? l.parts.shift() : null;
+      const txt = l.parts.map((q) => q.t).join(' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').replace(/\s+/g, ' ').trim(); if (!txt) continue;
+      const isP = /^dr\.?\s/i.test(txt) || (bul && bul.x > c.x + 8);
+      if (bul && isP) { if (!g) { g = { tahap: c.t, stase: '', dpjp: '', peserta: [] }; groups.push(g); } last = { name: txt }; g.peserta.push(last); }
+      else if (bul) { g = { tahap: c.t, stase: txt, dpjp: '', peserta: [] }; groups.push(g); last = null; }
+      else if (last) last.name += ' ' + txt; else if (g) g.stase += ' ' + txt;
+    }
+  });
+  const clean = (t) => { t = t.replace(/\s+/g, ' ').replace(/\(\s*/g, '(').replace(/\s*\)/g, ')').trim(); const nt = (t.match(/\(([^)]*)\)\s*$/) || [])[1] || ''; return { name: t.replace(/\s*\([^)]*\)\s*$/, '').trim(), note: nt.trim() }; };
+  const gs = groups.map((g) => ({ ...g, stase: g.stase.replace(/\s+/g, ' ').trim(), peserta: g.peserta.map((p) => clean(p.name)) })).filter((g) => g.stase && g.peserta.length);
+  if (!gs.length) return null;
+  return { label, from: per ? per.from : '', to: per ? per.to : '', groups: gs };
+}
 async function siklusFromPdf(file) {
   const items = (await pdfItems(file)).filter((i) => (i.y % 100000) < 780).sort((a, b) => a.y - b.y || a.x - b.x);
   if (items.length < 20) return null;
   const all = items.map((i) => i.t).join(' ');
-  const pm = all.match(/Periode\s+(\d{1,2}\s+[A-Za-z]+\s*[–\-]\s*\d{1,2}\s+[A-Za-z]+\s+20\d{2})/);
+  const pm = all.match(/Periode\s+(\d{1,2}\s+[A-Za-z]+\s*[–\-]\s*\d{1,2}\s+[A-Za-z]+\s+20\d{2})/i);
   const per = pm ? parsePeriode(pm[1]) : null;
+  { const lab = pm ? 'Periode ' + pm[1].replace(/\s+/g, ' ').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()) : file.name; const b = siklusBullets(items, lab, per); if (b) return b; }
   const groups = []; let tahap = '', mode = '', C = {}, blk = null, rowY = -1, hdrY = -1;
   const sameRow = (it, re) => items.find((o) => o !== it && Math.abs(o.y - it.y) < 3 && re.test(o.t));
   const cleanP = (t) => { const nt = (t.match(/\(([^)]*)\)\s*$/) || [])[1] || ''; return { name: t.replace(/^\d+\.\s*/, '').replace(/\s*\([^)]*\)\s*$/, '').trim(), note: nt.trim() }; };
