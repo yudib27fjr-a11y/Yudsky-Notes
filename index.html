@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v168';
+const APP_VERSION = 'v169';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -6241,8 +6241,9 @@ async function jkFromShots(files) {
   const J = JK(); const keep = (J.ev || []).filter((x) => !ev.some((y) => y.id === x.id)); jkSetEvents(keep.concat(ev)); await jkSave(); toast(ev.length + ' acara ditambahkan');
 }
 async function jkUploadList(f) {
-  let rows = [];
-  try { rows = parseJarkomText(await pdfText(f)); } catch (e) { return alertBox({ title: 'PDF tidak bisa dibaca', msg: e.message, buttons: [{ t: 'OK', b: 1 }] }); }
+  let rows = [], txt = '';
+  try { txt = await pdfText(f); rows = parseJarkomText(txt); } catch (e) { return alertBox({ title: 'PDF tidak bisa dibaca', msg: e.message, buttons: [{ t: 'OK', b: 1 }] }); }
+  if (!rows.length && parseCalPdf(txt).length) return jkImportFile(f);   // ternyata PDF kalender, bukan daftar jarkom
   if (!rows.length) return alertBox({ title: 'Daftar jarkom tidak terbaca', msg: 'Format yang dikenali: No · Nama · Agama · Panggilan · PJ Jarkom.', buttons: [{ t: 'OK', b: 1 }] });
   const J = JK(); J.list = rows; const mine = jkMine();
   const r = await alertBox({ title: rows.length + ' senior terbaca', msg: mine.length ? 'Jarkom Anda (' + mine.length + '):\n' + mine.map((x) => '• ' + x.name + ' (' + x.nick + ')').join('\n') : 'Nama PJ Anda belum cocok. Atur di menu “Nama PJ Saya”.', buttons: [{ t: 'OK', b: 1 }] });
