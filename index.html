@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v169';
+const APP_VERSION = 'v170';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -6035,7 +6035,16 @@ const PICAL = 'fa98002ce9a43964c1a35643c982308487454997198bd1ff01e98d6424d38b2f@
 const JK = () => (JAGA.jarkom = JAGA.jarkom || { list: [], me: '', cal: PICAL, ev: [], fetched: 0, ovr: {}, remTime: '08:00', on: true, rem: [] });
 const JKSTOP = new Set(['muhammad', 'muh', 'moh', 'mochammad', 'ahmad', 'andi', 'nurul', 'putra', 'putri', 'pratama', 'nur', 'sri', 'dwi', 'tri', 'eka', 'jaya', 'aulia', 'wahyu', 'kemala']);
 function jkMeNames() { const J = JK(); return [J.me, (JAGA.nick || {})[JAGA.myInit], JAGA.alias, ...normNm(JAGA.name || 'Yudi Wahyudi')].filter(Boolean).map((x) => String(x).toLowerCase().trim()); }
-function jkMine() { const me = jkMeNames(); return (JK().list || []).filter((r) => me.includes(String(r.pj || '').toLowerCase().trim())); }
+// tukar jarkom: PJ yang berubah disimpan di J.pjOvr {nama: PJ baru}; senior yang belum ada di daftar di J.extra
+function jkFixSwap() { const J = JK(); if (J.swapFA) return; J.pjOvr = J.pjOvr || {}; J.extra = J.extra || [];
+  const L = J.list || [], me = (jkMeNames()[0] || 'Yudi'), nk = (r) => String(r.nick || '').toLowerCase();
+  const fi = L.find((r) => nk(r) === 'filly' || /fillysia/i.test(r.name)); if (fi) J.pjOvr[fi.name] = 'Imelda';
+  const an = L.find((r) => nk(r) === 'anni' || /\banni\b/i.test(r.name));
+  if (an) J.pjOvr[an.name] = fi ? fi.pj : me; else if (!J.extra.some((r) => nk(r) === 'anni')) J.extra.push({ name: 'Anni', nick: 'Anni', pj: fi ? fi.pj : me, agama: '', angk: '' });
+  if (L.length) J.swapFA = 1; }
+function jkList() { const J = JK(); return (J.list || []).concat(J.extra || []); }
+function jkPjOf(r) { const o = (JK().pjOvr || {})[r.name]; return String(o !== undefined ? o : r.pj || '').toLowerCase().trim(); }
+function jkMine() { jkFixSwap(); const me = jkMeNames(); return jkList().filter((r) => me.includes(jkPjOf(r))); }
 function parseJarkomText(t) {
   const out = [];
   for (const raw of String(t).split(/\n/)) {
@@ -6049,7 +6058,7 @@ function jkWords(t) { return String(t || '').toLowerCase().normalize('NFKD').rep
 // cocokkan acara kalender dengan senior jarkom saya
 // cocokkan acara dengan SEMUA senior di daftar (nama lengkap + panggilan), lalu pilih yang paling tepat
 function jkLev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
-const JKALIAS = { filly: ['fili', 'anni'], suta: ['soeta', 'soekarno'] };  // Anni bertukar dengan Filly
+const JKALIAS = { filly: ['fili'], suta: ['soeta', 'soekarno'] };
 function jkWhoText(text, list) {
   const W = jkWords(String(text).replace(/\bdr\s*\./gi, ' dr ')); if (!W.length) return [];
   const idx = {}; W.forEach((w, i) => (idx[w] = idx[w] || []).push(i));
@@ -6082,9 +6091,9 @@ function jkWho(ev) {
   if (o === false) return [];
   if (Array.isArray(o)) return o.map((n) => (J.list || []).find((r) => r.name === n) || { name: n, nick: '', pj: '' });
   if (typeof o === 'string') return [(J.list || []).find((r) => r.name === o) || { name: o, nick: '', pj: (jkMeNames()[0] || '') }];
-  return jkWhoText(ev.title + ' ' + (ev.desc || ''), J.list || []);
+  return jkWhoText(ev.title + ' ' + (ev.desc || ''), jkList());
 }
-function jkMatch(ev) { const me = jkMeNames(); return jkWho(ev).find((r) => me.includes(String(r.pj || '').toLowerCase().trim())) || null; }
+function jkMatch(ev) { const me = jkMeNames(); return jkWho(ev).find((r) => me.includes(jkPjOf(r))) || null; }
 function jkRemAt(ev) { const J = JK(); const [h, m] = (J.remTime || '08:00').split(':').map(Number); const d = new Date(ev.date + 'T12:00'); d.setDate(d.getDate() - 3); d.setHours(h || 0, m || 0, 0, 0); return d; }
 function jkUpcoming(all) { const t = ymd(new Date()); return (JK().ev || []).filter((e) => e.date >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).map((e) => ({ ...e, who: jkMatch(e), pres: jkWho(e) })).filter((e) => all || e.who); }
 function jkRebuild() {
@@ -6245,7 +6254,7 @@ async function jkUploadList(f) {
   try { txt = await pdfText(f); rows = parseJarkomText(txt); } catch (e) { return alertBox({ title: 'PDF tidak bisa dibaca', msg: e.message, buttons: [{ t: 'OK', b: 1 }] }); }
   if (!rows.length && parseCalPdf(txt).length) return jkImportFile(f);   // ternyata PDF kalender, bukan daftar jarkom
   if (!rows.length) return alertBox({ title: 'Daftar jarkom tidak terbaca', msg: 'Format yang dikenali: No · Nama · Agama · Panggilan · PJ Jarkom.', buttons: [{ t: 'OK', b: 1 }] });
-  const J = JK(); J.list = rows; const mine = jkMine();
+  const J = JK(); J.list = rows; J.swapFA = 0; J.extra = (J.extra || []).filter((x) => !rows.some((r) => r.nick.toLowerCase() === x.nick.toLowerCase())); const mine = jkMine();
   const r = await alertBox({ title: rows.length + ' senior terbaca', msg: mine.length ? 'Jarkom Anda (' + mine.length + '):\n' + mine.map((x) => '• ' + x.name + ' (' + x.nick + ')').join('\n') : 'Nama PJ Anda belum cocok. Atur di menu “Nama PJ Saya”.', buttons: [{ t: 'OK', b: 1 }] });
   await jkSave(); return r;
 }
