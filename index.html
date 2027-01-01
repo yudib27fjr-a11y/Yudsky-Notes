@@ -5607,7 +5607,7 @@ async function tukarFromText(text) {
   const T = JAGA.team || {};
   for (const x of L) for (const k of Object.keys(T)) { if (!k.startsWith(x.date + '|')) continue; if (x.part && !k.endsWith('|' + x.part) && !k.endsWith('|')) continue; for (const c of Object.keys(T[k])) T[k][c] = String(T[k][c]).split(/\s*,\s*/).map((v) => v === x.from ? x.to : v).join(', '); }
   JAGA.shifts.sort((a, b) => a.date.localeCompare(b.date));
-  await saveJaga(); renderJaga(); renderFolders(); toast('Tukar jaga diterapkan');
+  await saveJaga(); renderJaga(); renderFolders(); toast('Tukar jaga diterapkan'); setTimeout(widgetNudge, 900);
 }
 async function tukarPaste() {
   let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
@@ -6317,6 +6317,10 @@ function widgetText() {
   for (let n = 5; n >= 0; n--) { out = 'YN1|J:' + J.slice(0, n).join(';') + '|P:' + P.slice(0, n).join(';') + '|S:' + S.join(';'); if (out.length <= 490) break; }
   while (out.length > 490 && S.length) { S.pop(); out = 'YN1|J:' + J.slice(0, 3).join(';') + '|P:|S:' + S.join(';'); }
   return out;
+}
+async function widgetNudge() {
+  const r = await alertBox({ title: 'Perbarui widget HP?', msg: 'Widget di layar HP belum tahu perubahan jadwal ini. Kirim data terbaru ke widget sekarang?', buttons: [{ t: 'Nanti' }, { t: 'Kirim ke Widget', b: 1 }] });
+  if (r.btn === 1) sendToWidget();
 }
 async function sendToWidget() {
   const t = widgetText();
@@ -7423,7 +7427,7 @@ Jawab dalam bahasa Indonesia.`;
     const moved = new Set(JAGA.shifts.filter((s) => s.swap).map((s) => s.swap.from + '|' + String(s.swap.fromType || s.type).toLowerCase()));
     const keep = JAGA.shifts.filter((s) => s.swap || !newKeys.has(key(s)));
     JAGA.shifts = keep.concat(ok.filter((s) => !moved.has(key(s)) && !keep.some((x) => x.swap && key(x) === key(s))));
-    await saveJaga(); renderJaga(); renderFolders(); toast(ok.length + ' jaga disimpan');
+    await saveJaga(); renderJaga(); renderFolders(); toast(ok.length + ' jaga disimpan'); setTimeout(widgetNudge, 900);
     if (!JAGA.remind.on) { const r = await alertBox({ title: 'Nyalakan Pengingat?', msg: 'Pengingat sehari sebelum dan 2 jam sebelum jaga.', buttons: [{ t: 'Nanti' }, { t: 'Nyalakan', b: 1 }] }); if (r.btn === 1) { await enableRemind(); renderJaga(); } }
   } catch (e) {
     bz.close(); ERRLOG.push('jaga: ' + e.message); if (e.message === 'Dibatalkan') return;
