@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v166';
+const APP_VERSION = 'v167';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -6127,13 +6127,14 @@ function parseICS(txt) {
   return out;
 }
 async function fetchCalEvents(id, bz) {
-  const u = icsURL(id), why = []; let notPublic = 0;
+  const u = icsURL(id), why = [], zero = []; let notPublic = 0;
   const tget = async (url, opt = {}, ms = 15000) => { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), ms); try { return await fetch(url, { ...opt, signal: ac.signal, cache: 'no-store' }); } finally { clearTimeout(to); } };
   const icsTry = async (name, url, pick) => {
-    try { const r = await tget(url); if (r.status === 404) notPublic++; if (!r.ok) { why.push(name + ': HTTP ' + r.status); return null; } let x = await r.text(); if (pick) x = pick(x); if (/BEGIN:VCALENDAR/.test(x || '')) { const ev = parseICS(x); return ev; } why.push(name + ': bukan kalender'); } catch (e) { why.push(name + ': ' + (e.name === 'AbortError' ? 'waktu habis' : 'diblokir')); }
+    try { const r = await tget(url); if (r.status === 404) notPublic++; if (!r.ok) { why.push(name + ': HTTP ' + r.status); return null; } let x = await r.text(); if (pick) x = pick(x); if (/BEGIN:VCALENDAR/.test(x || '')) { const ev = parseICS(x); if (ev.length) return ev; zero.push(name); why.push(name + ': kalender kosong'); return null; } why.push(name + ': bukan kalender'); } catch (e) { why.push(name + ': ' + (e.name === 'AbortError' ? 'waktu habis' : 'diblokir')); }
     return null;
   };
   const steps = [
+    ['salinan aplikasi', () => (id === PICAL || u.includes(encodeURIComponent(PICAL))) ? icsTry('salinan aplikasi', './jarkom.ics?t=' + Math.floor(Date.now() / 6e5)) : null],
     ['langsung', () => icsTry('langsung', u)],
     ['Google API', async () => {
       if (/^https?:/.test(id)) return null;
@@ -6165,7 +6166,8 @@ async function fetchCalEvents(id, bz) {
       } catch (e) { why.push('Gemini: gagal'); return null; }
     }],
   ];
-  for (const [name, fn] of steps) { bz && bz.set && bz.set('Mengambil kalender (' + name + ')…'); const ev = await fn(); if (ev) { JK().via = name; return ev; } }
+  for (const [name, fn] of steps) { bz && bz.set && bz.set('Mengambil kalender (' + name + ')…'); const ev = await fn(); if (ev && ev.length) { JK().via = name; return ev; } if (ev) { zero.push(name); why.push(name + ': 0 acara'); } }
+  if (zero.length) { JK().via = zero[0] + ' (0 acara)'; return []; }
   throw new Error((notPublic ? 'Google menjawab “tidak ditemukan”: kemungkinan kalender ini TIDAK publik. Minta pengelola kalender membuka Setelan kalender → “Alamat rahasia dalam format iCal”, lalu tempel alamat itu di Atur › Ganti Link Kalender.\n\n' : 'Kalender tidak bisa diambil otomatis dari HP ini.\n\n') + 'Rincian: ' + why.join(' · '));
 }
 function jkSetEvents(list) {
