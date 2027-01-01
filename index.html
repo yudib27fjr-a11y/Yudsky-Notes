@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v161';
+const APP_VERSION = 'v162';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -5540,6 +5540,61 @@ _DPJP Tindakan : ${dpjpRaw('pci', next)}_
 
 Mohon arahannya dokter. Terima kasih dokter.`;
 }
+/* ---- laporan tukar jaga dari WA: "Selasa pagi, 05 Januari 2027 : NQ -> YW" ---- */
+function parseTukar(text) {
+  const out = []; let pos = '';
+  for (const raw of String(text).split(/\n/)) {
+    const line = raw.replace(/[*_~]/g, '').trim();
+    const h = line.match(/tukar\s+jaga\s+(.+?)\s*:?\s*$/i); if (h && !/->|→/.test(line)) { pos = h[1].replace(/[:*]/g, '').trim(); continue; }
+    const m = line.match(/(senin|selasa|rabu|kamis|jum'?at|sabtu|minggu)?\s*(pagi|malam|siang|sore)?\s*,?\s*(\d{1,2})\s+([A-Za-z]+)\s+(20\d{2})\s*(pagi|malam|siang|sore)?\s*:?\s*([A-Z]{2,4}|INT\s*\d+)\s*(?:-+>|→|➡️?|=>|>)\s*([A-Z]{2,4}|INT\s*\d+)/i);
+    if (!m) continue;
+    const mi = monIdx(m[4]); if (mi < 0) continue;
+    const part = (m[2] || m[6] || '').toLowerCase();
+    out.push({ date: m[5] + '-' + pad2(mi + 1) + '-' + pad2(+m[3]), part: part ? part[0].toUpperCase() + part.slice(1) : '', from: m[7].toUpperCase().replace(/\s+/g, ' '), to: m[8].toUpperCase().replace(/\s+/g, ' '), pos });
+  }
+  return out;
+}
+function tukarCol(pos) {
+  const cols = JAGA.colOrder || [], n = (x) => String(x || '').toLowerCase().replace(/\b(pjt|rsws)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  return cols.find((c) => n(c) === n(pos)) || cols.find((c) => n(c).replace(/\s/g, '') === n(pos).replace(/\s/g, '')) || String(pos || 'Jaga').replace(/\s+/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+}
+async function tukarFromText(text) {
+  const L = parseTukar(text);
+  if (!L.length) return alertBox({ title: 'Tidak terbaca', msg: 'Format yang dikenali, contoh:\n“Selasa pagi, 05 Januari 2027 : NQ -> YW”', buttons: [{ t: 'OK', b: 1 }] });
+  const me = JAGA.myInit || (String(JAGA.alias || '').split(',').map((x) => x.trim()).find((x) => /^[A-Z]{2,4}$/.test(x))) || 'YW';
+  const gain = L.filter((x) => x.to === me), lose = L.filter((x) => x.from === me);
+  const typeOf = (x) => [tukarCol(x.pos), x.part].filter(Boolean).join(' – ');
+  const dd = (d) => oD(d, { weekday: 'short', day: 'numeric', month: 'short' });
+  const plan = []; const usedG = new Set();
+  for (const l of lose) {
+    const s = JAGA.shifts.find((q) => q.date === l.date && (!l.part || new RegExp(l.part, 'i').test(q.type) || !/pagi|malam|sore/i.test(q.type))) || JAGA.shifts.find((q) => q.date === l.date);
+    const g = gain.find((x) => x.from === l.to && !usedG.has(x)) || gain.find((x) => !usedG.has(x));
+    if (g) usedG.add(g);
+    plan.push({ s, l, g });
+  }
+  for (const g of gain) if (!usedG.has(g)) plan.push({ s: null, l: null, g });
+  const txt = plan.map((x) => x.l && x.g ? `• ${dd(x.l.date)} → ${dd(x.g.date)} (${typeOf(x.g)}) tukar dengan ${x.l.to}${x.s ? '' : ' — jaga lama tidak ada di jadwal'}` : x.l ? `• Hapus jaga ${dd(x.l.date)} (diberikan ke ${x.l.to})` : `• Tambah jaga ${dd(x.g.date)} ${typeOf(x.g)} (dari ${x.g.from})`).join('\n');
+  const others = L.filter((x) => x.to !== me && x.from !== me);
+  const r = await alertBox({ title: 'Laporan tukar jaga', msg: (txt || 'Tidak ada tukar untuk ' + me + '.') + (others.length ? '\n\nTim jaga juga diperbarui: ' + others.map((x) => dd(x.date) + ' ' + x.from + '→' + x.to).join(', ') : ''), buttons: [{ t: 'Batal' }, { t: 'Terapkan', b: 1 }] });
+  if (r.btn !== 1) return;
+  for (const x of plan) {
+    if (x.l && x.g) {
+      if (x.s) { const from = x.s.swap ? x.s.swap.from : x.s.date, fromType = x.s.swap ? x.s.swap.fromType : x.s.type; Object.assign(x.s, { date: x.g.date, type: typeOf(x.g), start: '', end: '', swap: { from, fromType, with: x.l.to } }); }
+      else JAGA.shifts.push({ id: 'j' + uid(), date: x.g.date, start: '', end: '', type: typeOf(x.g), place: '', partner: '', note: '', swap: { from: x.l.date, fromType: typeOf(x.l), with: x.l.to } });
+    } else if (x.l) { if (x.s) JAGA.shifts = JAGA.shifts.filter((q) => q !== x.s); }
+    else JAGA.shifts.push({ id: 'j' + uid(), date: x.g.date, start: '', end: '', type: typeOf(x.g), place: '', partner: '', note: 'tukar dari ' + x.g.from });
+  }
+  // perbarui tim jaga per tanggal
+  const T = JAGA.team || {};
+  for (const x of L) for (const k of Object.keys(T)) { if (!k.startsWith(x.date + '|')) continue; if (x.part && !k.endsWith('|' + x.part) && !k.endsWith('|')) continue; for (const c of Object.keys(T[k])) T[k][c] = String(T[k][c]).split(/\s*,\s*/).map((v) => v === x.from ? x.to : v).join(', '); }
+  JAGA.shifts.sort((a, b) => a.date.localeCompare(b.date));
+  await saveJaga(); renderJaga(); renderFolders(); toast('Tukar jaga diterapkan');
+}
+async function tukarPaste() {
+  let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
+  if (!parseTukar(t).length) { const r = await alertBox({ title: 'Tempel laporan tukar jaga', msg: 'Salin pesan WA laporan tukar jaga, lalu tempel di sini.', area: true, buttons: [{ t: 'Batal' }, { t: 'Baca', b: 1 }] }); if (r.btn !== 1) return; t = r.value; }
+  return tukarFromText(t);
+}
 async function laporanTim(date, part) {
   let sel = date || ymd(new Date()), pt = part, edited = false;
   JAGA.onsite = JAGA.onsite || {}; JAGA.teamEdit = JAGA.teamEdit || {};
@@ -7261,6 +7316,7 @@ function renderJaga() {
     : `<div class="jempty">${JAGA.shifts.length ? 'Tidak ada jaga mendatang.' : 'Belum ada jadwal. Unggah foto atau PDF jadwal jaga, nanti hanya jaga atas nama Anda yang diambil.'}</div>`}
    ${oTodayHTML()}
    <div class="group">
+    <button class="srow" data-jk="tukar">${SIC('#FF9500', 'M7 7h11l-3-3M17 17H6l3 3')}<span class="lb">Tempel Laporan Tukar Jaga (WA)<small>Otomatis pindahkan jadwal Anda</small></span>${I.chev}</button>
     <button class="srow" data-jk="lapor">${SIC('#25D366', 'M4 20l1.3-4A8 8 0 1 1 8 19.3zM8 10h8M8 13h5')}<span class="lb">Laporan Tim Jaga</span>${I.chev}</button>
     <button class="srow" data-jk="widget">${SIC('#1B3D9C', 'M7 2h10v20H7zM10 18h4M9.5 6h5v5h-5z')}<span class="lb">Kirim ke Widget HP<small>Jaga + pembacaan / senior jarkom</small></span>${I.chev}</button>
     <button class="srow" data-jk="siklus">${SIC('#5856D6', 'M4 5h16M4 12h16M4 19h10M18 16l3 3-3 3')}<span class="lb">Siklus Stase / Divisi</span><span class="vl">${(() => { const m = staseOf(JAGA.name || 'Yudi Wahyudi'); return m ? esc(m.g.stase.length > 18 ? m.g.stase.slice(0, 17) + '…' : m.g.stase) : (JAGA.siklus || []).length ? 'Lihat' : 'PDF / PPT / Foto'; })()}</span>${I.chev}</button>
@@ -7510,6 +7566,7 @@ $('#jagaBody').addEventListener('click', async (e) => {
   }
   if (k === 'cal') jagaToCalendar();
   if (k === 'lapor') laporanTim();
+  if (k === 'tukar') tukarPaste();
   if (k === 'widget') sendToWidget();
   if (k === 'pedi') pediMenu();
   if (k === 'jarkom') openJarkom();
