@@ -924,7 +924,7 @@ body.kbopen #ed{padding-bottom:calc(45vh + 60px)}
 <script>
 {
 /* ================= penyimpanan di perangkat (IndexedDB) ================= */
-const APP_VERSION = 'v163';
+const APP_VERSION = 'v164';
 const ERRLOG = [];
 addEventListener('error', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + (e.message || e.type)));
 addEventListener('unhandledrejection', (e) => ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' + ((e.reason && (e.reason.name + ': ' + e.reason.message)) || e.reason)));
@@ -6307,7 +6307,7 @@ function bookRowHTML() {
 /* ---- data untuk widget layar HP (Yudsky Notes): 1 baris teks, dibagikan ke widget ---- */
 function widgetText() {
   const cl = (t, n) => String(t || '').replace(/[|;,\n\r]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-  const J = jUpcoming().slice(0, 5).map((s) => [s.date, (s.start || DEFTIME(s.type, s.date)[0]), (s.end || DEFTIME(s.type, s.date)[1]), cl(s.type, 14)].join(','));
+  const J = jUpcoming().slice(0, 5).map((s) => [s.date, (s.start || DEFTIME(s.type, s.date)[0]), (s.end || DEFTIME(s.type, s.date)[1]), cl(s.type, 20), s.swap ? cl(s.swap.with, 8) : ''].join(',').replace(/,$/, ''));
   let P = [];
   try { const all = jkUpcoming(true); const mine = all.find((e) => e.who); let list = all.slice(0, 5); if (mine && !list.includes(mine)) list = [...list.slice(0, 4), mine];
     P = list.map((e) => [e.date, cl(e.time, 5), cl((e.pres || []).map((r) => r.nick || String(r.name || '').replace(/^dr\.\s*/, '')).join(' & ') || e.title, 24), e.who ? cl(e.who.nick || e.who.name, 16) : ''].join(',')); } catch (e) {}
